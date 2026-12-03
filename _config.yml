@@ -13,15 +13,15 @@ baseurl: ""
 
 author:
   name: Syuhada Bahri
-  email: ""            # GANTI (opsional): email yang boleh dilihat publik
+  email: "syuhadabahri20@gmail.com"            # GANTI (opsional): email yang boleh dilihat publik
   location: Nagoya, Japan · from West Papua, Indonesia
   affiliation: Graduate School of International Development (GSID), Nagoya University
 
 # Tautan profil. Kosongkan ("") yang tidak dipakai; otomatis disembunyikan.
 links:
   github: ""           # contoh: https://github.com/syuhadabahri
-  linkedin: ""
-  scholar: ""          # Google Scholar
+  linkedin: "https://www.linkedin.com/in/syuhadabahri12/"
+  blinq: "blinq.me/fYA8b3o0VNUx?bs=db"          # Google Scholar
   orcid: ""
   researchgate: ""
 
