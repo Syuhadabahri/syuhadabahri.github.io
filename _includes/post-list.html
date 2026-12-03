@@ -1,0 +1,12 @@
+{% assign lim = include.limit | default: 1000 %}
+<ul class="post-list">
+  {% for post in include.posts limit: lim %}
+  <li>
+    <time>{{ post.date | date: "%b %Y" }}</time>
+    <div>
+      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% endif %}
+      {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>

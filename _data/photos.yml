@@ -1,0 +1,7 @@
+# Keterangan foto (opsional).
+# Nama file harus sama persis dengan file di assets/photos/.
+# Foto tanpa keterangan tetap tampil; judulnya diambil dari nama file.
+
+sunrise.jpg:
+  caption: "Waiting for the sun"
+  place: ""            # GANTI: nama tempat, misalnya "Penanjakan, East Java"

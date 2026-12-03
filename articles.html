@@ -1,0 +1,44 @@
+---
+layout: page
+title: Articles
+permalink: /articles/
+kicker: LAYER 02 · ARTICLES
+intro: Field notes, experiences, and essays. Some are in English, some in Bahasa Indonesia (marked ID).
+---
+
+{% assign experience = site.posts | where: "kind", "experience" %}
+{% assign thoughts = site.posts | where: "kind", "thoughts" %}
+{% assign notes = site.posts | where: "kind", "research" %}
+
+<div class="tabs" role="tablist">
+  <button class="tab active" data-filter="all">All <span>{{ site.posts.size }}</span></button>
+  <button class="tab" data-filter="experience">Experience <span>{{ experience.size }}</span></button>
+  <button class="tab" data-filter="thoughts">Thoughts <span>{{ thoughts.size }}</span></button>
+  <button class="tab" data-filter="research">Research notes <span>{{ notes.size }}</span></button>
+</div>
+
+<ul class="post-list filterable">
+  {% for post in site.posts %}
+  <li data-kind="{{ post.kind | default: 'thoughts' }}">
+    <time>{{ post.date | date: "%d %b %Y" }}</time>
+    <div>
+      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% endif %}
+      {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+      {% if post.place %}<p class="meta">⌖ {{ post.place }}</p>{% endif %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+
+<script>
+  document.querySelectorAll('.tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      var f = tab.dataset.filter;
+      document.querySelectorAll('.filterable li').forEach(function (li) {
+        li.style.display = (f === 'all' || li.dataset.kind === f) ? '' : 'none';
+      });
+    });
+  });
+</script>

@@ -1,0 +1,83 @@
+---
+layout: default
+title: Home
+body_class: home
+---
+<section class="hero">
+  <div class="hero-contours" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <!-- GANTI: koordinat kedua boleh diganti dengan koordinat kampung halamanmu -->
+      <p class="coord">35.15°N 136.96°E · NAGOYA &nbsp;→&nbsp; 1.3°S 133.2°E · WEST PAPUA</p>
+      <h1>Syuhada Bahri</h1>
+      <!-- GANTI: kalimat perkenalan ini boleh kamu ubah -->
+      <p class="lede">
+        I study how Special Economic Zones change the regions around them,
+        and whether the gains reach places far from the centre, like eastern Indonesia.
+      </p>
+      <p>
+        Master's student in Economic Development and Management at Nagoya University.
+        I work with maps, satellite nighttime lights, and field surveys, and I write
+        about the places I study and the places I travel to.
+      </p>
+      <p class="hero-links">
+        <a class="btn" href="{{ '/interests/' | relative_url }}">Study interests</a>
+        <a class="btn ghost" href="{{ '/cv/' | relative_url }}">Download CV</a>
+      </p>
+    </div>
+
+    <figure class="map-frame">
+      <span class="tick tl">35°N</span><span class="tick tr">137°E</span>
+      <span class="tick bl">SB-01</span><span class="tick br">1 : 1</span>
+      <img src="{{ '/assets/img/profile.png' | relative_url }}" alt="Portrait of Syuhada Bahri">
+    </figure>
+  </div>
+</section>
+
+<section class="wrap block">
+  <div class="legend-card">
+    <h2 class="section-title"><span>01</span> Biodata</h2>
+    <!-- GANTI: sesuaikan biodata di bawah -->
+    <dl class="legend">
+      <div><dt>Name</dt><dd>Syuhada Bahri</dd></div>
+      <div><dt>Program</dt><dd>Master's, Economic Development and Management</dd></div>
+      <div><dt>University</dt><dd>Graduate School of International Development (GSID), Nagoya University</dd></div>
+      <div><dt>From</dt><dd>West Papua, Indonesia</dd></div>
+      <div><dt>Based in</dt><dd>Nagoya, Japan</dd></div>
+      <div><dt>Research</dt><dd>Special Economic Zones, regional disparity, spatial analysis</dd></div>
+      <div><dt>Also</dt><dd>Running a small business · travelling · photography</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2 class="section-title"><span>02</span> Explore</h2>
+  <div class="layers">
+    <a class="layer" href="{{ '/interests/' | relative_url }}">
+      <span class="layer-icon">◎</span>
+      <h3>Study Interests</h3>
+      <p>SEZs, regional inequality, and the methods I use to measure them.</p>
+    </a>
+    <a class="layer" href="{{ '/articles/' | relative_url }}">
+      <span class="layer-icon">✎</span>
+      <h3>Articles</h3>
+      <p>Field notes, experiences, and essays in English and Bahasa Indonesia.</p>
+    </a>
+    <a class="layer" href="{{ '/photography/' | relative_url }}">
+      <span class="layer-icon">▧</span>
+      <h3>Photography</h3>
+      <p>Landscapes and moments from fieldwork and travel.</p>
+    </a>
+    <a class="layer" href="{{ '/world-map/' | relative_url }}">
+      <span class="layer-icon">⊕</span>
+      <h3>World Map</h3>
+      <p>Countries I have visited, and the ones still on my list.</p>
+    </a>
+  </div>
+</section>
+
+<section class="wrap block">
+  <h2 class="section-title"><span>03</span> Latest articles</h2>
+  {% include post-list.html posts=site.posts limit=4 %}
+  <p><a class="more" href="{{ '/articles/' | relative_url }}">All articles →</a></p>
+</section>

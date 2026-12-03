@@ -1,0 +1,34 @@
+# ------------------------------------------------------------
+# Data peta dunia.
+# Cara termudah mengisinya: buka https://syuhadabahri.github.io/world-map/?edit
+# lalu klik negara di peta. Hasilnya disalin ke file ini.
+# Nama negara memakai nama bahasa Inggris seperti di peta.
+# ------------------------------------------------------------
+
+# Negara yang sudah dikunjungi
+visited:
+  - Indonesia
+  - Japan
+
+# Negara yang ingin dikunjungi
+wishlist: []
+# contoh:
+# wishlist:
+#   - Turkey
+#   - Norway
+
+# Titik kota (opsional). Cocok untuk negara kecil seperti Singapore
+# yang tidak terlihat di peta. Koordinat bisa diambil dari Google Maps
+# (klik kanan pada lokasi → angka pertama = lat, kedua = lon).
+# status: visited, wishlist, atau home
+pins:
+  - name: Nagoya
+    lat: 35.18
+    lon: 136.91
+    status: home
+    note: "Studying at Nagoya University"
+  - name: Malang
+    lat: -7.98
+    lon: 112.63
+    status: visited
+    note: "Overseas Fieldwork 2026, Boonpring"

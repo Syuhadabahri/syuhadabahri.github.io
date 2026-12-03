@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07131f">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="icon" href="{{ '/assets/img/mascot.png' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% seo %}
+  {% feed_meta %}
+</head>
+<body class="{{ page.body_class }}">
+  <div class="sky" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span>{{ site.title }}</span>
+      </a>
+      <nav class="nav" aria-label="Main">
+        {% for item in site.nav %}
+          <a href="{{ item.url | relative_url }}"{% if page.url contains item.url %} class="active"{% endif %}>{{ item.title }}</a>
+        {% endfor %}
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {{ content }}
+  </main>
+
+  <footer class="site-footer">
+    <div class="thanks">
+      <img class="thanks-photo" src="{{ '/assets/img/footer-sunrise.jpg' | relative_url }}" alt="Syuhada Bahri at sunrise in the mountains">
+      <div class="thanks-shade" aria-hidden="true"></div>
+      <div class="wrap thanks-inner">
+        <p class="coord">END OF ROUTE · YOU ARE HERE</p>
+        <p class="thanks-title">Thank you<br>for visiting.</p>
+        <p class="thanks-sub">Terima kasih sudah mampir. Sampai jumpa di perjalanan berikutnya.</p>
+      </div>
+    </div>
+    <div class="wrap footer-bar">
+      <div>
+        <strong>{{ site.author.name }}</strong>
+        <span class="muted"> · {{ site.author.affiliation }}</span>
+      </div>
+      <div class="footer-links">
+        {% if site.author.email != "" %}<a href="mailto:{{ site.author.email }}">Email</a>{% endif %}
+        {% if site.links.github != "" %}<a href="{{ site.links.github }}">GitHub</a>{% endif %}
+        {% if site.links.linkedin != "" %}<a href="{{ site.links.linkedin }}">LinkedIn</a>{% endif %}
+        {% if site.links.scholar != "" %}<a href="{{ site.links.scholar }}">Google Scholar</a>{% endif %}
+        {% if site.links.orcid != "" %}<a href="{{ site.links.orcid }}">ORCID</a>{% endif %}
+        {% if site.links.researchgate != "" %}<a href="{{ site.links.researchgate }}">ResearchGate</a>{% endif %}
+        <a href="{{ '/cv/' | relative_url }}">CV</a>
+        <a href="{{ '/feed.xml' | relative_url }}">RSS</a>
+      </div>
+    </div>
+  </footer>
+
+  <button class="mascot" type="button" aria-label="Back to top" title="Back to top">
+    <span class="mascot-bubble">Hi! Back to top?</span>
+    <img src="{{ '/assets/img/mascot.png' | relative_url }}" alt="">
+  </button>
+  <script>
+    document.querySelector('.mascot').addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>

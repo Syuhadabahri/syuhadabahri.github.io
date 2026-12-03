@@ -1,0 +1,57 @@
+# ------------------------------------------------------------
+# Pengaturan utama website. Ubah bagian bertanda GANTI.
+# ------------------------------------------------------------
+
+title: Syuhada Bahri
+tagline: Economic development, Special Economic Zones, and regions at the margins
+description: >-
+  Personal site of Syuhada Bahri, master's student in Economic Development
+  and Management at Nagoya University (GSID). Research, field notes, and essays.
+
+url: "https://syuhadabahri.github.io"
+baseurl: ""
+
+author:
+  name: Syuhada Bahri
+  email: ""            # GANTI (opsional): email yang boleh dilihat publik
+  location: Nagoya, Japan · from West Papua, Indonesia
+  affiliation: Graduate School of International Development (GSID), Nagoya University
+
+# Tautan profil. Kosongkan ("") yang tidak dipakai; otomatis disembunyikan.
+links:
+  github: ""           # contoh: https://github.com/syuhadabahri
+  linkedin: ""
+  scholar: ""          # Google Scholar
+  orcid: ""
+  researchgate: ""
+
+# Menu di bagian atas
+nav:
+  - title: Study Interests
+    url: /interests/
+  - title: Articles
+    url: /articles/
+  - title: Photography
+    url: /photography/
+  - title: World Map
+    url: /world-map/
+
+markdown: kramdown
+permalink: /articles/:year/:title/
+timezone: Asia/Tokyo
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-feed
+
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: post
+
+exclude:
+  - README.md
+  - PANDUAN.md
+  - assets/img/profile-original.jpg
