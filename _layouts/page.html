@@ -3,9 +3,9 @@ layout: default
 ---
 <section class="page-hero">
   <div class="wrap">
-    {% if page.kicker %}<p class="coord">{{ page.kicker }}</p>{% endif %}
-    <h1>{{ page.title }}</h1>
-    {% if page.intro %}<p class="lede">{{ page.intro }}</p>{% endif %}
+    {% if page.kicker %}<p class="coord"><span class="l-en">{{ page.kicker }}</span><span class="l-id">{{ page.kicker_id | default: page.kicker }}</span></p>{% endif %}
+    <h1><span class="l-en">{{ page.title }}</span><span class="l-id">{{ page.title_id | default: page.title }}</span></h1>
+    {% if page.intro %}<p class="lede"><span class="l-en">{{ page.intro }}</span><span class="l-id">{{ page.intro_id | default: page.intro }}</span></p>{% endif %}
   </div>
 </section>
 <div class="wrap page-body">

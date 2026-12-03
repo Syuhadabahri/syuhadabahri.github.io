@@ -1,40 +1,43 @@
 ---
 layout: page
 title: World Map
+title_id: Peta Dunia
 permalink: /world-map/
 kicker: LAYER 04 · WORLD MAP
+kicker_id: LAPISAN 04 · PETA DUNIA
 intro: Where I have been, and where I hope to go. Drag to turn the globe, scroll or pinch to zoom in on the cities.
+intro_id: Tempat yang sudah saya datangi, dan yang ingin saya datangi. Geser untuk memutar globe, scroll atau cubit untuk melihat kota.
 ---
 
 <div class="map-card">
   <div class="map-toolbar">
     <div class="seg" role="group" aria-label="Map view">
       <button type="button" class="seg-btn active" data-view="globe">Globe</button>
-      <button type="button" class="seg-btn" data-view="flat">Flat map</button>
+      <button type="button" class="seg-btn" data-view="flat"><span class="l-en">Flat map</span><span class="l-id">Peta datar</span></button>
     </div>
     <div class="map-legend">
-      <span><i class="sw visited"></i>Visited</span>
-      <span><i class="sw wishlist"></i>Wishlist</span>
-      <span><i class="sw home"></i>Home base</span>
+      <span><i class="sw visited"></i><span class="l-en">Visited</span><span class="l-id">Dikunjungi</span></span>
+      <span><i class="sw wishlist"></i><span class="l-en">Wishlist</span><span class="l-id">Ingin dikunjungi</span></span>
+      <span><i class="sw home"></i><span class="l-en">Home base</span><span class="l-id">Tempat tinggal</span></span>
     </div>
   </div>
 
   <div class="map-stage" id="map-stage">
     <svg id="world" role="img" aria-label="World map of visited and wishlist countries"></svg>
     <div class="map-tip" id="map-tip" hidden></div>
-    <p class="map-loading" id="map-loading">Loading map…</p>
+    <p class="map-loading" id="map-loading"><span class="l-en">Loading map…</span><span class="l-id">Memuat peta…</span></p>
     <div class="zoom-ctl" aria-label="Zoom">
       <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
       <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
       <button type="button" id="zoom-reset" aria-label="Reset view">⟲</button>
     </div>
-    <p class="zoom-hint" id="zoom-hint">Zoom in to see cities</p>
+    <p class="zoom-hint" id="zoom-hint"><span class="l-en">Zoom in to see cities</span><span class="l-id">Perbesar untuk melihat kota</span></p>
   </div>
 
   <div class="map-stats">
-    <div><strong id="n-visited">0</strong><span>countries visited</span></div>
-    <div><strong id="n-wish">0</strong><span>on the wishlist</span></div>
-    <div><strong id="pct">0%</strong><span>of 195 countries</span></div>
+    <div><strong id="n-visited">0</strong><span class="l-en">countries visited</span><span class="l-id">negara dikunjungi</span></div>
+    <div><strong id="n-wish">0</strong><span class="l-en">on the wishlist</span><span class="l-id">ingin dikunjungi</span></div>
+    <div><strong id="pct">0%</strong><span class="l-en">of 195 countries</span><span class="l-id">dari 195 negara</span></div>
   </div>
 </div>
 
@@ -49,11 +52,11 @@ intro: Where I have been, and where I hope to go. Drag to turn the globe, scroll
 
 <div class="place-lists">
   <div>
-    <h2 class="section-title"><span>✓</span> Visited</h2>
+    <h2 class="section-title"><span>✓</span> <b class="l-en">Visited</b><b class="l-id">Sudah dikunjungi</b></h2>
     <ul class="chips" id="list-visited"></ul>
   </div>
   <div>
-    <h2 class="section-title"><span>☆</span> Wishlist</h2>
+    <h2 class="section-title"><span>☆</span> <b class="l-en">Wishlist</b><b class="l-id">Ingin dikunjungi</b></h2>
     <ul class="chips" id="list-wish"></ul>
   </div>
 </div>

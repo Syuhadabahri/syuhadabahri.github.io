@@ -14,13 +14,41 @@
     'east timor': 'timor-leste', 'holland': 'netherlands', 'uae': 'united arab emirates',
     'dr congo': 'dem. rep. congo', 'bosnia and herzegovina': 'bosnia and herz.', 'north macedonia': 'macedonia'
   };
+  /* Teks antarmuka dalam dua bahasa */
+  var TXT = {
+    en: { visited: 'Visited', wishlist: 'On the wishlist', home: 'Home base', none: 'Not yet',
+          place: ' place', places: ' places', zoom: ' · click to zoom in', empty: 'Nothing yet.' },
+    id: { visited: 'Sudah dikunjungi', wishlist: 'Ingin dikunjungi', home: 'Tempat tinggal', none: 'Belum',
+          place: ' tempat', places: ' tempat', zoom: ' · klik untuk memperbesar', empty: 'Belum ada.' }
+  };
+  // Nama negara versi Indonesia (yang tidak ada di sini tetap tampil dalam bahasa Inggris)
+  var NAMA = {
+    'japan': 'Jepang', 'thailand': 'Thailand', 'malaysia': 'Malaysia', 'singapore': 'Singapura', 'philippines': 'Filipina',
+    'vietnam': 'Vietnam', 'cambodia': 'Kamboja', 'laos': 'Laos', 'myanmar': 'Myanmar', 'brunei': 'Brunei',
+    'timor-leste': 'Timor Leste', 'papua new guinea': 'Papua Nugini', 'australia': 'Australia', 'new zealand': 'Selandia Baru',
+    'china': 'Tiongkok', 'taiwan': 'Taiwan', 'south korea': 'Korea Selatan', 'north korea': 'Korea Utara', 'mongolia': 'Mongolia',
+    'india': 'India', 'pakistan': 'Pakistan', 'bangladesh': 'Bangladesh', 'sri lanka': 'Sri Lanka', 'nepal': 'Nepal',
+    'saudi arabia': 'Arab Saudi', 'united arab emirates': 'Uni Emirat Arab', 'qatar': 'Qatar', 'turkey': 'Turki', 'egypt': 'Mesir',
+    'iran': 'Iran', 'jordan': 'Yordania', 'israel': 'Israel', 'morocco': 'Maroko', 'south africa': 'Afrika Selatan',
+    'united kingdom': 'Inggris', 'france': 'Prancis', 'germany': 'Jerman', 'netherlands': 'Belanda', 'belgium': 'Belgia',
+    'spain': 'Spanyol', 'portugal': 'Portugal', 'italy': 'Italia', 'switzerland': 'Swiss', 'austria': 'Austria',
+    'norway': 'Norwegia', 'sweden': 'Swedia', 'finland': 'Finlandia', 'denmark': 'Denmark', 'iceland': 'Islandia',
+    'greece': 'Yunani', 'poland': 'Polandia', 'czechia': 'Ceko', 'russia': 'Rusia', 'ireland': 'Irlandia',
+    'united states of america': 'Amerika Serikat', 'canada': 'Kanada', 'mexico': 'Meksiko', 'brazil': 'Brasil',
+    'argentina': 'Argentina', 'chile': 'Chili', 'peru': 'Peru', 'bolivia': 'Bolivia', 'colombia': 'Kolombia'
+  };
+  function cname(n) { return lang() === 'id' ? (NAMA[key(n)] || n) : n; }
+
+  function lang() { return document.documentElement.getAttribute('data-lang') === 'id' ? 'id' : 'en'; }
+  function T(x) { return TXT[lang()][x]; }
+
   function key(n) { n = String(n || '').trim().toLowerCase(); return ALIAS[n] || n; }
 
   var status = {}, names = {};
   (places.visited || []).forEach(function (n) { status[key(n)] = 'visited'; names[key(n)] = n; });
   (places.wishlist || []).forEach(function (n) { if (!status[key(n)]) { status[key(n)] = 'wishlist'; names[key(n)] = n; } });
   var pins = (places.pins || []).filter(function (p) { return p && isFinite(p.lat) && isFinite(p.lon); })
-    .map(function (p) { return { name: p.name, lat: +p.lat, lon: +p.lon, status: p.status || 'visited', note: p.note || '', country: p.country }; });
+    .map(function (p) { return { name: p.name, lat: +p.lat, lon: +p.lon, status: p.status || 'visited', note: p.note || '', note_id: p.note_id || '', country: p.country }; });
   var groups = [];                       // titik negara (gabungan kota)
 
   var stage = document.getElementById('map-stage');
@@ -136,11 +164,11 @@
     gCountries = gRoot.append('g');
     gCountries.selectAll('path').data(features).join('path')
       .attr('class', cls).attr('d', path)
-      .on('mousemove', function (e, f) { showTip(e, f.properties.name, status[key(f.properties.name)]); })
+      .on('mousemove', function (e, f) { showTip(e, cname(f.properties.name), status[key(f.properties.name)]); })
       .on('mouseleave', hideTip)
       .on('click', function (e, f) {
         if (EDIT) { cycle(f.properties.name); d3.select(this).attr('class', cls(f)); }
-        else showTip(e, f.properties.name, status[key(f.properties.name)]);
+        else showTip(e, cname(f.properties.name), status[key(f.properties.name)]);
       });
 
     // titik negara
@@ -149,7 +177,7 @@
     gg.append('path').attr('class', 'pin-ring');
     gg.append('path').attr('class', 'pin')
       .on('mousemove', function (e, d) {
-        showTip(e, d.country, d.status, d.cities.length + (d.cities.length > 1 ? ' places' : ' place') + ' · click to zoom in');
+        showTip(e, cname(d.country), d.status, d.cities.length + (d.cities.length > 1 ? T('places') : T('place')) + T('zoom'));
       })
       .on('mouseleave', hideTip)
       .on('click', function (e, d) { e.stopPropagation(); hideTip(); flyTo(d); });
@@ -158,9 +186,9 @@
     gCities = gRoot.append('g').attr('class', 'cities');
     var gc = gCities.selectAll('g').data(pins).join('g').attr('class', function (d) { return 'city ' + d.status; });
     gc.append('path').attr('class', 'pin')
-      .on('mousemove', function (e, d) { showTip(e, d.name, d.status, d.note); })
+      .on('mousemove', function (e, d) { showTip(e, d.name, d.status, noteOf(d)); })
       .on('mouseleave', hideTip)
-      .on('click', function (e, d) { e.stopPropagation(); showTip(e, d.name, d.status, d.note); });
+      .on('click', function (e, d) { e.stopPropagation(); showTip(e, d.name, d.status, noteOf(d)); });
     gc.append('text').attr('class', 'city-label').text(function (d) { return d.name; });
 
     updatePoints();
@@ -270,9 +298,8 @@
   });
 
   /* ---------- Tooltip ---------- */
-  function label(st) {
-    return st === 'visited' ? 'Visited' : st === 'wishlist' ? 'On the wishlist' : st === 'home' ? 'Home base' : 'Not yet';
-  }
+  function label(st) { return T(st === 'visited' || st === 'wishlist' || st === 'home' ? st : 'none'); }
+  function noteOf(d) { return lang() === 'id' && d.note_id ? d.note_id : d.note; }
   function showTip(e, name, st, note) {
     var b = stage.getBoundingClientRect();
     tip.innerHTML = '<strong>' + name + '</strong><span class="' + (st || '') + '">' + label(st) + '</span>' + (note ? '<em>' + note + '</em>' : '');
@@ -303,10 +330,10 @@
     document.getElementById('pct').textContent = Math.round(v.length / 195 * 100) + '%';
     function fill(id, arr, empty) {
       var ul = document.getElementById(id);
-      ul.innerHTML = arr.length ? arr.map(function (n) { return '<li>' + n + '</li>'; }).join('') : '<li class="empty">' + empty + '</li>';
+      ul.innerHTML = arr.length ? arr.map(function (n) { return '<li>' + cname(n) + '</li>'; }).join('') : '<li class="empty">' + empty + '</li>';
     }
-    fill('list-visited', v, 'Nothing yet.');
-    fill('list-wish', w, 'Nothing yet.');
+    fill('list-visited', v, T('empty'));
+    fill('list-wish', w, T('empty'));
     if (EDIT) {
       document.getElementById('yaml-out').value =
         'visited:' + (v.length ? '\n' + v.map(function (n) { return '  - ' + n; }).join('\n') : ' []') +
@@ -333,6 +360,8 @@
       this.textContent = 'Copied ✓';
     });
   }
+
+  document.addEventListener('langchange', function () { hideTip(); refreshLists(); });
 
   var resizeT;
   window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { setZoomBounds(); draw(); }, 150); });

@@ -1,15 +1,20 @@
 ---
 layout: default
 ---
+{% assign m = page.date | date: "%-m" | minus: 1 %}
 <section class="page-hero">
   <div class="wrap">
     <p class="coord">
-      {% if page.kind == "experience" %}FIELD NOTES &amp; EXPERIENCE{% elsif page.kind == "research" %}RESEARCH NOTE{% else %}THOUGHTS{% endif %}
-      {% if page.lang == "id" %}<span class="badge">ID</span>{% endif %}
+      {% if page.kind == "experience" %}<span class="l-en">FIELD NOTES &amp; EXPERIENCE</span><span class="l-id">CATATAN LAPANGAN &amp; PENGALAMAN</span>
+      {% elsif page.kind == "research" %}<span class="l-en">RESEARCH NOTE</span><span class="l-id">CATATAN RISET</span>
+      {% else %}<span class="l-en">THOUGHTS</span><span class="l-id">PIKIRAN</span>{% endif %}
+      {% if page.lang == "id" %}<span class="badge">ID</span>{% else %}<span class="badge">EN</span>{% endif %}
     </p>
     <h1>{{ page.title }}</h1>
     {% if page.summary %}<p class="lede">{{ page.summary }}</p>{% endif %}
-    <p class="meta">{{ page.date | date: "%-d %B %Y" }}{% if page.place %} · ⌖ {{ page.place }}{% endif %}</p>
+    <p class="meta">
+      <span class="l-en">{{ page.date | date: "%-d %B %Y" }}</span><span class="l-id">{{ page.date | date: "%-d" }} {{ site.months_id[m] }} {{ page.date | date: "%Y" }}</span>{% if page.place %} · ⌖ {{ page.place }}{% endif %}
+    </p>
   </div>
 </section>
 <article class="wrap page-body">
@@ -19,8 +24,8 @@ layout: default
     {% if page.image_caption %}<figcaption>{{ page.image_caption }}</figcaption>{% endif %}
   </figure>
   {% endif %}
-  <div class="prose">
+  <div class="prose" lang="{{ page.lang | default: 'en' }}">
     {{ content }}
   </div>
-  <p class="back"><a href="{{ '/articles/' | relative_url }}">← All articles</a></p>
+  <p class="back"><a href="{{ '/articles/' | relative_url }}"><span class="l-en">← All articles</span><span class="l-id">← Semua artikel</span></a></p>
 </article>

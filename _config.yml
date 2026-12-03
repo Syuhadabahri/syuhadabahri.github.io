@@ -13,28 +13,37 @@ baseurl: ""
 
 author:
   name: Syuhada Bahri
-  email: "syuhadabahri20@gmail.com"            # GANTI (opsional): email yang boleh dilihat publik
+  email: ""            # GANTI (opsional): email yang boleh dilihat publik
   location: Nagoya, Japan · from West Papua, Indonesia
   affiliation: Graduate School of International Development (GSID), Nagoya University
+  affiliation_id: Graduate School of International Development (GSID), Universitas Nagoya
 
 # Tautan profil. Kosongkan ("") yang tidak dipakai; otomatis disembunyikan.
 links:
   github: ""           # contoh: https://github.com/syuhadabahri
-  linkedin: "https://www.linkedin.com/in/syuhadabahri12/"
-  blinq: "blinq.me/fYA8b3o0VNUx?bs=db"          # Google Scholar
+  linkedin: ""
+  scholar: ""          # Google Scholar
   orcid: ""
   researchgate: ""
 
 # Menu di bagian atas
+# title = bahasa Inggris, title_id = bahasa Indonesia
 nav:
   - title: Study Interests
+    title_id: Minat Studi
     url: /interests/
   - title: Articles
+    title_id: Artikel
     url: /articles/
   - title: Photography
+    title_id: Fotografi
     url: /photography/
   - title: World Map
+    title_id: Peta Dunia
     url: /world-map/
+
+# Nama bulan untuk tanggal versi Indonesia
+months_id: [Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des]
 
 markdown: kramdown
 permalink: /articles/:year/:title/

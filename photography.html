@@ -1,9 +1,12 @@
 ---
 layout: page
 title: Photography
+title_id: Fotografi
 permalink: /photography/
 kicker: LAYER 03 · PHOTOGRAPHY
+kicker_id: LAPISAN 03 · FOTOGRAFI
 intro: Landscapes and moments from fieldwork and travel. Tap a photo to see it larger.
+intro_id: Lanskap dan momen dari penelitian lapangan dan perjalanan. Ketuk foto untuk memperbesar.
 ---
 {% assign photos = site.static_files | where_exp: "f", "f.path contains '/assets/photos/'" | sort: "name" | reverse %}
 
@@ -13,12 +16,13 @@ intro: Landscapes and moments from fieldwork and travel. Tap a photo to see it l
     {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
       {% assign info = site.data.photos[f.name] %}
       {% if info.caption and info.caption != "" %}{% assign cap = info.caption %}{% else %}{% assign cap = f.basename | replace: "-", " " | replace: "_", " " | capitalize %}{% endif %}
+      {% if info.caption_id and info.caption_id != "" %}{% assign cap_id = info.caption_id %}{% else %}{% assign cap_id = cap %}{% endif %}
       <figure class="photo">
-        <button type="button" class="photo-open" data-src="{{ f.path | relative_url }}" data-cap="{{ cap | escape }}{% if info.place and info.place != "" %} · {{ info.place | escape }}{% endif %}">
+        <button type="button" class="photo-open" data-src="{{ f.path | relative_url }}" data-cap="{{ cap | escape }}{% if info.place and info.place != "" %} · {{ info.place | escape }}{% endif %}" data-cap-id="{{ cap_id | escape }}{% if info.place and info.place != "" %} · {{ info.place | escape }}{% endif %}">
           <img src="{{ f.path | relative_url }}" alt="{{ cap | escape }}" loading="lazy">
         </button>
         <figcaption>
-          {{ cap }}
+          <span><span class="l-en">{{ cap }}</span><span class="l-id">{{ cap_id }}</span></span>
           {% if info.place and info.place != "" %}<span class="meta">⌖ {{ info.place }}</span>{% endif %}
         </figcaption>
       </figure>
@@ -28,7 +32,7 @@ intro: Landscapes and moments from fieldwork and travel. Tap a photo to see it l
 
 
 <dialog class="lightbox">
-  <button type="button" class="lightbox-close" aria-label="Close">×</button>
+  <button type="button" class="lightbox-close" aria-label="Close / Tutup">×</button>
   <img alt="">
   <p class="lightbox-cap"></p>
 </dialog>
@@ -40,7 +44,8 @@ intro: Landscapes and moments from fieldwork and travel. Tap a photo to see it l
     var cap = box.querySelector('.lightbox-cap');
     document.querySelectorAll('.photo-open').forEach(function (b) {
       b.addEventListener('click', function () {
-        img.src = b.dataset.src; img.alt = b.dataset.cap; cap.textContent = b.dataset.cap;
+        var t = document.documentElement.getAttribute('data-lang') === 'id' ? b.dataset.capId : b.dataset.cap;
+        img.src = b.dataset.src; img.alt = t; cap.textContent = t;
         box.showModal();
       });
     });

@@ -1,10 +1,11 @@
 {% assign lim = include.limit | default: 1000 %}
 <ul class="post-list">
   {% for post in include.posts limit: lim %}
+  {% assign m = post.date | date: "%-m" | minus: 1 %}
   <li>
-    <time>{{ post.date | date: "%b %Y" }}</time>
+    <time><span class="l-en">{{ post.date | date: "%b %Y" }}</span><span class="l-id">{{ site.months_id[m] }} {{ post.date | date: "%Y" }}</span></time>
     <div>
-      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% endif %}
+      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% else %} <span class="badge">EN</span>{% endif %}
       {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
     </div>
   </li>

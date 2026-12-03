@@ -1,9 +1,12 @@
 ---
 layout: page
 title: Articles
+title_id: Artikel
 permalink: /articles/
 kicker: LAYER 02 · ARTICLES
-intro: Field notes, experiences, and essays. Some are in English, some in Bahasa Indonesia (marked ID).
+kicker_id: LAPISAN 02 · ARTIKEL
+intro: Field notes, experiences, and essays. Each article is written in one language, marked EN or ID.
+intro_id: Catatan lapangan, pengalaman, dan esai. Setiap artikel ditulis dalam satu bahasa, ditandai EN atau ID.
 ---
 
 {% assign experience = site.posts | where: "kind", "experience" %}
@@ -11,18 +14,19 @@ intro: Field notes, experiences, and essays. Some are in English, some in Bahasa
 {% assign notes = site.posts | where: "kind", "research" %}
 
 <div class="tabs" role="tablist">
-  <button class="tab active" data-filter="all">All <span>{{ site.posts.size }}</span></button>
-  <button class="tab" data-filter="experience">Experience <span>{{ experience.size }}</span></button>
-  <button class="tab" data-filter="thoughts">Thoughts <span>{{ thoughts.size }}</span></button>
-  <button class="tab" data-filter="research">Research notes <span>{{ notes.size }}</span></button>
+  <button class="tab active" data-filter="all"><b class="l-en">All</b><b class="l-id">Semua</b> <span>{{ site.posts.size }}</span></button>
+  <button class="tab" data-filter="experience"><b class="l-en">Experience</b><b class="l-id">Pengalaman</b> <span>{{ experience.size }}</span></button>
+  <button class="tab" data-filter="thoughts"><b class="l-en">Thoughts</b><b class="l-id">Pikiran</b> <span>{{ thoughts.size }}</span></button>
+  <button class="tab" data-filter="research"><b class="l-en">Research notes</b><b class="l-id">Catatan riset</b> <span>{{ notes.size }}</span></button>
 </div>
 
 <ul class="post-list filterable">
   {% for post in site.posts %}
+  {% assign m = post.date | date: "%-m" | minus: 1 %}
   <li data-kind="{{ post.kind | default: 'thoughts' }}">
-    <time>{{ post.date | date: "%d %b %Y" }}</time>
+    <time><span class="l-en">{{ post.date | date: "%-d %b %Y" }}</span><span class="l-id">{{ post.date | date: "%-d" }} {{ site.months_id[m] }} {{ post.date | date: "%Y" }}</span></time>
     <div>
-      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% endif %}
+      <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% else %} <span class="badge">EN</span>{% endif %}
       {% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
       {% if post.place %}<p class="meta">⌖ {{ post.place }}</p>{% endif %}
     </div>

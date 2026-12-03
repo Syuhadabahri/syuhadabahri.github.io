@@ -9,27 +9,14 @@ visited:
   - Japan
   - Malaysia
   - Thailand
-  - Singapore
 
 # Negara yang ingin dikunjungi
-wishlist: 
-  - China
-  - France
-  - Germany
-  - Morocco
-  - New Zealand
-  - Peru
-  - Russia
-  - Saudi Arabia
-  - South Korea
-  - Switzerland
-  - United Kingdom
-  - United States of America
-  - Zambia
+wishlist: []
 
 # Titik kota.
 #   country : negara tempat kota itu (untuk mengelompokkan titik saat peta belum di-zoom)
 #   status  : home, visited, atau wishlist
+#   note    : catatan bahasa Inggris, note_id: catatan bahasa Indonesia
 #   Kota berstatus "home" pertama di tiap negara dipakai sebagai titik negara.
 pins:
   # ---------- Indonesia ----------
@@ -39,18 +26,21 @@ pins:
     lon: 131.25
     status: home
     note: "Current home"
+    note_id: "Tempat tinggal sekarang"
   - name: Fakfak
     country: Indonesia
     lat: -2.92
     lon: 132.3
     status: home
     note: "Birthplace"
+    note_id: "Tanah kelahiran"
   - name: Malang
     country: Indonesia
     lat: -7.98
     lon: 112.63
     status: visited
     note: "Overseas Fieldwork 2026, Boonpring"
+    note_id: "Overseas Fieldwork 2026, Boonpring"
 
   # ---------- Japan ----------
   - name: Nagoya
@@ -59,24 +49,28 @@ pins:
     lon: 136.91
     status: home
     note: "Studying at Nagoya University"
+    note_id: "Kuliah di Universitas Nagoya"
   - name: Tokyo
     country: Japan
     lat: 35.68
     lon: 139.76
     status: visited
     note: ""
+    note_id: ""
   - name: Hiroshima
     country: Japan
     lat: 34.39
     lon: 132.46
     status: visited
     note: ""
+    note_id: ""
   - name: Miyajima
     country: Japan
     lat: 34.3
     lon: 132.32
     status: visited
     note: ""
+    note_id: ""
 
   # ---------- Malaysia ----------
   - name: Penang
@@ -85,18 +79,21 @@ pins:
     lon: 100.33
     status: visited
     note: "Pemuda Inspirasi Menyapa Dunia 2"
+    note_id: "Pemuda Inspirasi Menyapa Dunia 2"
   - name: Kuala Lumpur
     country: Malaysia
     lat: 3.14
     lon: 101.69
     status: visited
     note: "Pemuda Inspirasi Menyapa Dunia 2"
+    note_id: "Pemuda Inspirasi Menyapa Dunia 2"
   - name: Putrajaya
     country: Malaysia
     lat: 2.93
     lon: 101.69
     status: visited
     note: "Pemuda Inspirasi Menyapa Dunia 2"
+    note_id: "Pemuda Inspirasi Menyapa Dunia 2"
 
   # ---------- Thailand ----------
   - name: Songkhla
@@ -105,12 +102,14 @@ pins:
     lon: 100.6
     status: visited
     note: "Pemuda Inspirasi Menyapa Dunia 2"
+    note_id: "Pemuda Inspirasi Menyapa Dunia 2"
   - name: Pattani
     country: Thailand
     lat: 6.87
     lon: 101.25
     status: visited
     note: "Pemuda Inspirasi Menyapa Dunia 2"
+    note_id: "Pemuda Inspirasi Menyapa Dunia 2"
 
   # ---------- Singapore ----------
   - name: Singapore
@@ -119,3 +118,4 @@ pins:
     lon: 103.99
     status: visited
     note: "Airport transit, Changi"
+    note_id: "Transit bandara, Changi"

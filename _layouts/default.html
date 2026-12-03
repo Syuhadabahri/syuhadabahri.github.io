@@ -1,14 +1,24 @@
 <!DOCTYPE html>
-<html lang="{{ page.lang | default: 'en' }}">
+<html lang="en" data-lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07131f">
+  <script>
+    /* Bahasa: pilihan tersimpan → bahasa browser → Inggris */
+    (function () {
+      var l = null;
+      try { l = localStorage.getItem('lang'); } catch (e) {}
+      if (l !== 'en' && l !== 'id') l = /^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en';
+      document.documentElement.setAttribute('data-lang', l);
+      document.documentElement.setAttribute('lang', l);
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="icon" href="{{ '/assets/img/mascot.png' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   {% seo %}
   {% feed_meta %}
 </head>
@@ -17,13 +27,19 @@
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="{{ '/' | relative_url }}">
-        <span class="brand-mark" aria-hidden="true"></span>
-        <span>{{ site.title }}</span>
-      </a>
+      <div class="brand-row">
+        <a class="brand" href="{{ '/' | relative_url }}">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span>{{ site.title }}</span>
+        </a>
+        <div class="lang-switch" role="group" aria-label="Language / Bahasa">
+          <button type="button" data-set-lang="en">EN</button>
+          <button type="button" data-set-lang="id">ID</button>
+        </div>
+      </div>
       <nav class="nav" aria-label="Main">
         {% for item in site.nav %}
-          <a href="{{ item.url | relative_url }}"{% if page.url contains item.url %} class="active"{% endif %}>{{ item.title }}</a>
+          <a href="{{ item.url | relative_url }}"{% if page.url contains item.url %} class="active"{% endif %}><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span></a>
         {% endfor %}
       </nav>
     </div>
@@ -38,15 +54,15 @@
       <img class="thanks-photo" src="{{ '/assets/img/footer-sunrise.jpg' | relative_url }}" alt="Syuhada Bahri at sunrise in the mountains">
       <div class="thanks-shade" aria-hidden="true"></div>
       <div class="wrap thanks-inner">
-        <p class="coord">END OF ROUTE · YOU ARE HERE</p>
-        <p class="thanks-title">Thank you<br>for visiting.</p>
-        <p class="thanks-sub">Terima kasih sudah mampir. Sampai jumpa di perjalanan berikutnya.</p>
+        <p class="coord"><span class="l-en">END OF ROUTE · YOU ARE HERE</span><span class="l-id">AKHIR RUTE · ANDA DI SINI</span></p>
+        <p class="thanks-title"><span class="l-en">Thank you<br>for visiting.</span><span class="l-id">Terima kasih<br>sudah mampir.</span></p>
+        <p class="thanks-sub"><span class="l-en">See you on the next route.</span><span class="l-id">Sampai jumpa di perjalanan berikutnya.</span></p>
       </div>
     </div>
     <div class="wrap footer-bar">
       <div>
         <strong>{{ site.author.name }}</strong>
-        <span class="muted"> · {{ site.author.affiliation }}</span>
+        <span class="muted"> · <span class="l-en">{{ site.author.affiliation }}</span><span class="l-id">{{ site.author.affiliation_id | default: site.author.affiliation }}</span></span>
       </div>
       <div class="footer-links">
         {% if site.author.email != "" %}<a href="mailto:{{ site.author.email }}">Email</a>{% endif %}
@@ -62,12 +78,21 @@
   </footer>
 
   <button class="mascot" type="button" aria-label="Back to top" title="Back to top">
-    <span class="mascot-bubble">Hi! Back to top?</span>
+    <span class="mascot-bubble"><span class="l-en">Hi! Back to top?</span><span class="l-id">Halo! Kembali ke atas?</span></span>
     <img src="{{ '/assets/img/mascot.png' | relative_url }}" alt="">
   </button>
   <script>
     document.querySelector('.mascot').addEventListener('click', function () {
       window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = b.getAttribute('data-set-lang');
+        document.documentElement.setAttribute('data-lang', l);
+        document.documentElement.setAttribute('lang', l);
+        try { localStorage.setItem('lang', l); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('langchange', { detail: l }));
+      });
     });
   </script>
 </body>

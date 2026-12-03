@@ -31,6 +31,25 @@ Gambar yang dipakai: `assets/img/profile.png` (foto formal, latar sudah dihapus)
 `assets/img/footer-sunrise.jpg` (foto penutup), `assets/img/mascot.png` (maskot).
 Untuk mengganti salah satunya, upload file baru dengan nama yang sama persis.
 
+## B2. Dua bahasa (EN | ID)
+
+Tombol **EN | ID** ada di kanan atas. Pilihan pengunjung diingat browser.
+Pengunjung yang browsernya berbahasa Indonesia otomatis melihat versi Indonesia.
+
+Cara menulis teks dua bahasa:
+
+| Tempat | Cara |
+|---|---|
+| Di file `.html` | `<span class="l-en">Teks Inggris</span><span class="l-id">Teks Indonesia</span>` |
+| Judul dan pengantar halaman | di bagian atas file: `title` / `title_id`, `intro` / `intro_id`, `kicker` / `kicker_id` |
+| Isi panjang di file `.md` (mis. `interests.md`, `cv.md`) | dua blok: `<div class="prose l-en" markdown="1">` … `</div>` dan `<div class="prose l-id" markdown="1">` … `</div>` |
+| Menu | `_config.yml`: `title` dan `title_id` |
+| Keterangan foto | `_data/photos.yml`: `caption` dan `caption_id` |
+| Catatan pin peta | `_data/places.yml`: `note` dan `note_id` |
+
+Kalau versi Indonesia tidak diisi, yang tampil adalah versi Inggris.
+**Artikel** tetap ditulis dalam satu bahasa (ditandai EN atau ID) dan tampil apa adanya di kedua pilihan bahasa.
+
 ## C. Menambah artikel
 
 1. Buka folder `_posts`, lalu klik **Add file → Create new file**.
@@ -82,15 +101,19 @@ Untuk gambar di dalam artikel, upload dulu ke `assets/img/`, lalu tulis `![keter
 4. Buka `_data/places.yml` di GitHub, klik ikon pensil, lalu ganti bagian `visited:` dan `wishlist:` dengan teks yang sudah disalin.
    Bagian `pins:` jangan dihapus. Klik **Commit changes**.
 
-**Titik kota (pins):** negara kecil seperti Singapore tidak terlihat di peta dunia, jadi tandai dengan pin.
-Ambil koordinatnya dari Google Maps: klik kanan pada lokasi, lalu angka pertama adalah `lat` dan angka kedua `lon`.
+**Titik kota (pins):** saat peta belum di-zoom, setiap negara hanya tampil sebagai satu titik.
+Setelah di-zoom (scroll, cubit di HP, tombol +, atau klik titik negaranya), titik itu terpecah menjadi titik kota beserta namanya.
+Titik negara diletakkan di kota pertama yang berstatus `home`. Kalau tidak ada, dipakai kota pertama dalam daftar.
+
+Koordinat bisa diambil dari Google Maps: klik kanan lokasinya, lalu angka pertama adalah `lat` dan angka kedua `lon`.
 
 ```
   - name: Singapore
-    lat: 1.29
-    lon: 103.85
+    country: Singapore     # negara tempat kota itu, nama bahasa Inggris
+    lat: 1.36
+    lon: 103.99
     status: visited        # visited, wishlist, atau home
-    note: "Transit, 2026"
+    note: "Airport transit, Changi"
 ```
 
 ## F. Kalau website tidak muncul atau error

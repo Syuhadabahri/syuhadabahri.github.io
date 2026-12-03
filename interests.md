@@ -1,35 +1,38 @@
 ---
 layout: page
-title: Study Interests
 permalink: /interests/
+title: Study Interests
+title_id: Minat Studi
 kicker: LAYER 01 · STUDY INTERESTS
+kicker_id: LAPISAN 01 · MINAT STUDI
 intro: Regional development in Indonesia, seen through maps. I am interested in where growth happens, where it does not, and what policy has to do with it.
+intro_id: Pembangunan wilayah di Indonesia, dilihat lewat peta. Saya tertarik pada di mana pertumbuhan terjadi, di mana tidak, dan apa peran kebijakan di dalamnya.
 ---
 
 <div class="layers interests">
   <div class="layer static">
     <span class="layer-icon">◎</span>
-    <h3>Place-based industrial policy</h3>
-    <p>Special Economic Zones (Kawasan Ekonomi Khusus, KEK) and industrial parks: do they create new activity, or move it from somewhere else?</p>
+    <h3><span class="l-en">Place-based industrial policy</span><span class="l-id">Kebijakan industri berbasis wilayah</span></h3>
+    <p><span class="l-en">Special Economic Zones (Kawasan Ekonomi Khusus, KEK) and industrial parks: do they create new activity, or move it from somewhere else?</span><span class="l-id">Kawasan Ekonomi Khusus (KEK) dan kawasan industri: apakah keduanya menciptakan kegiatan ekonomi baru, atau hanya memindahkannya dari tempat lain?</span></p>
   </div>
   <div class="layer static">
     <span class="layer-icon">◇</span>
-    <h3>Regional inequality</h3>
-    <p>The gap between Java and eastern Indonesia, including Papua, and whether zones placed in the periphery narrow it.</p>
+    <h3><span class="l-en">Regional inequality</span><span class="l-id">Ketimpangan wilayah</span></h3>
+    <p><span class="l-en">The gap between Java and eastern Indonesia, including Papua, and whether zones placed in the periphery narrow it.</span><span class="l-id">Kesenjangan antara Jawa dan Indonesia timur, termasuk Papua, dan apakah kawasan yang dibangun di pinggiran ikut mempersempitnya.</span></p>
   </div>
   <div class="layer static">
     <span class="layer-icon">✦</span>
-    <h3>Spatial analysis &amp; nighttime lights</h3>
-    <p>Satellite light data as a proxy for local economic activity where district statistics are thin. Spatial autocorrelation, hotspots, spillovers.</p>
+    <h3><span class="l-en">Spatial analysis &amp; nighttime lights</span><span class="l-id">Analisis spasial &amp; cahaya malam</span></h3>
+    <p><span class="l-en">Satellite light data as a proxy for local economic activity where district statistics are thin. Spatial autocorrelation, hotspots, spillovers.</span><span class="l-id">Data cahaya malam dari satelit sebagai proksi kegiatan ekonomi lokal ketika statistik kabupaten terbatas. Autokorelasi spasial, hotspot, dan limpahan (spillover).</span></p>
   </div>
   <div class="layer static">
     <span class="layer-icon">≈</span>
-    <h3>Village tourism &amp; local institutions</h3>
-    <p>How village-run destinations sustain themselves economically, institutionally, and environmentally.</p>
+    <h3><span class="l-en">Village tourism &amp; local institutions</span><span class="l-id">Desa wisata &amp; kelembagaan lokal</span></h3>
+    <p><span class="l-en">How village-run destinations sustain themselves economically, institutionally, and environmentally.</span><span class="l-id">Bagaimana destinasi yang dikelola desa bertahan secara ekonomi, kelembagaan, dan lingkungan.</span></p>
   </div>
 </div>
 
-<div class="prose" markdown="1">
+<div class="prose l-en" markdown="1">
 
 ## Current project: master's thesis {#thesis}
 
@@ -60,6 +63,40 @@ assessing its economic, institutional and environmental sustainability.
 Synthetic control · difference-in-differences and two-way fixed effects ·
 Moran's I, LISA, hotspot analysis · nighttime-lights data ·
 World Bank Enterprise Surveys · Stata
-<!-- GANTI: tambahkan software lain yang kamu pakai -->
 
 </div>
+
+<div class="prose l-id" markdown="1">
+
+## Proyek saat ini: tesis magister {#tesis}
+
+**Kawasan Ekonomi Khusus dan ketimpangan wilayah di Indonesia** · sedang berjalan
+
+Tesis ini bertanya apakah KEK industri meningkatkan kegiatan ekonomi di kabupaten
+tempatnya berada, dan apakah dampak itu merembes ke kabupaten tetangga atau
+tertahan di dalam kawasan.
+
+- **Cakupan.** Hanya KEK tipe industri, karena KEK pariwisata, logistik, dan jasa
+  punya logika yang berbeda. Daftar pendeknya: Sorong, Maloy Batuta Trans Kalimantan,
+  Bitung, Kendal, dan Sei Mangkei.
+- **Kasus pertama: KEK Kendal.** Desain *synthetic control* membandingkan Kendal
+  dengan gabungan berbobot dari kabupaten yang tidak mendapat KEK.
+- **Data.** Cahaya malam, dibagi ke beberapa fase: pembukaan kawasan industri
+  (Nov 2016), penetapan KEK (Des 2019), masa transisi, dan operasi penuh (2021 ke atas).
+- **Gangguan yang dicek.** Pertumbuhan dari Semarang di sebelahnya dan KEK Batang yang lebih baru.
+
+## Penelitian lapangan: Boonpring, Desa Sanankerto {#boonpring-id}
+
+**Overseas Fieldwork 2026** · Malang, Jawa Timur · proyek kelompok
+
+Survei pengunjung di Boonpring, wisata hutan bambu yang dikelola desa,
+untuk menilai keberlanjutannya dari sisi ekonomi, kelembagaan, dan lingkungan.
+
+## Perangkat analisis
+
+Synthetic control · difference-in-differences dan two-way fixed effects ·
+Moran's I, LISA, analisis hotspot · data cahaya malam ·
+World Bank Enterprise Surveys · Stata
+
+</div>
+<!-- GANTI: tambahkan software lain yang kamu pakai di kedua bagian Toolkit / Perangkat analisis -->
