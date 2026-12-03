@@ -266,10 +266,30 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 .country.visited { fill: var(--sun); }
 .country.visited:hover { fill: var(--sun-2); }
 .country.wishlist { fill: rgba(95,212,208,.28); stroke: var(--sea); stroke-width: 1; }
-.pin { stroke: #07131f; stroke-width: 1.5; cursor: pointer; }
-.pin.visited { fill: var(--sun-2); } .pin.wishlist { fill: var(--sea); } .pin.home { fill: #fff; }
-.pin-ring { fill: none; stroke-width: 1.2; opacity: .7; pointer-events: none; }
-.pin-ring.visited { stroke: var(--sun-2); } .pin-ring.wishlist { stroke: var(--sea); } .pin-ring.home { stroke: #fff; }
+.sphere, .graticule, .country, .pin, .pin-ring { vector-effect: non-scaling-stroke; }
+.pin { stroke: #07131f; stroke-width: 1.2; cursor: pointer; }
+.grp.visited .pin, .city.visited .pin { fill: var(--sun-2); }
+.grp.wishlist .pin, .city.wishlist .pin { fill: var(--sea); }
+.grp.home .pin, .city.home .pin { fill: #fff; }
+.pin-ring { fill: none; stroke-width: 1; opacity: .55; pointer-events: none; }
+.grp.visited .pin-ring { stroke: var(--sun-2); } .grp.wishlist .pin-ring { stroke: var(--sea); } .grp.home .pin-ring { stroke: #fff; }
+.city-label {
+  fill: #f1f5f8; font-family: var(--sans); font-weight: 500; pointer-events: none;
+  paint-order: stroke; stroke: rgba(7,19,31,.85); stroke-linejoin: round;
+}
+.zoom-ctl { position: absolute; right: 10px; bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+.zoom-ctl button {
+  width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+  border: 1px solid var(--line); background: rgba(7,19,31,.85); color: var(--ink); font: 500 1.05rem/1 var(--sans);
+}
+.zoom-ctl button:hover { border-color: var(--sea); color: var(--sea); }
+.zoom-hint {
+  position: absolute; left: 10px; bottom: 10px; margin: 0; pointer-events: none;
+  font: .72rem/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+  background: rgba(7,19,31,.7); padding: 7px 10px; border-radius: 6px; transition: opacity .3s;
+}
+.zoom-hint.hidden { opacity: 0; }
+#world { touch-action: none; }
 .map-tip {
   position: absolute; z-index: 5; pointer-events: none; min-width: 140px; max-width: 220px;
   background: rgba(7,19,31,.95); border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px; font-size: .85rem;
