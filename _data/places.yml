@@ -9,9 +9,23 @@ visited:
   - Japan
   - Malaysia
   - Thailand
+  - Singapore
 
 # Negara yang ingin dikunjungi
-wishlist: []
+wishlist: 
+  - China
+  - France
+  - Germany
+  - Morocco
+  - New Zealand
+  - Peru
+  - Russia
+  - Saudi Arabia
+  - South Korea
+  - Switzerland
+  - United Kingdom
+  - United States of America
+  - Zambia
 
 # Titik kota.
 #   country : negara tempat kota itu (untuk mengelompokkan titik saat peta belum di-zoom)
