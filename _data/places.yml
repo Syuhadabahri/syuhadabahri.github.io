@@ -5,30 +5,100 @@
 # Nama negara memakai nama bahasa Inggris seperti di peta.
 # ------------------------------------------------------------
 
-# Negara yang sudah dikunjungi
 visited:
   - Indonesia
   - Japan
+  - Malaysia
+  - Thailand
+  - Singapore
 
-# Negara yang ingin dikunjungi
-wishlist: []
-# contoh:
-# wishlist:
-#   - Turkey
-#   - Norway
+wishlist:
+  - China
+  - France
+  - Germany
+  - Saudi Arabia
+  - South Korea
+  - Switzerland
+  - United Kingdom
+  - United States of America
 
 # Titik kota (opsional). Cocok untuk negara kecil seperti Singapore
 # yang tidak terlihat di peta. Koordinat bisa diambil dari Google Maps
 # (klik kanan pada lokasi → angka pertama = lat, kedua = lon).
 # status: visited, wishlist, atau home
+# Titik kota. status: home, visited, atau wishlist
 pins:
-  - name: Nagoya
-    lat: 35.18
-    lon: 136.91
+  # ---------- Indonesia ----------
+  - name: Sorong
+    lat: -0.88
+    lon: 131.25
     status: home
-    note: "Studying at Nagoya University"
+    note: "Current home"
+  - name: Fakfak
+    lat: -2.92
+    lon: 132.30
+    status: home
+    note: "Birthplace"
   - name: Malang
     lat: -7.98
     lon: 112.63
     status: visited
     note: "Overseas Fieldwork 2026, Boonpring"
+
+  # ---------- Japan ----------
+  - name: Nagoya
+    lat: 35.18
+    lon: 136.91
+    status: home
+    note: "Studying at Nagoya University"
+  - name: Tokyo
+    lat: 35.68
+    lon: 139.76
+    status: visited
+    note: ""
+  - name: Hiroshima
+    lat: 34.39
+    lon: 132.46
+    status: visited
+    note: ""
+  - name: Miyajima
+    lat: 34.30
+    lon: 132.32
+    status: visited
+    note: ""
+
+  # ---------- Malaysia ----------
+  - name: Penang
+    lat: 5.41
+    lon: 100.33
+    status: visited
+    note: "Pemuda Inspirasi Menyapa Dunia 2"
+  - name: Kuala Lumpur
+    lat: 3.14
+    lon: 101.69
+    status: visited
+    note: "Pemuda Inspirasi Menyapa Dunia 2"
+  - name: Putrajaya
+    lat: 2.93
+    lon: 101.69
+    status: visited
+    note: "Pemuda Inspirasi Menyapa Dunia 2"
+
+  # ---------- Thailand ----------
+  - name: Songkhla
+    lat: 7.19
+    lon: 100.60
+    status: visited
+    note: "Pemuda Inspirasi Menyapa Dunia 2"
+  - name: Pattani
+    lat: 6.87
+    lon: 101.25
+    status: visited
+    note: "Pemuda Inspirasi Menyapa Dunia 2"
+
+  # ---------- Singapore ----------
+  - name: Singapore
+    lat: 1.36
+    lon: 103.99
+    status: visited
+    note: "Airport transit, Changi"
