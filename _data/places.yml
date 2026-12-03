@@ -11,7 +11,13 @@ visited:
   - Thailand
 
 # Negara yang ingin dikunjungi
-wishlist: []
+wishlist: 
+  - Switzerland
+  - France
+  - United Kingdom
+  - China
+  - South Korea
+  - Saudi Arabia
 
 # Titik kota.
 #   country : negara tempat kota itu (untuk mengelompokkan titik saat peta belum di-zoom)
