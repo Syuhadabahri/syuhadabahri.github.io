@@ -9,16 +9,12 @@ place: Sanankerto, Malang
 ---
 
 <!-- CONTOH ARTIKEL: ganti seluruh isi di bawah dengan ceritamu sendiri. -->
-
-Tahun ini kelompok kami dari GSID melakukan survei pengunjung di Boonpring,
-wisata hutan bambu yang dikelola Desa Sanankerto. Pertanyaan kami sederhana:
-apakah wisata ini bisa bertahan dari sisi ekonomi, kelembagaan, dan lingkungan?
+Soon
 
 ## Apa yang kami lihat di lapangan
 
-Tulis di sini pengalamanmu: siapa yang kamu temui, apa yang mengejutkan,
-angka apa yang paling diingat dari survei.
+work on it
 
 ## Yang masih jadi pertanyaan
 
-Tulis di sini hal yang belum terjawab, atau hal yang berubah dari dugaan awalmu.
+idk why i did all of this
