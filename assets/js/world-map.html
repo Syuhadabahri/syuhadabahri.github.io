@@ -1,0 +1,64 @@
+---
+layout: page
+title: World Map
+permalink: /world-map/
+kicker: LAYER 04 · WORLD MAP
+intro: Where I have been, and where I hope to go. Drag to turn the globe, scroll or pinch to zoom in on the cities.
+---
+
+<div class="map-card">
+  <div class="map-toolbar">
+    <div class="seg" role="group" aria-label="Map view">
+      <button type="button" class="seg-btn active" data-view="globe">Globe</button>
+      <button type="button" class="seg-btn" data-view="flat">Flat map</button>
+    </div>
+    <div class="map-legend">
+      <span><i class="sw visited"></i>Visited</span>
+      <span><i class="sw wishlist"></i>Wishlist</span>
+      <span><i class="sw home"></i>Home base</span>
+    </div>
+  </div>
+
+  <div class="map-stage" id="map-stage">
+    <svg id="world" role="img" aria-label="World map of visited and wishlist countries"></svg>
+    <div class="map-tip" id="map-tip" hidden></div>
+    <p class="map-loading" id="map-loading">Loading map…</p>
+    <div class="zoom-ctl" aria-label="Zoom">
+      <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+      <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+      <button type="button" id="zoom-reset" aria-label="Reset view">⟲</button>
+    </div>
+    <p class="zoom-hint" id="zoom-hint">Zoom in to see cities</p>
+  </div>
+
+  <div class="map-stats">
+    <div><strong id="n-visited">0</strong><span>countries visited</span></div>
+    <div><strong id="n-wish">0</strong><span>on the wishlist</span></div>
+    <div><strong id="pct">0%</strong><span>of 195 countries</span></div>
+  </div>
+</div>
+
+<div class="edit-panel" id="edit-panel" hidden>
+  <p class="coord">EDIT MODE · CHANGES ARE NOT SAVED ON THIS PAGE</p>
+  <p>Click a country to change its status: <b>none → visited → wishlist → none</b>.
+  When you are done, copy the text below and paste it into <code>_data/places.yml</code>
+  on GitHub, replacing the <code>visited</code> and <code>wishlist</code> lines.</p>
+  <textarea id="yaml-out" rows="10" readonly></textarea>
+  <button type="button" class="btn" id="copy-yaml">Copy text</button>
+</div>
+
+<div class="place-lists">
+  <div>
+    <h2 class="section-title"><span>✓</span> Visited</h2>
+    <ul class="chips" id="list-visited"></ul>
+  </div>
+  <div>
+    <h2 class="section-title"><span>☆</span> Wishlist</h2>
+    <ul class="chips" id="list-wish"></ul>
+  </div>
+</div>
+
+<script>window.PLACES = {{ site.data.places | jsonify }};</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="{{ '/assets/js/worldmap.js' | relative_url }}"></script>
