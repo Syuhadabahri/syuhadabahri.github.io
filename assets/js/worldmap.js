@@ -17,9 +17,11 @@
   /* Teks antarmuka dalam dua bahasa */
   var TXT = {
     en: { visited: 'Visited', wishlist: 'On the wishlist', home: 'Home base', none: 'Not yet',
-          place: ' place', places: ' places', zoom: ' · click to zoom in', empty: 'Nothing yet.' },
+          place: ' place', places: ' places', zoom: ' · click to zoom in', empty: 'Nothing yet.',
+          photo: ' photo', photos: ' photos', open: ' · click to open the album' },
     id: { visited: 'Sudah dikunjungi', wishlist: 'Ingin dikunjungi', home: 'Tempat tinggal', none: 'Belum',
-          place: ' tempat', places: ' tempat', zoom: ' · klik untuk memperbesar', empty: 'Belum ada.' }
+          place: ' tempat', places: ' tempat', zoom: ' · klik untuk memperbesar', empty: 'Belum ada.',
+          photo: ' foto', photos: ' foto', open: ' · klik untuk membuka album' }
   };
   // Nama negara versi Indonesia (yang tidak ada di sini tetap tampil dalam bahasa Inggris)
   var NAMA = {
@@ -49,7 +51,26 @@
   (places.wishlist || []).forEach(function (n) { if (!status[key(n)]) { status[key(n)] = 'wishlist'; names[key(n)] = n; } });
   var pins = (places.pins || []).filter(function (p) { return p && isFinite(p.lat) && isFinite(p.lon); })
     .map(function (p) { return { name: p.name, lat: +p.lat, lon: +p.lon, status: p.status || 'visited', note: p.note || '', note_id: p.note_id || '', country: p.country }; });
-  var groups = [];                       // titik negara (gabungan kota)
+  var groups = [];
+
+  /* Album foto: folder assets/photos/<nama-kota>/ */
+  var albumCount = {};
+  (window.ALBUM_FILES || []).forEach(function (a) { albumCount[a] = (albumCount[a] || 0) + 1; });
+  function slug(s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  }
+  pins.forEach(function (p, i) {
+    var raw = (places.pins || []).filter(function (q) { return q && isFinite(q.lat) && isFinite(q.lon); })[i] || {};
+    p.album = raw.album ? slug(raw.album) : slug(p.name);
+    p.photos = albumCount[p.album] || 0;
+  });
+  function cityNote(d) {
+    var n = noteOf(d);
+    if (d.photos) n = (n ? n + '<br>' : '') + '📷 ' + d.photos + (d.photos > 1 ? T('photos') : T('photo')) + T('open');
+    return n;
+  }
+  function openAlbum(d) { location.href = (window.PHOTO_URL || '/photography/') + '#' + d.album; }                       // titik negara (gabungan kota)
 
   var stage = document.getElementById('map-stage');
   var svg = d3.select('#world');
@@ -185,10 +206,15 @@
     // titik kota + nama
     gCities = gRoot.append('g').attr('class', 'cities');
     var gc = gCities.selectAll('g').data(pins).join('g').attr('class', function (d) { return 'city ' + d.status; });
+    gc.attr('class', function (d) { return 'city ' + d.status + (d.photos ? ' has-album' : ''); });
+    gc.append('path').attr('class', 'pin-ring album-ring');
     gc.append('path').attr('class', 'pin')
-      .on('mousemove', function (e, d) { showTip(e, d.name, d.status, noteOf(d)); })
+      .on('mousemove', function (e, d) { showTip(e, d.name, d.status, cityNote(d)); })
       .on('mouseleave', hideTip)
-      .on('click', function (e, d) { e.stopPropagation(); showTip(e, d.name, d.status, noteOf(d)); });
+      .on('click', function (e, d) {
+        e.stopPropagation();
+        if (d.photos) openAlbum(d); else showTip(e, d.name, d.status, cityNote(d));
+      });
     gc.append('text').attr('class', 'city-label').text(function (d) { return d.name; });
 
     updatePoints();
@@ -204,6 +230,7 @@
       gGroups.selectAll('path.pin-ring').attr('d', function (d) { return pointPath(d.lon, d.lat, R_RING); });
     } else {
       gCities.selectAll('path.pin').attr('d', function (d) { return pointPath(d.lon, d.lat, R_CITY); });
+      gCities.selectAll('path.album-ring').attr('d', function (d) { return d.photos ? pointPath(d.lon, d.lat, R_CITY + 3.5) : null; });
       gCities.selectAll('text.city-label')
         .style('display', function (d) { return visible(d.lon, d.lat) ? null : 'none'; })
         .attr('font-size', px(11))

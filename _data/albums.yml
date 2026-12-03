@@ -1,0 +1,68 @@
+# ------------------------------------------------------------
+# Data album foto (opsional).
+# Setiap folder di assets/photos/ otomatis menjadi satu album.
+# Nama folder = nama kota dengan huruf kecil dan tanda strip,
+# misalnya assets/photos/kuala-lumpur/
+#
+# Di sini kamu bisa memberi judul, lokasi, deskripsi, dan foto sampul.
+#   title / title_id             : judul (Inggris / Indonesia)
+#   place                        : lokasi
+#   description / description_id : satu-dua kalimat (opsional)
+#   cover                        : nama file foto sampul (opsional;
+#                                  kalau kosong dipakai foto pertama)
+# ------------------------------------------------------------
+
+sorong:
+  title: Sorong
+  place: Southwest Papua, Indonesia
+
+fakfak:
+  title: Fakfak
+  place: West Papua, Indonesia
+
+malang:
+  title: Malang
+  place: East Java, Indonesia
+  description: Overseas Fieldwork 2026 at Boonpring, Sanankerto Village.
+  description_id: Overseas Fieldwork 2026 di Boonpring, Desa Sanankerto.
+
+nagoya:
+  title: Nagoya
+  place: Aichi, Japan
+
+tokyo:
+  title: Tokyo
+  place: Japan
+
+hiroshima:
+  title: Hiroshima
+  place: Japan
+
+miyajima:
+  title: Miyajima
+  place: Hiroshima, Japan
+
+penang:
+  title: Penang
+  place: Malaysia
+
+kuala-lumpur:
+  title: Kuala Lumpur
+  place: Malaysia
+
+putrajaya:
+  title: Putrajaya
+  place: Malaysia
+
+songkhla:
+  title: Songkhla
+  place: Thailand
+
+pattani:
+  title: Pattani
+  place: Thailand
+
+singapore:
+  title: Singapore
+  title_id: Singapura
+  place: Changi Airport

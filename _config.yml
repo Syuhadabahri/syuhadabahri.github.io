@@ -2,7 +2,7 @@
 # Pengaturan utama website. Ubah bagian bertanda GANTI.
 # ------------------------------------------------------------
 
-title: Syuhada Bahri little space
+title: Syuhada Bahri
 tagline: Economic development, Special Economic Zones, and regions at the margins
 description: >-
   Personal site of Syuhada Bahri, master's student in Economic Development
@@ -13,7 +13,7 @@ baseurl: ""
 
 author:
   name: Syuhada Bahri
-  email: "syuhadabahri20@gmail.com"            # GANTI (opsional): email yang boleh dilihat publik
+  email: ""            # GANTI (opsional): email yang boleh dilihat publik
   location: Nagoya, Japan · from West Papua, Indonesia
   affiliation: Graduate School of International Development (GSID), Nagoya University
   affiliation_id: Graduate School of International Development (GSID), Universitas Nagoya
@@ -41,6 +41,10 @@ nav:
   - title: World Map
     title_id: Peta Dunia
     url: /world-map/
+  - title: For Archentara
+    title_id: For Archentara
+    url: https://www.archentara.com/
+    external: true        # tautan ke website lain, dibuka di tab baru
 
 # Nama bulan untuk tanggal versi Indonesia
 months_id: [Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des]
@@ -52,6 +56,12 @@ timezone: Asia/Tokyo
 plugins:
   - jekyll-seo-tag
   - jekyll-feed
+  - jekyll-sitemap       # membuat /sitemap.xml untuk Google
+
+# Kode verifikasi Google Search Console (lihat PANDUAN.md bagian G).
+# Tempel kodenya setelah "google: ", contoh:  google: AbCdEf123xyz
+webmaster_verifications:
+  google: 
 
 defaults:
   - scope:

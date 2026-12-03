@@ -5,49 +5,147 @@ title_id: Fotografi
 permalink: /photography/
 kicker: LAYER 03 · PHOTOGRAPHY
 kicker_id: LAPISAN 03 · FOTOGRAFI
-intro: Landscapes and moments from fieldwork and travel. Tap a photo to see it larger.
-intro_id: Lanskap dan momen dari penelitian lapangan dan perjalanan. Ketuk foto untuk memperbesar.
+intro: Albums from fieldwork and travel, one for each place. Open an album, then tap a photo to see it larger.
+intro_id: Album dari penelitian lapangan dan perjalanan, satu untuk setiap tempat. Buka album, lalu ketuk foto untuk memperbesar.
 ---
-{% assign photos = site.static_files | where_exp: "f", "f.path contains '/assets/photos/'" | sort: "name" | reverse %}
+{% comment %}
+  Setiap folder di assets/photos/ = satu album. Foto langsung di assets/photos/ masuk album "Other / Lainnya".
+  Judul album diatur di _data/albums.yml, keterangan foto di _data/photos.yml.
+{% endcomment %}
+{% assign photos = site.static_files | where_exp: "f", "f.path contains '/assets/photos/'" | sort: "path" %}
 
-<div class="gallery">
-  {% for f in photos %}
-    {% assign ext = f.extname | downcase %}
-    {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
-      {% assign info = site.data.photos[f.name] %}
-      {% if info.caption and info.caption != "" %}{% assign cap = info.caption %}{% else %}{% assign cap = f.basename | replace: "-", " " | replace: "_", " " | capitalize %}{% endif %}
-      {% if info.caption_id and info.caption_id != "" %}{% assign cap_id = info.caption_id %}{% else %}{% assign cap_id = cap %}{% endif %}
-      <figure class="photo">
-        <button type="button" class="photo-open" data-src="{{ f.path | relative_url }}" data-cap="{{ cap | escape }}{% if info.place and info.place != "" %} · {{ info.place | escape }}{% endif %}" data-cap-id="{{ cap_id | escape }}{% if info.place and info.place != "" %} · {{ info.place | escape }}{% endif %}">
-          <img src="{{ f.path | relative_url }}" alt="{{ cap | escape }}" loading="lazy">
-        </button>
-        <figcaption>
-          <span><span class="l-en">{{ cap }}</span><span class="l-id">{{ cap_id }}</span></span>
-          {% if info.place and info.place != "" %}<span class="meta">⌖ {{ info.place }}</span>{% endif %}
-        </figcaption>
-      </figure>
-    {% endif %}
-  {% endfor %}
+{% comment %} Kumpulkan nama album (folder) tanpa duplikat {% endcomment %}
+{% assign album_list = "" %}
+{% for f in photos %}
+  {% assign ext = f.extname | downcase %}
+  {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
+    {% assign parts = f.path | split: "/" %}
+    {% if parts.size > 4 %}{% assign a = parts[3] %}{% else %}{% assign a = "other" %}{% endif %}
+    {% assign probe = "|" | append: a | append: "|" %}
+    {% unless album_list contains probe %}{% assign album_list = album_list | append: probe %}{% endunless %}
+  {% endif %}
+{% endfor %}
+{% assign albums = album_list | split: "|" %}
+
+<div id="album-grid" class="albums">
+  {% for a in albums %}{% if a != "" %}
+    {% assign meta = site.data.albums[a] %}
+    {% if a == "other" %}{% assign t_en = "Other photos" %}{% assign t_id = "Foto lainnya" %}
+    {% else %}{% assign t_en = meta.title | default: a | replace: "-", " " | capitalize %}{% assign t_id = meta.title_id | default: t_en %}{% endif %}
+    {% assign count = 0 %}{% assign cover = nil %}
+    {% for f in photos %}
+      {% assign ext = f.extname | downcase %}
+      {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
+        {% assign parts = f.path | split: "/" %}
+        {% if parts.size > 4 %}{% assign fa = parts[3] %}{% else %}{% assign fa = "other" %}{% endif %}
+        {% if fa == a %}
+          {% assign count = count | plus: 1 %}
+          {% if cover == nil %}{% assign cover = f.path %}{% endif %}
+          {% if meta.cover and f.name == meta.cover %}{% assign cover = f.path %}{% endif %}
+        {% endif %}
+      {% endif %}
+    {% endfor %}
+    <a class="album-card" href="#{{ a }}" data-album="{{ a }}">
+      <span class="album-cover"><img src="{{ cover | relative_url }}" alt="" loading="lazy"></span>
+      <span class="album-info">
+        <strong><span class="l-en">{{ t_en }}</span><span class="l-id">{{ t_id }}</span></strong>
+        <span class="meta">{% if meta.place %}⌖ {{ meta.place }} · {% endif %}{{ count }} <span class="l-en">photo{% if count != 1 %}s{% endif %}</span><span class="l-id">foto</span></span>
+      </span>
+    </a>
+  {% endif %}{% endfor %}
 </div>
 
+<div id="album-view" hidden>
+  <p class="album-back"><a href="#"><span class="l-en">← All albums</span><span class="l-id">← Semua album</span></a></p>
+  {% for a in albums %}{% if a != "" %}
+    {% assign meta = site.data.albums[a] %}
+    {% if a == "other" %}{% assign t_en = "Other photos" %}{% assign t_id = "Foto lainnya" %}
+    {% else %}{% assign t_en = meta.title | default: a | replace: "-", " " | capitalize %}{% assign t_id = meta.title_id | default: t_en %}{% endif %}
+    <section class="album" data-album="{{ a }}" hidden>
+      <h2><span class="l-en">{{ t_en }}</span><span class="l-id">{{ t_id }}</span></h2>
+      {% if meta.place %}<p class="meta">⌖ {{ meta.place }}</p>{% endif %}
+      {% if meta.description or meta.description_id %}<p class="album-desc"><span class="l-en">{{ meta.description }}</span><span class="l-id">{{ meta.description_id | default: meta.description }}</span></p>{% endif %}
+      <div class="gallery">
+        {% for f in photos %}
+          {% assign ext = f.extname | downcase %}
+          {% if ext == ".jpg" or ext == ".jpeg" or ext == ".png" or ext == ".webp" %}
+            {% assign parts = f.path | split: "/" %}
+            {% if parts.size > 4 %}{% assign fa = parts[3] %}{% else %}{% assign fa = "other" %}{% endif %}
+            {% if fa == a %}
+              {% assign rel = f.path | remove_first: "/assets/photos/" %}
+              {% assign info = site.data.photos[rel] %}{% unless info %}{% assign info = site.data.photos[f.name] %}{% endunless %}
+              {% if info.caption and info.caption != "" %}{% assign cap = info.caption %}{% else %}{% assign cap = f.basename | replace: "-", " " | replace: "_", " " | capitalize %}{% endif %}
+              {% if info.caption_id and info.caption_id != "" %}{% assign cap_id = info.caption_id %}{% else %}{% assign cap_id = cap %}{% endif %}
+              <figure class="photo">
+                <button type="button" class="photo-open" data-src="{{ f.path | relative_url }}" data-cap="{{ cap | escape }}" data-cap-id="{{ cap_id | escape }}">
+                  <img src="{{ f.path | relative_url }}" alt="{{ cap | escape }}" loading="lazy">
+                </button>
+                <figcaption>
+                  <span><span class="l-en">{{ cap }}</span><span class="l-id">{{ cap_id }}</span></span>
+                  {% if info.place and info.place != "" %}<span class="meta">⌖ {{ info.place }}</span>{% endif %}
+                </figcaption>
+              </figure>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}{% endfor %}
+  <p class="album-missing" hidden><span class="l-en">There are no photos for this place yet.</span><span class="l-id">Belum ada foto untuk tempat ini.</span></p>
+</div>
 
 <dialog class="lightbox">
   <button type="button" class="lightbox-close" aria-label="Close / Tutup">×</button>
+  <button type="button" class="lightbox-nav prev" aria-label="Previous / Sebelumnya">‹</button>
+  <button type="button" class="lightbox-nav next" aria-label="Next / Berikutnya">›</button>
   <img alt="">
   <p class="lightbox-cap"></p>
 </dialog>
 
 <script>
   (function () {
+    var grid = document.getElementById('album-grid');
+    var view = document.getElementById('album-view');
+    var missing = view.querySelector('.album-missing');
+
+    function show() {
+      var a = decodeURIComponent(location.hash.slice(1));
+      if (!a) { grid.hidden = false; view.hidden = true; return; }
+      var found = false;
+      view.querySelectorAll('.album').forEach(function (s) {
+        var on = s.getAttribute('data-album') === a;
+        s.hidden = !on; if (on) found = true;
+      });
+      missing.hidden = found;
+      grid.hidden = true; view.hidden = false;
+      window.scrollTo(0, document.querySelector('.page-body').offsetTop - 80);
+    }
+    window.addEventListener('hashchange', show);
+    show();
+
+    /* Lightbox dengan tombol sebelumnya / berikutnya */
     var box = document.querySelector('.lightbox');
     var img = box.querySelector('img');
     var cap = box.querySelector('.lightbox-cap');
+    var list = [], idx = 0;
+    function open(i) {
+      idx = (i + list.length) % list.length;
+      var b = list[idx];
+      var t = document.documentElement.getAttribute('data-lang') === 'id' ? b.dataset.capId : b.dataset.cap;
+      img.src = b.dataset.src; img.alt = t; cap.textContent = t;
+      if (!box.open) box.showModal();
+    }
     document.querySelectorAll('.photo-open').forEach(function (b) {
       b.addEventListener('click', function () {
-        var t = document.documentElement.getAttribute('data-lang') === 'id' ? b.dataset.capId : b.dataset.cap;
-        img.src = b.dataset.src; img.alt = t; cap.textContent = t;
-        box.showModal();
+        list = Array.prototype.slice.call(b.closest('.gallery').querySelectorAll('.photo-open'));
+        open(list.indexOf(b));
       });
+    });
+    box.querySelector('.prev').addEventListener('click', function () { open(idx - 1); });
+    box.querySelector('.next').addEventListener('click', function () { open(idx + 1); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowLeft') open(idx - 1);
+      if (e.key === 'ArrowRight') open(idx + 1);
     });
     box.addEventListener('click', function (e) {
       if (e.target === box || e.target.classList.contains('lightbox-close')) box.close();

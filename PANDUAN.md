@@ -77,18 +77,53 @@ Paragraf berikutnya...
 Format dasar: `**tebal**`, `*miring*`, `## Subjudul`, `- poin`, `[teks](https://link.com)`, `> kutipan`.
 Untuk gambar di dalam artikel, upload dulu ke `assets/img/`, lalu tulis `![keterangan](/assets/img/nama-file.jpg)`.
 
-## D. Menambah foto (Photography)
+## D. Album foto
 
-1. Buka folder `assets/photos/`, lalu klik **Add file → Upload files**.
-2. Beri nama file yang deskriptif sebelum diupload. Contohnya `2026-10-raja-ampat.jpg` akan tampil dengan judul "2026 10 raja ampat".
-   Foto diurutkan dari nama file terbesar, jadi awali nama file dengan tanggal supaya foto terbaru tampil di atas.
-3. Ukuran ideal di bawah 500 KB per foto (lebar sekitar 1600 px) supaya website cepat dibuka di HP.
-4. Kalau ingin keterangan yang lebih rapi, tambahkan entri di `_data/photos.yml`:
+Setiap **folder** di `assets/photos/` otomatis menjadi satu album di tab Fotografi.
+Foto yang ditaruh langsung di `assets/photos/` (tanpa folder) masuk album **"Other photos / Foto lainnya"**.
+
+**Nama folder = nama kota dengan huruf kecil, spasi diganti tanda strip.**
+Dengan nama ini, titik kota di World Map otomatis terhubung ke albumnya:
+
+| Titik di peta (`places.yml`) | Nama folder |
+|---|---|
+| Fakfak | `assets/photos/fakfak/` |
+| Kuala Lumpur | `assets/photos/kuala-lumpur/` |
+| Singapore | `assets/photos/singapore/` |
+
+Titik kota yang sudah punya album diberi **lingkaran putus-putus oranye**. Kalau titik itu diklik, albumnya langsung terbuka.
+Kalau nama folder harus berbeda dari nama kota, tambahkan baris `album: nama-folder` di pin itu dalam `places.yml`.
+
+**Membuat album baru di GitHub:**
+1. Di komputer, buat folder bernama `fakfak`, lalu masukkan foto-fotonya.
+2. Di GitHub, buka `assets/photos/`, lalu klik **Add file → Upload files**.
+3. Seret **foldernya** (bukan isinya) ke browser. GitHub membuat folder `assets/photos/fakfak/` beserta fotonya.
+4. Klik **Commit changes**.
+
+**Menambah foto ke album yang sudah ada:** buka foldernya (misalnya `assets/photos/fakfak/`), lalu klik **Add file → Upload files**.
+
+**Tips foto:**
+- Ukuran di bawah 500 KB per foto (lebar sekitar 1600 px) supaya cepat dibuka di HP.
+- Nama file tanpa spasi. Foto diurutkan menurut nama file, jadi awali dengan angka (`01-pantai.jpg`, `02-pasar.jpg`) untuk mengatur urutan.
+- Hapus data lokasi untuk foto di rumah atau kos: klik kanan → Properties → Details → Remove Properties and Personal Information.
+
+**Judul, lokasi, dan sampul album** diatur di `_data/albums.yml`:
 
 ```
-2026-10-raja-ampat.jpg:
-  caption: "Morning at Piaynemo"
-  place: "Raja Ampat, Southwest Papua"
+fakfak:
+  title: Fakfak
+  place: West Papua, Indonesia
+  description: Where I was born.
+  description_id: Tempat saya lahir.
+  cover: 03-pelabuhan.jpg      # opsional; kalau kosong dipakai foto pertama
+```
+
+**Keterangan foto** diatur di `_data/photos.yml`, dengan nama folder ditulis di depan nama file:
+
+```
+fakfak/03-pelabuhan.jpg:
+  caption: "The old harbour"
+  caption_id: "Pelabuhan lama"
 ```
 
 ## E. Menandai negara di World Map
@@ -121,3 +156,13 @@ Koordinat bisa diambil dari Google Maps: klik kanan lokasinya, lalu angka pertam
 Buka tab **Actions**. Tanda silang merah berarti ada kesalahan.
 Penyebabnya biasanya tanda `---` yang hilang, tanda kutip yang tidak ditutup, atau spasi yang tidak rata di file `.yml`
 (di file `.yml`, spasi di awal baris berpengaruh). Salin pesan error-nya, lalu kirim ke Claude.
+
+## G. Agar muncul di Google
+
+1. Buka https://search.google.com/search-console dan login dengan akun Google.
+2. Pilih **URL prefix**, isi `https://syuhadabahri.github.io/`.
+3. Pilih metode **HTML tag**, salin kode di dalam `content="..."`.
+4. Tempel kode itu di `_config.yml` setelah `google: ` (contoh: `google: AbCdEf123xyz`), lalu commit dan tunggu 2–3 menit.
+5. Kembali ke Search Console, klik **Verify**.
+6. Di menu **Sitemaps**, isi `sitemap.xml`, lalu klik **Submit**.
+7. Di **URL Inspection**, masukkan alamat beranda, lalu klik **Request indexing**.

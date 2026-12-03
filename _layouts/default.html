@@ -39,7 +39,11 @@
       </div>
       <nav class="nav" aria-label="Main">
         {% for item in site.nav %}
+          {% if item.external %}
+          <a class="nav-ext" href="{{ item.url }}" target="_blank" rel="noopener"><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span> <span aria-hidden="true">↗</span></a>
+          {% else %}
           <a href="{{ item.url | relative_url }}"{% if page.url contains item.url %} class="active"{% endif %}><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span></a>
+          {% endif %}
         {% endfor %}
       </nav>
     </div>
