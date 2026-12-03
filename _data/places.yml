@@ -33,12 +33,12 @@ pins:
     lat: -0.88
     lon: 131.25
     status: home
-    note: "Current home"
+    note: "Hometown 1"
   - name: Fakfak
     lat: -2.92
     lon: 132.30
     status: home
-    note: "Birthplace"
+    note: "Hometown 2"
   - name: Malang
     lat: -7.98
     lon: 112.63
