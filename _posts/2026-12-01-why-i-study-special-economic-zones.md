@@ -7,5 +7,4 @@ lang: en
 
 <!-- EXAMPLE POST: replace everything below with your own text. -->
 
-Write a few paragraphs on what drew you to KEK, what you saw in Sorong or
-elsewhere, and what question you most want your research to answer.
+basically to graduate, but longer version is later on. and OMG who are you, why you even here
