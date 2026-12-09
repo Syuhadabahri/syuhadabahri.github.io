@@ -9,21 +9,27 @@ intro: Field notes, experiences, and essays. Each article is written in one lang
 intro_id: Catatan lapangan, pengalaman, dan esai. Setiap artikel ditulis dalam satu bahasa, ditandai EN atau ID.
 ---
 
-{% assign experience = site.posts | where: "kind", "experience" %}
-{% assign thoughts = site.posts | where: "kind", "thoughts" %}
-{% assign notes = site.posts | where: "kind", "research" %}
+{% comment %} Hitung artikel; pasangan dua bahasa dihitung satu {% endcomment %}
+{% assign n_all = 0 %}{% assign n_exp = 0 %}{% assign n_tho = 0 %}{% assign n_res = 0 %}
+{% for post in site.posts %}
+  {% assign pl = post.lang | default: "en" %}
+  {% if post.ref and pl == "en" %}{% continue %}{% endif %}
+  {% assign n_all = n_all | plus: 1 %}
+  {% if post.kind == "experience" %}{% assign n_exp = n_exp | plus: 1 %}{% elsif post.kind == "research" %}{% assign n_res = n_res | plus: 1 %}{% else %}{% assign n_tho = n_tho | plus: 1 %}{% endif %}
+{% endfor %}
 
 <div class="tabs" role="tablist">
-  <button class="tab active" data-filter="all"><b class="l-en">All</b><b class="l-id">Semua</b> <span>{{ site.posts.size }}</span></button>
-  <button class="tab" data-filter="experience"><b class="l-en">Experience</b><b class="l-id">Pengalaman</b> <span>{{ experience.size }}</span></button>
-  <button class="tab" data-filter="thoughts"><b class="l-en">Thoughts</b><b class="l-id">Pikiran</b> <span>{{ thoughts.size }}</span></button>
-  <button class="tab" data-filter="research"><b class="l-en">Research notes</b><b class="l-id">Catatan riset</b> <span>{{ notes.size }}</span></button>
+  <button class="tab active" data-filter="all"><b class="l-en">All</b><b class="l-id">Semua</b> <span>{{ n_all }}</span></button>
+  <button class="tab" data-filter="experience"><b class="l-en">Experience</b><b class="l-id">Pengalaman</b> <span>{{ n_exp }}</span></button>
+  <button class="tab" data-filter="thoughts"><b class="l-en">Thoughts</b><b class="l-id">Pikiran</b> <span>{{ n_tho }}</span></button>
+  <button class="tab" data-filter="research"><b class="l-en">Research notes</b><b class="l-id">Catatan riset</b> <span>{{ n_res }}</span></button>
 </div>
 
 <ul class="post-list filterable">
   {% for post in site.posts %}
   {% assign m = post.date | date: "%-m" | minus: 1 %}
-  <li data-kind="{{ post.kind | default: 'thoughts' }}">
+  {% if post.ref %}{% assign pl = post.lang | default: "en" %}{% assign pclass = "l-" | append: pl %}{% else %}{% assign pclass = "" %}{% endif %}
+  <li class="{{ pclass }}" data-kind="{{ post.kind | default: 'thoughts' }}">
     <time><span class="l-en">{{ post.date | date: "%-d %b %Y" }}</span><span class="l-id">{{ post.date | date: "%-d" }} {{ site.months_id[m] }} {{ post.date | date: "%Y" }}</span></time>
     <div>
       <a class="post-title" href="{{ post.url | relative_url }}">{{ post.title }}</a>{% if post.lang == "id" %} <span class="badge">ID</span>{% else %} <span class="badge">EN</span>{% endif %}

@@ -241,6 +241,12 @@ a.layer:hover { transform: translateY(-3px); border-color: rgba(95,212,208,.5); 
 }
 .prose code, .note code { background: rgba(95,212,208,.12); color: var(--sea); padding: 1px 6px; border-radius: 4px; font: 0.85em var(--mono); }
 .prose img { border-radius: 8px; margin: 24px 0; }
+.translate-note {
+  max-width: 720px; margin: 0 0 28px; padding: 12px 16px; border-radius: 10px;
+  border: 1px dashed rgba(95,212,208,.45); background: rgba(95,212,208,.06);
+  color: var(--soft); font-size: .92rem;
+}
+.translate-note a { display: inline-block; margin-top: 2px; font-weight: 500; }
 .cover { margin: 0 0 32px; }
 .cover img { border-radius: var(--radius); width: 100%; }
 figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }

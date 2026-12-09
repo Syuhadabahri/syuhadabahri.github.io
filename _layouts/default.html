@@ -9,7 +9,8 @@
     (function () {
       var l = null;
       try { l = localStorage.getItem('lang'); } catch (e) {}
-      if (l !== 'en' && l !== 'id') l = /^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en';
+      var def = '{{ site.default_lang | default: "auto" }}';
+      if (l !== 'en' && l !== 'id') l = (def === 'en' || def === 'id') ? def : (/^(id|ms)/i.test(navigator.language || '') ? 'id' : 'en');
       document.documentElement.setAttribute('data-lang', l);
       document.documentElement.setAttribute('lang', l);
     })();

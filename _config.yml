@@ -46,6 +46,12 @@ nav:
     url: https://www.archentara.com/
     external: true        # tautan ke website lain, dibuka di tab baru
 
+# Bahasa awal untuk pengunjung baru (sebelum mereka menekan EN / ID):
+#   auto = ikut bahasa browser pengunjung (Indonesia/Melayu -> ID, lainnya -> EN)
+#   en   = selalu mulai dari bahasa Inggris
+#   id   = selalu mulai dari bahasa Indonesia
+default_lang: auto
+
 # Nama bulan untuk tanggal versi Indonesia
 months_id: [Jan, Feb, Mar, Apr, Mei, Jun, Jul, Agu, Sep, Okt, Nov, Des]
 

@@ -17,7 +17,35 @@ layout: default
     </p>
   </div>
 </section>
-<article class="wrap page-body">
+{% comment %} Alamat terjemahan otomatis Google Translate untuk halaman ini {% endcomment %}
+{% assign tr_host = site.url | remove: "https://" | remove: "http://" | replace: "-", "--" | replace: ".", "-" %}
+{% assign tr_base = "https://" | append: tr_host | append: ".translate.goog" | append: page.url %}
+{% assign art_lang = page.lang | default: "en" %}
+{% comment %} Cari pasangan artikel (kode `ref` yang sama, bahasa berbeda) {% endcomment %}
+{% assign other = nil %}
+{% if page.ref %}
+  {% assign pair = site.posts | where: "ref", page.ref %}
+  {% for p in pair %}{% assign pl = p.lang | default: "en" %}{% if pl != art_lang %}{% assign other = p %}{% endif %}{% endfor %}
+{% endif %}
+<article class="wrap page-body"{% if other %} data-art-lang="{{ art_lang }}" data-other-url="{{ other.url | relative_url }}"{% endif %}>
+  {% if other %}
+  <p class="translate-note">
+    {% if art_lang == "id" %}<span class="l-id">Artikel ini juga tersedia dalam bahasa Inggris.</span><span class="l-en">This article is in Bahasa Indonesia.</span>
+    <a href="{{ other.url | relative_url }}">Read in English →</a>
+    {% else %}<span class="l-en">This article is also available in Bahasa Indonesia.</span><span class="l-id">Artikel ini dalam bahasa Inggris.</span>
+    <a href="{{ other.url | relative_url }}">Baca dalam bahasa Indonesia →</a>{% endif %}
+  </p>
+{% elsif art_lang == "id" %}
+  <p class="translate-note l-en">
+    This article is written in Bahasa Indonesia.
+    <a href="{{ tr_base }}?_x_tr_sl=id&amp;_x_tr_tl=en&amp;_x_tr_hl=en" rel="nofollow">Read an automatic English translation (Google Translate) →</a>
+  </p>
+  {% else %}
+  <p class="translate-note l-id">
+    Artikel ini ditulis dalam bahasa Inggris.
+    <a href="{{ tr_base }}?_x_tr_sl=en&amp;_x_tr_tl=id&amp;_x_tr_hl=id" rel="nofollow">Baca terjemahan otomatis bahasa Indonesia (Google Translate) →</a>
+  </p>
+  {% endif %}
   {% if page.image %}
   <figure class="cover">
     <img src="{{ page.image | relative_url }}" alt="{{ page.image_caption | default: page.title }}">
@@ -29,3 +57,15 @@ layout: default
   </div>
   <p class="back"><a href="{{ '/articles/' | relative_url }}"><span class="l-en">← All articles</span><span class="l-id">← Semua artikel</span></a></p>
 </article>
+<script>
+  /* Kalau artikel punya pasangan bahasa lain, tombol EN / ID langsung membuka versi itu */
+  (function () {
+    var art = document.querySelector('[data-other-url]');
+    if (!art) return;
+    function go() {
+      var l = document.documentElement.getAttribute('data-lang');
+      if (l !== art.getAttribute('data-art-lang')) location.href = art.getAttribute('data-other-url');
+    }
+    document.addEventListener('langchange', go);
+  })();
+</script>

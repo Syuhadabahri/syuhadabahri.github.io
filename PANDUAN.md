@@ -48,7 +48,18 @@ Cara menulis teks dua bahasa:
 | Catatan pin peta | `_data/places.yml`: `note` dan `note_id` |
 
 Kalau versi Indonesia tidak diisi, yang tampil adalah versi Inggris.
-**Artikel** tetap ditulis dalam satu bahasa (ditandai EN atau ID) dan tampil apa adanya di kedua pilihan bahasa.
+
+**Bahasa awal pengunjung baru** diatur di `_config.yml`, pada baris `default_lang`:
+- `auto`: ikut bahasa browser pengunjung (bawaan)
+- `en`: selalu mulai dari bahasa Inggris
+- `id`: selalu mulai dari bahasa Indonesia
+
+Setelah pengunjung menekan EN atau ID, pilihannya diingat dan aturan di atas tidak dipakai lagi untuk browser itu.
+
+**Artikel cukup ditulis dalam satu bahasa.** Kalau bahasa artikel berbeda dari bahasa yang sedang dipilih pengunjung,
+di atas artikel otomatis muncul tautan ke terjemahan Google Translate.
+**Artikel dua bahasa (versi manual):** buat dua file, satu untuk tiap bahasa, lalu beri keduanya **kode `ref` yang sama**.
+Langkah lengkapnya ada di bagian C2.
 
 ## C. Menambah artikel
 
@@ -76,6 +87,44 @@ Paragraf berikutnya...
 
 Format dasar: `**tebal**`, `*miring*`, `## Subjudul`, `- poin`, `[teks](https://link.com)`, `> kutipan`.
 Untuk gambar di dalam artikel, upload dulu ke `assets/img/`, lalu tulis `![keterangan](/assets/img/nama-file.jpg)`.
+
+## C2. Artikel dalam dua bahasa
+
+1. Tulis versi Indonesia sebagai file biasa, misalnya `2027-01-15-pertama-kali-ke-sorong.md`:
+
+```
+---
+title: "Pertama kali ke Sorong"
+summary: "..."
+kind: experience
+lang: id
+ref: sorong-2027
+---
+```
+
+2. Tulis versi Inggris sebagai **file terpisah**. Tanggalnya sama, judul file boleh dalam bahasa Inggris, misalnya `2027-01-15-first-time-in-sorong.md`:
+
+```
+---
+title: "First time in Sorong"
+summary: "..."
+kind: experience
+lang: en
+ref: sorong-2027
+---
+```
+
+3. Upload keduanya ke `_posts/`.
+
+**Aturan `ref`:** isinya bebas (huruf kecil, angka, tanda strip), tapi **harus sama persis** di kedua file dan berbeda dari artikel lain.
+
+**Hasilnya:**
+- Daftar artikel hanya menampilkan satu versi sesuai bahasa yang dipilih pengunjung. Penghitung artikel menghitung pasangan itu sebagai satu artikel.
+- Di atas artikel muncul tautan ke versi bahasa lainnya.
+- Kalau pengunjung menekan EN atau ID saat membaca artikel, halaman langsung pindah ke versi bahasa itu.
+- Upload kedua versi sekaligus. Kalau baru satu versi yang diupload, artikel itu hilang dari daftar dalam bahasa lainnya.
+- Artikel **tanpa** `ref` tetap tampil di kedua bahasa, dengan tautan terjemahan otomatis Google Translate.
+
 
 ## D. Album foto
 
