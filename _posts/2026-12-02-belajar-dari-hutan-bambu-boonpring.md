@@ -16,33 +16,23 @@ Kelompoknya kecil tapi campur aduk: sepuluh mahasiswa dari delapan negara, yaitu
 Myanmar, Nepal, Filipina, dan Sri Lanka. Mahasiswa Jepang justru minoritas. Bagi saya, posisinya agak unik: tamu bagi desa,
 tapi juga orang Indonesia di tengah teman-teman dari tujuh negara lain.
 
-## Satu tempat, tiga pertanyaan
+## Apa yang kami teliti
 
-Semua kelompok meneliti tempat yang sama, Boon Pring, hutan bambu dan mata air yang dikelola BUMDes sebagai ekowisata.
-Bedanya ada di pertanyaan:
+Saya masuk kelompok pariwisata bersama Thilan dari Sri Lanka dan Yuchi dari Tiongkok. Fokus kami Boon Pring, hutan bambu dan
+mata air yang dikelola BUMDes Sanankerto sebagai ekowisata. Pertanyaan kami: apa yang membuat wisata ini bisa bertahan secara
+ekonomi, kelembagaan, dan lingkungan, dan apa yang membuatnya rapuh?
 
-- **Pertanian:** apakah ekowisata bambu mengubah cara rumah tangga bertani?
-- **Pariwisata:** apa yang menopang keberlanjutan Boon Pring secara ekonomi, kelembagaan, dan lingkungan?
-- **Pendidikan:** bagaimana pengetahuan dan keterampilan anyaman bambu diwariskan antargenerasi?
+## Apa yang kami kerjakan di sana
 
-Saya masuk kelompok pariwisata bersama Thilan dari Sri Lanka dan Yuchi dari Tiongkok. Kami menyurvei pengunjung Boon Pring
-dan mewawancarai para pemangku kepentingan di sana, dari pengelola sampai warga, untuk memahami apa yang membuat wisata ini
-bisa bertahan dan apa yang membuatnya rapuh.
-
-Analisisnya belum selesai, tapi beberapa temuan awal sudah terlihat. Banyak rumah tangga tampaknya tetap bertani seperti
-sebelumnya. Pengunjung datang terutama untuk rekreasi, bukan untuk hutan bambunya. Beberapa perajin bercerita bahwa kerajinan
-bambu yang rumit kini hanya dikerjakan segelintir orang, dan belum ada yang siap meneruskan. Tiga kelompok mulai dari pertanyaan
-berbeda, tapi rekomendasinya mengarah ke tempat yang mirip: ekowisata yang tumbuh bersama mata pencaharian warga dari bambu
-dan pertanian, bukan di sampingnya.
+**Survei pengunjung.** Kami menghampiri pengunjung Boon Pring satu per satu dengan kuesioner tentang kunjungan mereka.
+Dari survei inilah muncul salah satu temuan awal kami: pengunjung tampaknya datang terutama untuk rekreasi, bukan untuk hutan bambunya.
 
 ![Kunjungan ke hutan bambu Boon Pring](/assets/photos/malang/03-bamboo-forest-visit.jpg)
 *Di hutan bambu Boon Pring.*
 
-## Orang-orang di desa
-
-Bagian yang paling saya ingat bukan kuesionernya, tapi rumah-rumah yang kami datangi. Kami duduk di ruang tamu warga,
-disuguhi kue dan pisang, dan wawancara sering terasa lebih seperti bertamu daripada mengisi kuesioner. Enam asisten pengajar dari UB menemani kami sepanjang program. Mereka bukan sekadar penerjemah: mereka menjelaskan adat,
-membantu kami membaca apa yang kami lihat, dan ikut berdebat soal data di sesi-sesi analisis.
+**Wawancara pemangku kepentingan.** Selain pengunjung, kami mewawancarai orang-orang yang menjalankan Boon Pring dan yang hidup
+di sekitarnya, seperti pengelola dan warga. Ada yang di gubuk bambu di lokasi wisata, ada yang di ruang tamu warga sambil
+disuguhi kue dan pisang, dan di rumah-rumah itu wawancara terasa lebih seperti bertamu daripada mengisi kuesioner.
 
 ![Wawancara di rumah warga Sanankerto](/assets/photos/malang/08-household-visit.jpg)
 *Wawancara di rumah warga, Sanankerto.*
@@ -50,9 +40,13 @@ membantu kami membaca apa yang kami lihat, dan ikut berdebat soal data di sesi-s
 ![Swafoto bersama tuan rumah](/assets/photos/malang/07-selfie-household.jpg)
 *Setelah wawancara selesai.*
 
-Bekerja lintas bahasa, disiplin, dan budaya akademik tidak mudah. Menyepakati pertanyaan riset, membagi tugas, dan sampai pada
-tafsiran yang sama butuh waktu dan banyak diskusi panjang. Kami mempresentasikan temuan awal di desa dan di UB, lalu sekali lagi
-di Nagoya. Kelompok-kelompok sekarang sedang menulis laporan akhir.
+**Bekerja dengan asisten dari UB.** Enam asisten pengajar dari Universitas Brawijaya menemani kami sepanjang program. Mereka
+bukan sekadar penerjemah: mereka menjelaskan adat setempat, membantu kami membaca apa yang kami lihat, dan ikut berdebat soal
+data di sesi-sesi analisis. Bekerja lintas bahasa, disiplin, dan budaya akademik juga tidak selalu mudah. Menyepakati pertanyaan, membagi tugas, dan sampai pada tafsiran yang sama butuh banyak diskusi panjang.
+
+**Mempresentasikan temuan.** Di akhir fieldwork, kami memaparkan temuan awal di Desa Sanankerto dan di UB, dan mendapat masukan
+dari warga, pengelola, dan dosen. Setelah kembali ke Jepang, kami mempresentasikannya lagi di Nagoya University. Sekarang kami
+sedang menulis laporan akhir.
 
 ## Di luar jadwal
 

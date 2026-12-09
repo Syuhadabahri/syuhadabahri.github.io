@@ -16,34 +16,24 @@ The group was small and mixed: ten students from eight countries, namely China, 
 the Philippines and Sri Lanka. Japanese students were the minority. My own position was a little unusual: a guest to the village,
 but also the Indonesian among friends from seven other countries.
 
-## One place, three questions
+## What we studied
 
-All three groups studied the same place, Boon Pring, a bamboo forest and spring that the village enterprise (BUMDes) runs as
-an ecotourism site. What differed was the question:
+I was in the tourism group with Thilan from Sri Lanka and Yuchi from China. Our focus was Boon Pring, a bamboo forest and
+spring that Sanankerto's village enterprise (BUMDes) runs as an ecotourism site. Our question: what keeps this kind of tourism
+going economically, institutionally and environmentally, and what makes it fragile?
 
-- **Agriculture:** has bamboo ecotourism changed the way households farm?
-- **Tourism:** what supports Boon Pring's economic, institutional and environmental sustainability?
-- **Education:** how are bamboo knowledge and craftsmanship passed on across generations?
+## What we did there
 
-I was in the tourism group with Thilan from Sri Lanka and Yuchi from China. We surveyed visitors at Boon Pring and
-interviewed stakeholders there, from the managers to residents, to understand what keeps this kind of tourism going and
-what makes it fragile.
-
-The analysis is not finished, but some early patterns are visible. Many households seem to farm much as before. Visitors
-come mainly for recreation, not for the bamboo forest itself. Some craftspeople told us that the more complex bamboo crafts
-are now made by only a few people, with no one yet ready to take them over. The three groups started from different
-questions, yet their recommendations pointed somewhere similar: ecotourism that grows with the bamboo and farming livelihoods
-of the village, not beside them.
+**A visitor survey.** We approached visitors at Boon Pring one by one with a questionnaire about their visit.
+One early finding came out of this survey:
+visitors seem to come mainly for recreation, not for the bamboo forest itself.
 
 ![Visiting the Boon Pring bamboo forest](/assets/photos/malang/03-bamboo-forest-visit.jpg)
 *In the Boon Pring bamboo forest.*
 
-## The people in the village
-
-What I remember most is not the questionnaire but the houses we visited. We sat in living rooms over cakes and bananas, and
-many interviews felt more like a visit than a questionnaire. Six teaching assistants
-from UB stayed with us throughout. They did far more than interpret: they explained local customs, helped us read what we were
-seeing, and argued with us over the data in the analysis sessions.
+**Stakeholder interviews.** Beyond visitors, we interviewed the people who run Boon Pring and those who live around it, such as the
+managers and residents. Some took place in bamboo shelters on the site, some in residents' living rooms over cakes and bananas,
+where an interview felt more like a visit than a questionnaire.
 
 ![An interview in a Sanankerto home](/assets/photos/malang/08-household-visit.jpg)
 *An interview at a home in Sanankerto.*
@@ -51,9 +41,13 @@ seeing, and argued with us over the data in the analysis sessions.
 ![A selfie with our hosts](/assets/photos/malang/07-selfie-household.jpg)
 *After the interview.*
 
-Working across languages, disciplines and academic cultures was not easy. Agreeing on research questions, splitting tasks and
-reaching a shared reading of the data took time and many long discussions. We presented early findings in the village and at UB,
-then again in Nagoya. The groups are now writing their final reports.
+**Working with the UB assistants.** Six teaching assistants from Universitas Brawijaya stayed with us throughout. They did far
+more than interpret: they explained local customs, helped us read what we were seeing, and argued with us over the data in the
+analysis sessions. Working across languages, disciplines and academic cultures was not always easy.
+Agreeing on questions, splitting tasks and reaching a shared reading of the data took many long discussions.
+
+**Presenting what we found.** At the end of the fieldwork we presented early findings in Sanankerto and at UB, and got feedback
+from residents, managers and faculty. Back in Japan, we presented again at Nagoya University. We are now writing the final report.
 
 ## Off the schedule
 
