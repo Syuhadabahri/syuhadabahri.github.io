@@ -269,6 +269,37 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
   border: 1px solid var(--line); background: var(--panel); color: var(--ink); font-size: 1.5rem; cursor: pointer;
 }
 
+/* ---------- Globe cahaya malam ---------- */
+.ntl-globe {
+  margin: 28px 0 32px; padding: 16px; border-radius: 14px;
+  background: rgba(7,19,31,.75); border: 1px solid var(--line); max-width: 760px;
+}
+.ntl-stage { position: relative; display: flex; justify-content: center; min-height: 280px; }
+.ntl-canvas { display: block; cursor: grab; touch-action: none; max-width: 100%; }
+.ntl-canvas:active { cursor: grabbing; }
+.ntl-year { position: absolute; left: 6px; top: 4px; pointer-events: none; }
+.ntl-year-num { display: block; font: 600 clamp(2rem, 6vw, 3.2rem)/1 var(--serif); color: var(--sun-2); text-shadow: 0 2px 18px rgba(0,0,0,.6); }
+.ntl-series { display: block; margin-top: 6px; font: .7rem/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--sea); }
+.ntl-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--muted); font: .85rem var(--mono); }
+.ntl-controls { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.ntl-play {
+  flex: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--sun); background: var(--sun); color: #1a1006; font-size: .9rem;
+}
+.ntl-slider { flex: 1; accent-color: var(--sun); }
+.ntl-chart { margin-top: 14px; }
+.ntl-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.ntl-svg .ax text { fill: var(--muted); font: 10px var(--mono); }
+.ntl-svg .ax path, .ntl-svg .ax line { stroke: rgba(143,196,214,.25); }
+.ntl-svg .area { fill: rgba(244,162,89,.22); }
+.ntl-svg .line { fill: none; stroke: var(--sun); stroke-width: 2; }
+.ntl-svg .brk { stroke: var(--sea); stroke-dasharray: 4 4; stroke-width: 1; }
+.ntl-svg .mk line { stroke: rgba(255,255,255,.35); }
+.ntl-svg .mk circle { fill: var(--sun-2); stroke: #07131f; stroke-width: 2; }
+.ntl-svg .mk text { fill: var(--ink); font: 600 11px var(--mono); }
+.ntl-chart-cap { margin: 6px 0 0; color: var(--muted); font-size: .8rem; }
+.ntl-globe figcaption { margin-top: 10px; }
+
 /* ---------- Album ---------- */
 .albums { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
 .album-card {

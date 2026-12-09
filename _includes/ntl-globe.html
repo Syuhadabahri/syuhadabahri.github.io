@@ -1,0 +1,44 @@
+{% comment %}
+  Globe cahaya malam 1992-2024. Dipasang di artikel dengan tag include ntl-globe.html
+  Frame ada di assets/ntl/ntl_TAHUN.webp, angka ringkasan di assets/ntl/summary.json
+{% endcomment %}
+<figure class="ntl-globe" id="ntl-globe"
+        data-base="{{ '/assets/ntl/' | relative_url }}"
+        data-world="https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json">
+  <div class="ntl-stage">
+    <canvas class="ntl-canvas" aria-label="Animated globe of annual nighttime lights, 1992 to 2024"></canvas>
+    <div class="ntl-year" aria-live="polite">
+      <strong class="ntl-year-num">1992</strong>
+      <span class="ntl-series"></span>
+    </div>
+    <p class="ntl-loading"><span class="l-en">Loading night lights…</span><span class="l-id">Memuat data cahaya malam…</span></p>
+    <div class="zoom-ctl">
+      <button type="button" data-ntl="in" aria-label="Zoom in">+</button>
+      <button type="button" data-ntl="out" aria-label="Zoom out">−</button>
+      <button type="button" data-ntl="home" aria-label="Back to Indonesia">⌂</button>
+    </div>
+  </div>
+  <div class="ntl-controls">
+    <button type="button" class="ntl-play" aria-label="Play / pause">❚❚</button>
+    <input class="ntl-slider" type="range" min="1992" max="2024" step="1" value="1992" aria-label="Year">
+    <div class="ntl-speed seg" role="group" aria-label="Speed">
+      <button type="button" class="seg-btn active" data-speed="1000">1×</button>
+      <button type="button" class="seg-btn" data-speed="500">2×</button>
+    </div>
+  </div>
+  <div class="ntl-chart">
+    <svg class="ntl-svg" viewBox="0 0 640 150" role="img"
+         aria-label="Total nighttime light in the Indonesia box, 1992 to 2024"></svg>
+    <p class="ntl-chart-cap">
+      <span class="l-en">Total light in the box 95–141°E, 11°S–6°N (relative units). Dashed line: change of sensor (DMSP → VIIRS).</span>
+      <span class="l-id">Total cahaya di kotak 95–141°BT, 11°LS–6°LU (satuan relatif). Garis putus-putus: pergantian sensor (DMSP → VIIRS).</span>
+    </p>
+  </div>
+  <figcaption>
+    <span class="l-en">Drag to turn the globe, scroll or pinch to zoom. Each second shows the next year.</span>
+    <span class="l-id">Geser untuk memutar globe, scroll atau cubit untuk memperbesar. Setiap detik menampilkan tahun berikutnya.</span>
+  </figcaption>
+</figure>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="{{ '/assets/js/ntlglobe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
