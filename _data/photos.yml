@@ -7,3 +7,39 @@ sunrise.jpg:
   caption: "Waiting for the sun"
   caption_id: "Menunggu matahari"
   place: ""            # GANTI: nama tempat, misalnya "Penanjakan, East Java"
+
+# ---------- Album Malang (OFW 2026) ----------
+malang/01-interview-under-the-bamboo-shelter.jpg:
+  caption: "Interviewing a Boon Pring manager, the head of Pokdarwis"
+  caption_id: "Wawancara dengan pengurus Boon Pring, ketua Pokdarwis"
+  place: "Boon Pring, Sanankerto"
+malang/02-regency-office.jpg:
+  caption: "With the Vice Regent of Malang"
+  caption_id: "Bersama Wakil Bupati Malang"
+malang/03-bamboo-forest-visit.jpg:
+  caption: "With the Head of the Malang Regency Tourism Office"
+  caption_id: "Bersama Kepala Dinas Pariwisata Kabupaten Malang"
+  place: "Boon Pring, Sanankerto"
+malang/04-meeting-lecturer.jpg:
+  caption: "With a lecturer from Lancaster University"
+  caption_id: "Bersama dosen dari Lancaster University"
+malang/05-children-sanankerto.jpg:
+  caption: "Meeting children in Sanankerto"
+  caption_id: "Bertemu dengan anak-anak di Sanankerto"
+  place: "Sanankerto"
+malang/06-bromo-sunrise.jpg:
+  caption: "With OFW friends at Bromo"
+  caption_id: "Bersama kawan-kawan OFW di Bromo"
+  place: "Bromo"
+malang/07-selfie-household.jpg:
+  caption: "With our homestay host in Sanankerto"
+  caption_id: "Bersama pemilik homestay di Sanankerto"
+  place: "Sanankerto"
+malang/08-household-visit.jpg:
+  caption: "A discussion with Sanankerto residents"
+  caption_id: "Diskusi bersama warga Sanankerto"
+  place: "Sanankerto"
+malang/09-befic-2026.jpg:
+  caption: "After the BEFIC 2026 conference"
+  caption_id: "Setelah konferensi BEFIC 2026"
+  place: "Universitas Brawijaya, Malang"

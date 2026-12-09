@@ -6,15 +6,15 @@ lang: id
 ref: ofw-2026
 place: Sanankerto, Kabupaten Malang
 image: /assets/photos/malang/01-interview-under-the-bamboo-shelter.jpg
-image_caption: "Wawancara di bawah gubuk bambu, Boon Pring."
+image_caption: "Wawancara dengan pengurus Boon Pring, ketua Pokdarwis."
 ---
 
 Dari 13 sampai 26 September 2026, saya tinggal di Desa Sanankerto, Kabupaten Malang, untuk Overseas Fieldwork (OFW)
 Graduate School of International Development, Nagoya University. Tuan rumah kami Universitas Brawijaya (UB).
 
-Kelompoknya kecil tapi campur aduk: sepuluh mahasiswa dari delapan negara, yaitu Tiongkok, Indonesia, Jepang, Kenya,
-Myanmar, Nepal, Filipina, dan Sri Lanka. Mahasiswa Jepang justru minoritas. Bagi saya, posisinya agak unik: tamu bagi desa,
-tapi juga orang Indonesia di tengah teman-teman dari tujuh negara lain.
+Ada sepuluh mahasiswa dari delapan negara, yaitu Tiongkok, Indonesia, Jepang, Kenya, Myanmar, Nepal, Filipina, dan Sri Lanka,
+serta tiga dosen dari Nagoya University. Bagi saya, posisinya agak unik: tamu bagi desa, tapi juga orang Indonesia di tengah
+teman-teman dari tujuh negara lain.
 
 ## Apa yang kami teliti
 
@@ -25,24 +25,29 @@ ekonomi, kelembagaan, dan lingkungan, dan apa yang membuatnya rapuh?
 ## Apa yang kami kerjakan di sana
 
 **Survei pengunjung.** Kami menghampiri pengunjung Boon Pring satu per satu dengan kuesioner tentang kunjungan mereka.
-Dari survei inilah muncul salah satu temuan awal kami: pengunjung tampaknya datang terutama untuk rekreasi, bukan untuk hutan bambunya.
-
-![Kunjungan ke hutan bambu Boon Pring](/assets/photos/malang/03-bamboo-forest-visit.jpg)
-*Di hutan bambu Boon Pring.*
+Dari survei inilah muncul salah satu temuan awal kami: pengunjung tampaknya datang terutama untuk rekreasi, bukan untuk hutan
+bambunya.
 
 **Wawancara pemangku kepentingan.** Selain pengunjung, kami mewawancarai orang-orang yang menjalankan Boon Pring dan yang hidup
 di sekitarnya, seperti pengelola dan warga. Ada yang di gubuk bambu di lokasi wisata, ada yang di ruang tamu warga sambil
 disuguhi kue dan pisang, dan di rumah-rumah itu wawancara terasa lebih seperti bertamu daripada mengisi kuesioner.
 
-![Wawancara di rumah warga Sanankerto](/assets/photos/malang/08-household-visit.jpg)
-*Wawancara di rumah warga, Sanankerto.*
+![Diskusi bersama warga Sanankerto](/assets/photos/malang/08-household-visit.jpg)
+*Diskusi bersama warga Sanankerto.*
 
-![Swafoto bersama tuan rumah](/assets/photos/malang/07-selfie-household.jpg)
-*Setelah wawancara selesai.*
+**Tinggal di desa.** Selama di Sanankerto kami menginap di homestay milik warga, dan di sela jadwal penelitian kami juga
+bertemu anak-anak desa.
+
+![Bersama pemilik homestay di Sanankerto](/assets/photos/malang/07-selfie-household.jpg)
+*Bersama pemilik homestay di Sanankerto.*
+
+![Bertemu dengan anak-anak di Sanankerto](/assets/photos/malang/05-children-sanankerto.jpg)
+*Bertemu dengan anak-anak di Sanankerto.*
 
 **Bekerja dengan asisten dari UB.** Enam asisten pengajar dari Universitas Brawijaya menemani kami sepanjang program. Mereka
 bukan sekadar penerjemah: mereka menjelaskan adat setempat, membantu kami membaca apa yang kami lihat, dan ikut berdebat soal
-data di sesi-sesi analisis. Bekerja lintas bahasa, disiplin, dan budaya akademik juga tidak selalu mudah. Menyepakati pertanyaan, membagi tugas, dan sampai pada tafsiran yang sama butuh banyak diskusi panjang.
+data di sesi-sesi analisis. Bekerja lintas bahasa, disiplin, dan budaya akademik juga tidak selalu mudah. Menyepakati
+pertanyaan, membagi tugas, dan sampai pada tafsiran yang sama butuh banyak diskusi panjang.
 
 **Mempresentasikan temuan.** Di akhir fieldwork, kami memaparkan temuan awal di Desa Sanankerto dan di UB, dan mendapat masukan
 dari warga, pengelola, dan dosen. Setelah kembali ke Jepang, kami mempresentasikannya lagi di Nagoya University. Sekarang kami
@@ -53,25 +58,28 @@ sedang menulis laporan akhir.
 **Pertemuan dengan pemerintah daerah.** Selama program, kami bertemu Wakil Bupati Malang dan Kepala Dinas Pariwisata
 Kabupaten Malang.
 
-![Pertemuan resmi selama program](/assets/photos/malang/02-regency-office.jpg)
-*Dalam salah satu pertemuan resmi selama program.*
+![Bersama Wakil Bupati Malang](/assets/photos/malang/02-regency-office.jpg)
+*Bersama Wakil Bupati Malang.*
+
+![Bersama Kepala Dinas Pariwisata Kabupaten Malang](/assets/photos/malang/03-bamboo-forest-visit.jpg)
+*Bersama Kepala Dinas Pariwisata Kabupaten Malang di hutan bambu Boon Pring.*
 
 **Kenalan yang tidak direncanakan.** Secara kebetulan saya berkenalan dengan seorang dosen Indonesia yang mengajar di
 Lancaster University.
 
-![Bersama dosen Indonesia dari Lancaster University](/assets/photos/malang/04-meeting-lecturer.jpg)
-*Bertemu di lobi hotel, Malang.*
+![Bersama dosen dari Lancaster University](/assets/photos/malang/04-meeting-lecturer.jpg)
+*Bersama dosen dari Lancaster University.*
 
 **Bromo.** Kami naik untuk melihat matahari terbit. Dingin, ramai, dan semua orang tetap memaksa berfoto dengan pose yang sama.
 
-![Matahari terbit di Bromo bersama peserta OFW](/assets/photos/malang/06-bromo-sunrise.jpg)
-*Matahari terbit di kawasan Bromo.*
+![Bersama kawan-kawan OFW di Bromo](/assets/photos/malang/06-bromo-sunrise.jpg)
+*Bersama kawan-kawan OFW di Bromo.*
 
 **BEFIC 2026.** Kami juga ikut The 5th Brawijaya Economics and Finance International Conference (BEFIC) di UB, kesempatan
 melihat riset ekonomi dari kampus-kampus di Indonesia dan Asia Tenggara dari dekat.
 
-![Peserta OFW di BEFIC 2026](/assets/photos/malang/09-befic-2026.jpg)
-*Di BEFIC 2026, Universitas Brawijaya.*
+![Setelah konferensi BEFIC 2026](/assets/photos/malang/09-befic-2026.jpg)
+*Setelah konferensi BEFIC 2026.*
 
 ## Yang saya bawa pulang
 
