@@ -62,7 +62,7 @@ assessing its economic, institutional and environmental sustainability.
 
 Synthetic control · difference-in-differences and two-way fixed effects ·
 Moran's I, LISA, hotspot analysis · nighttime-lights data ·
-World Bank Enterprise Surveys · Stata
+World Bank Enterprise Surveys · Python · R · Stata
 
 </div>
 
@@ -96,7 +96,6 @@ untuk menilai keberlanjutannya dari sisi ekonomi, kelembagaan, dan lingkungan.
 
 Synthetic control · difference-in-differences dan two-way fixed effects ·
 Moran's I, LISA, analisis hotspot · data cahaya malam ·
-World Bank Enterprise Surveys · Stata
+World Bank Enterprise Surveys · Python · R · Stata
 
 </div>
-<!-- GANTI: tambahkan software lain yang kamu pakai di kedua bagian Toolkit / Perangkat analisis -->
