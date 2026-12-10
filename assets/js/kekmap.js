@@ -11,7 +11,7 @@
 
   var bounds = L.latLngBounds([-11.5, 94.5], [6.5, 141.5]);
   var map = L.map(el, {
-    zoomSnap: 0.5, minZoom: 4, maxZoom: 17,
+    zoomSnap: 0.5, minZoom: 4, maxZoom: 18,
     maxBounds: bounds.pad(0.25), maxBoundsViscosity: 0.8,
     scrollWheelZoom: false, attributionControl: true
   });
@@ -20,10 +20,11 @@
   map.on('focus click', function () { map.scrollWheelZoom.enable(); });
   map.on('blur mouseout', function () { map.scrollWheelZoom.disable(); });
 
-  var dark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    subdomains: 'abcd', maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  }).addTo(map);
+  var darkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 16, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+  });
+  var darkRef = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 });
+  var dark = L.layerGroup([darkBase, darkRef]).addTo(map);
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
     maxZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
   });
