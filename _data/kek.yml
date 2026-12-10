@@ -1,0 +1,140 @@
+# 25 Kawasan Ekonomi Khusus (KEK) di Indonesia, per 2025.
+# Koordinat: titik perkiraan di dalam/dekat kawasan, dari lokasi di PP penetapan (kecamatan/desa).
+# sector: industri | jasa
+# inv: investasi kumulatif s.d. Desember 2025 (Laporan Perkembangan KEK 2025), hanya untuk yang tersedia.
+- name: Arun Lhokseumawe
+  place: Aceh Utara & Lhokseumawe, Aceh
+  lat: 5.218
+  lon: 97.087
+  sector: industri
+  inv: Rp3,32 triliun
+- name: Sei Mangkei
+  place: Simalungun, Sumatera Utara
+  lat: 3.145
+  lon: 99.330
+  sector: industri
+  inv: Rp30,49 triliun
+- name: Galang Batang
+  place: Bintan, Kepulauan Riau
+  lat: 1.030
+  lon: 104.620
+  sector: industri
+  inv: Rp36,9 triliun
+- name: Batam Aero Technic
+  place: Batam, Kepulauan Riau
+  lat: 1.121
+  lon: 104.119
+  sector: industri
+- name: Nongsa
+  place: Batam, Kepulauan Riau
+  lat: 1.191
+  lon: 104.098
+  sector: jasa
+- name: Tanjung Sauh
+  place: Nongsa, Batam, Kepulauan Riau
+  lat: 1.150
+  lon: 104.175
+  sector: industri
+- name: Pariwisata Kesehatan Internasional Batam
+  place: Sekupang & Nongsa, Batam, Kepulauan Riau
+  lat: 1.135
+  lon: 103.925
+  sector: jasa
+- name: Tanjung Kelayang
+  place: Belitung, Bangka Belitung
+  lat: -2.553
+  lon: 107.680
+  sector: jasa
+- name: Tanjung Lesung
+  place: Pandeglang, Banten
+  lat: -6.480
+  lon: 105.660
+  sector: jasa
+- name: Edukasi, Teknologi, dan Kesehatan Internasional Banten
+  place: Kabupaten Tangerang, Banten
+  lat: -6.300
+  lon: 106.650
+  sector: jasa
+- name: Lido
+  place: Bogor, Jawa Barat
+  lat: -6.740
+  lon: 106.810
+  sector: jasa
+- name: Industropolis Batang
+  place: Batang, Jawa Tengah
+  lat: -6.950
+  lon: 109.980
+  sector: industri
+- name: Kendal
+  place: Kendal, Jawa Tengah
+  lat: -6.930
+  lon: 110.220
+  sector: industri
+  inv: Rp98,89 triliun
+- name: Gresik
+  place: Gresik, Jawa Timur
+  lat: -7.080
+  lon: 112.600
+  sector: industri
+  inv: Rp105,4 triliun
+- name: Singhasari
+  place: Malang, Jawa Timur
+  lat: -7.890
+  lon: 112.670
+  sector: jasa
+- name: Sanur
+  place: Denpasar, Bali
+  lat: -8.690
+  lon: 115.262
+  sector: jasa
+- name: Kura Kura Bali
+  place: Denpasar (Serangan), Bali
+  lat: -8.735
+  lon: 115.235
+  sector: jasa
+- name: Mandalika
+  place: Lombok Tengah, Nusa Tenggara Barat
+  lat: -8.895
+  lon: 116.300
+  sector: jasa
+- name: Setangga
+  place: Simpang Empat, Tanah Bumbu, Kalimantan Selatan
+  lat: -3.520
+  lon: 116.000
+  sector: industri
+- name: Maloy Batuta Trans Kalimantan (MBTK)
+  place: Kaliorang, Kutai Timur, Kalimantan Timur
+  lat: 0.840
+  lon: 117.930
+  sector: industri
+  inv: Rp100,5 miliar
+- name: Palu
+  place: Kota Palu, Sulawesi Tengah
+  lat: -0.720
+  lon: 119.860
+  sector: industri
+  inv: Rp1,14 triliun
+- name: Bitung
+  place: Kota Bitung, Sulawesi Utara
+  lat: 1.470
+  lon: 125.150
+  sector: industri
+  inv: Rp1,87 triliun
+- name: Likupang
+  place: Minahasa Utara, Sulawesi Utara
+  lat: 1.670
+  lon: 125.100
+  sector: jasa
+- name: Morotai
+  place: Pulau Morotai, Maluku Utara
+  lat: 2.050
+  lon: 128.290
+  sector: jasa
+  inv: Rp581,19 miliar
+- name: Sorong
+  place: Distrik Mayamuk, Kabupaten Sorong, Papua Barat Daya
+  lat: -1.050
+  lon: 131.310
+  sector: industri
+  inv: Rp281,58 miliar
+  highlight: true

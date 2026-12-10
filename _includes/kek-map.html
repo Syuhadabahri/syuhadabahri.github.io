@@ -1,0 +1,22 @@
+{% comment %}
+  Peta interaktif 25 KEK di Indonesia. Pasang di artikel dengan tag include kek-map.html
+  Data titik ada di _data/kek.yml
+{% endcomment %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<figure class="kek-map">
+  <div class="kek-map-stage" id="kek-map" role="region" aria-label="Interactive map of Indonesia's 25 special economic zones"></div>
+  <div class="kek-map-legend">
+    <span><i class="dot dot-ind"></i><span class="l-en">Industry (13)</span><span class="l-id">Industri (13)</span></span>
+    <span><i class="dot dot-jasa"></i><span class="l-en">Services and tourism (12)</span><span class="l-id">Jasa dan pariwisata (12)</span></span>
+    <span><i class="dot dot-hi"></i>Sorong</span>
+  </div>
+  <figcaption>
+    <span class="l-en">Scroll or pinch to zoom, click a point for details. Switch to the satellite view (top right) to see each site up close. Points are approximate, placed from the district named in each zone's government regulation.</span>
+    <span class="l-id">Scroll atau cubit untuk memperbesar, klik titik untuk detail. Ganti ke tampilan satelit (kanan atas) untuk melihat lokasinya dari dekat. Titik bersifat perkiraan, berdasarkan kecamatan/desa yang disebut di PP penetapan tiap KEK.</span>
+  </figcaption>
+</figure>
+<script>
+  window.KEK_DATA = {{ site.data.kek | jsonify }};
+</script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ '/assets/js/kekmap.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
