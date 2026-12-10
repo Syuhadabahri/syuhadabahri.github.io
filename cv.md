@@ -5,66 +5,34 @@ title_id: Daftar Riwayat Hidup
 permalink: /cv/
 kicker: CV
 ---
+{% assign cv = site.data.cv %}
+<div class="cv">
+  <header class="cv-head">
+    <img class="cv-photo" src="{{ cv.photo | relative_url }}" alt="Syuhada Bahri">
+    <div>
+      <h2 class="cv-name">{{ cv.name }}</h2>
+      <p class="cv-headline"><span class="l-en">{{ cv.headline.en }}</span><span class="l-id">{{ cv.headline.id }}</span></p>
+      <p class="cv-contact">{% for c in cv.contact %}<a href="{{ c.url }}">{{ c.label }}</a>{% unless forloop.last %} · {% endunless %}{% endfor %}</p>
+      <p class="cv-dl">
+        <a class="btn" href="{{ '/assets/files/cv-syuhada-bahri-en.pdf' | relative_url }}" download>CV PDF · English</a>
+        <a class="btn ghost" href="{{ '/assets/files/cv-syuhada-bahri-id.pdf' | relative_url }}" download>CV PDF · Bahasa Indonesia</a>
+      </p>
+    </div>
+  </header>
 
-<!-- GANTI: taruh CV PDF di assets/files/cv.pdf, lalu tombol di bawah otomatis berfungsi. -->
-<p><a class="btn" href="{{ '/assets/files/cv.pdf' | relative_url }}"><span class="l-en">Download CV (PDF)</span><span class="l-id">Unduh CV (PDF)</span></a></p>
-
-<div class="prose l-en" markdown="1">
-
-## Education
-
-**Master's program, Economic Development and Management** · GANTI: year–present \\
-Graduate School of International Development (GSID), Nagoya University, Japan \\
-Thesis: Special Economic Zones and regional disparity in Indonesia
-
-**Bachelor's degree** · GANTI: year \\
-GANTI: university, major
-
-## Research experience
-
-**Overseas Fieldwork 2026**, Sanankerto Village, Malang, Indonesia \\
-Visitor survey and sustainability assessment of Boonpring village tourism (group project).
-
-## Other experience
-
-**Pemuda Inspirasi Menyapa Dunia 2** · Malaysia and southern Thailand \\
-GANTI: one sentence about your role.
-
-**Founder / owner**, GANTI: business name · GANTI: year–present \\
-GANTI: one sentence about your business.
-
-## Skills
-
-Stata · nighttime-lights data · GANTI: other software · Bahasa Indonesia (native) · English · Japanese (GANTI: level)
-
-</div>
-
-<div class="prose l-id" markdown="1">
-
-## Pendidikan
-
-**Program magister, Economic Development and Management** · GANTI: tahun–sekarang \\
-Graduate School of International Development (GSID), Universitas Nagoya, Jepang \\
-Tesis: Kawasan Ekonomi Khusus dan ketimpangan wilayah di Indonesia
-
-**Sarjana** · GANTI: tahun \\
-GANTI: universitas, jurusan
-
-## Pengalaman penelitian
-
-**Overseas Fieldwork 2026**, Desa Sanankerto, Malang, Indonesia \\
-Survei pengunjung dan penilaian keberlanjutan desa wisata Boonpring (proyek kelompok).
-
-## Pengalaman lain
-
-**Pemuda Inspirasi Menyapa Dunia 2** · Malaysia dan Thailand selatan \\
-GANTI: satu kalimat tentang peranmu.
-
-**Pendiri / pemilik**, GANTI: nama usaha · GANTI: tahun–sekarang \\
-GANTI: satu kalimat tentang usahamu.
-
-## Keterampilan
-
-Stata · data cahaya malam · GANTI: software lain · Bahasa Indonesia (bahasa ibu) · Bahasa Inggris · Bahasa Jepang (GANTI: level)
-
+  {% for s in cv.sections %}
+  <section class="cv-sec">
+    <h2><span class="l-en">{{ s.title.en }}</span><span class="l-id">{{ s.title.id }}</span></h2>
+    {% for it in s.items %}
+    <div class="cv-item">
+      <div class="cv-row">
+        <strong><span class="l-en">{{ it.title.en }}</span><span class="l-id">{{ it.title.id }}</span></strong>
+        {% if it.date %}<span class="cv-date"><span class="l-en">{{ it.date.en }}</span><span class="l-id">{{ it.date.id }}</span></span>{% endif %}
+      </div>
+      {% if it.org %}<div class="cv-org"><span class="l-en">{{ it.org.en }}</span><span class="l-id">{{ it.org.id }}</span></div>{% endif %}
+      {% if it.desc %}<p class="cv-desc"><span class="l-en">{{ it.desc.en }}</span><span class="l-id">{{ it.desc.id }}</span></p>{% endif %}
+    </div>
+    {% endfor %}
+  </section>
+  {% endfor %}
 </div>

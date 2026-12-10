@@ -1,0 +1,114 @@
+# Isi CV (EN dan ID). Halaman /cv/ dan file PDF dibuat dari file ini.
+# Setelah mengubah file ini, jalankan: python3 _tools/build_cv.py  (membuat ulang PDF di assets/files/)
+name: Syuhada Bahri
+photo: /assets/img/cv-photo.jpg
+headline:
+  en: Development and sustainability analyst · LPDP Awardee (PK 270) · Master's student, GSID, Nagoya University
+  id: Analis pembangunan dan keberlanjutan · Awardee LPDP (PK 270) · Mahasiswa magister, GSID, Universitas Nagoya
+contact:
+  - { label: syuhadabahri20@gmail.com, url: "mailto:syuhadabahri20@gmail.com" }
+  - { label: linkedin.com/in/syuhadabahri12, url: "https://www.linkedin.com/in/syuhadabahri12" }
+  - { label: syuhadabahri.github.io, url: "https://syuhadabahri.github.io" }
+
+sections:
+  - title: { en: Education, id: Pendidikan }
+    items:
+      - title: { en: "Master of International Development, Economic Development and Management", id: "Master of International Development, Economic Development and Management" }
+        org: { en: "Graduate School of International Development (GSID), Nagoya University, Japan", id: "Graduate School of International Development (GSID), Universitas Nagoya, Jepang" }
+        date: { en: "Apr 2026 – Mar 2028 (expected)", id: "Apr 2026 – Mar 2028 (perkiraan)" }
+        desc: { en: "LPDP Scholarship, Indonesia Endowment Fund for Education.", id: "Beasiswa LPDP, Lembaga Pengelola Dana Pendidikan." }
+      - title: { en: "Bachelor of Arts, International Relations", id: "Sarjana Hubungan Internasional" }
+        org: { en: "University of Muhammadiyah Malang, Indonesia", id: "Universitas Muhammadiyah Malang" }
+        date: { en: "Sep 2018 – May 2023", id: "Sep 2018 – Mei 2023" }
+      - title: { en: "Exchange student, International Relations", id: "Mahasiswa pertukaran, Hubungan Internasional" }
+        org: { en: "Universitas Islam Indonesia, Yogyakarta", id: "Universitas Islam Indonesia, Yogyakarta" }
+        date: { en: "Sep 2021 – Feb 2022", id: "Sep 2021 – Feb 2022" }
+      - title: { en: "Exchange student, Social Entrepreneurship", id: "Mahasiswa pertukaran, Kewirausahaan Sosial" }
+        org: { en: "Universitas Gadjah Mada, Yogyakarta", id: "Universitas Gadjah Mada, Yogyakarta" }
+        date: { en: "Feb 2021 – Jul 2021", id: "Feb 2021 – Jul 2021" }
+
+  - title: { en: Work experience, id: Pengalaman kerja }
+    items:
+      - title: { en: "Co-Founder", id: "Co-Founder" }
+        org: { en: "Archentara Bio Ingredients Indonesia · Sorong, Southwest Papua", id: "Archentara Bio Ingredients Indonesia · Sorong, Papua Barat Daya" }
+        date: { en: "Feb 2026 – present", id: "Feb 2026 – sekarang" }
+        desc: { en: "Manages and markets local Papuan products for domestic and global markets, currently Kebar red fruit oil (minyak buah merah) and processed Fakfak nutmeg.", id: "Mengelola dan memasarkan produk lokal Papua ke pasar dalam negeri hingga global, saat ini minyak buah merah Kebar dan produk olahan pala Fakfak." }
+      - title: { en: "Independent Supply Chain Analyst", id: "Analis Rantai Pasok (independen)" }
+        org: { en: "West Papua", id: "Papua Barat" }
+        date: { en: "Mar 2025 – Feb 2026", id: "Mar 2025 – Feb 2026" }
+      - title: { en: "Economic Development Facilitator", id: "Fasilitator Pengembangan Ekonomi" }
+        org: { en: "Ministry of Villages, Development of Disadvantaged Regions and Transmigration · Fakfak, West Papua", id: "Kementerian Desa, Pembangunan Daerah Tertinggal, dan Transmigrasi · Fakfak, Papua Barat" }
+        date: { en: "Feb 2024 – Jan 2025", id: "Feb 2024 – Jan 2025" }
+        desc: { en: "Integrated village economic transformation program (TEKAD), implemented with the International Fund for Agricultural Development (IFAD) to raise the competitiveness of village economies in eastern Indonesia.", id: "Program Transformasi Ekonomi Kampung Terpadu (TEKAD) bersama International Fund for Agricultural Development (IFAD) untuk meningkatkan daya saing ekonomi kampung di Indonesia timur." }
+      - title: { en: "Executive Administrative Assistant", id: "Asisten Administrasi" }
+        org: { en: "Office of Religious Affairs (KUA) South Manokwari · Manokwari, West Papua", id: "Kantor Urusan Agama (KUA) Manokwari Selatan · Manokwari, Papua Barat" }
+        date: { en: "Aug 2023 – Jan 2024", id: "Agu 2023 – Jan 2024" }
+      - title: { en: "Promotion and Foreign Affairs Intern", id: "Magang Promosi dan Kerja Sama Luar Negeri" }
+        org: { en: "Investment and Licensing Office of the Special Region of Yogyakarta", id: "Dinas Perizinan dan Penanaman Modal DIY" }
+        date: { en: "Apr 2022 – May 2022", id: "Apr 2022 – Mei 2022" }
+
+  - title: { en: Scholarship, id: Beasiswa }
+    items:
+      - title: { en: "LPDP Awardee, PK 270 cohort", id: "Awardee LPDP, angkatan PK 270" }
+        date: { en: "Nov 2024 – present", id: "Nov 2024 – sekarang" }
+        desc: { en: "Regional Coordinator for Papua and Overseas during the PK 270 leadership program (2–7 Feb 2026), including a social project.", id: "Koordinator Regional Papua dan Luar Negeri dalam program kepemimpinan PK 270 (2–7 Feb 2026), termasuk proyek sosial." }
+
+  - title: { en: Talks, id: Pembicara }
+    items:
+      - title: { en: "Speaker", id: "Narasumber" }
+        org: { en: "Webinar Series, International Relations Program, University of Muhammadiyah Malang", id: "Webinar Series Prodi Hubungan Internasional, Universitas Muhammadiyah Malang" }
+        date: { en: "29 Jan 2022", id: "29 Jan 2022" }
+        desc: { en: "“Implementing International Cooperation in Response to the Opportunities and Challenges of Sustainable Development”", id: "“Implementasi Kerjasama Internasional Merespon Peluang dan Tantangan Pembangunan Berkelanjutan”" }
+      - title: { en: "Panel discussion speaker", id: "Pembicara diskusi panel" }
+        org: { en: "Webinar Series of International Relations, International Relations Laboratory, University of Muhammadiyah Malang", id: "Webinar Series of International Relations, Laboratorium Hubungan Internasional, Universitas Muhammadiyah Malang" }
+        date: { en: "19 Jan 2021", id: "19 Jan 2021" }
+        desc: { en: "“International Perspective Towards Sustainable Development”", id: "“International Perspective Towards Sustainable Development”" }
+
+  - title: { en: Programs and awards, id: Program dan penghargaan }
+    items:
+      - title: { en: "Fully funded participant, Menyapa Dunia #2", id: "Peserta pendanaan penuh, Menyapa Dunia #2" }
+        org: { en: "Pemuda Indonesia Menyapa (PENA) · Malaysia and Thailand", id: "Pemuda Indonesia Menyapa (PENA) · Malaysia dan Thailand" }
+        date: { en: "30 Oct – 3 Nov 2022", id: "30 Okt – 3 Nov 2022" }
+        desc: { en: "Community service, education, and cultural exchange program.", id: "Program pengabdian masyarakat, kepedulian pendidikan, dan pertukaran budaya." }
+      - title: { en: "Participant, YRI Youth Connect Indonesia Timur", id: "Peserta, YRI Youth Connect Indonesia Timur" }
+        org: { en: "Youth Ranger Indonesia, Eastern Indonesia District", id: "Youth Ranger Indonesia Distrik Indonesia Timur" }
+        date: { en: "Dec 2024", id: "Des 2024" }
+      - title: { en: "Best Speaker in Public Speaking", id: "Best Speaker dalam Public Speaking" }
+        org: { en: "Genta English Course, Pare", id: "Genta English Course, Pare" }
+        date: { en: "Apr 2017", id: "Apr 2017" }
+
+  - title: { en: Organizations, id: Organisasi }
+    items:
+      - title: { en: "Member, Inseikai (GSID graduate student association)", id: "Anggota, Inseikai (himpunan mahasiswa pascasarjana GSID)" }
+        org: { en: "Nagoya University", id: "Universitas Nagoya" }
+        date: { en: "2026 – present", id: "2026 – sekarang" }
+      - title: { en: "Indonesia representative, ASEAN-Nagoya Club", id: "Perwakilan Indonesia, ASEAN-Nagoya Club" }
+        org: { en: "Nagoya", id: "Nagoya" }
+        date: { en: "2026 – present", id: "2026 – sekarang" }
+      - title: { en: "Global Security and Terrorism Studies Community (K3GT)", id: "Komunitas Kajian Keamanan Global dan Terorisme (K3GT)" }
+        org: { en: "University of Muhammadiyah Malang", id: "Universitas Muhammadiyah Malang" }
+        date: { en: "2019 – 2023", id: "2019 – 2023" }
+        desc: { en: "Founding member; head of the organization (2021); head of terrorism studies (2022).", id: "Anggota perintis; ketua organisasi (2021); ketua studi terorisme (2022)." }
+      - title: { en: "Volunteer tutor, Kyubi Volunteer", id: "Tutor relawan, Kyubi Volunteer" }
+        date: { en: "2019 – 2020", id: "2019 – 2020" }
+      - title: { en: "Volunteer, Youth Red Cross (Palang Merah Remaja)", id: "Relawan, Palang Merah Remaja (PMR)" }
+        date: { en: "2017 – 2018", id: "2017 – 2018" }
+
+  - title: { en: Certifications, id: Sertifikasi }
+    items:
+      - title: { en: "Executive Administrative Assistant", id: "Executive Administrative Assistant" }
+        org: { en: "National Professional Certification Agency (BNSP) · Credential ID 70203242300634322022", id: "Badan Nasional Sertifikasi Profesi (BNSP) · ID kredensial 70203242300634322022" }
+        date: { en: "Mar 2023", id: "Mar 2023" }
+      - title: { en: "Green Digital Skills Certificate", id: "Green Digital Skills Certificate" }
+        org: { en: "INCO Academy · Credential ID 3451019076SB", id: "INCO Academy · ID kredensial 3451019076SB" }
+        date: { en: "Apr 2024", id: "Apr 2024" }
+      - title: { en: "Microsoft Office Certification (BNSP-licensed course)", id: "Sertifikasi Microsoft Office (kursus berlisensi BNSP)" }
+        org: { en: "Udemy", id: "Udemy" }
+        date: { en: "Oct 2023", id: "Okt 2023" }
+
+  - title: { en: Skills and languages, id: Keterampilan dan bahasa }
+    items:
+      - title: { en: "Data and tools", id: "Data dan perangkat" }
+        desc: { en: "Python, R, Stata, spatial analysis and nighttime-lights data, Microsoft Office", id: "Python, R, Stata, analisis spasial dan data cahaya malam, Microsoft Office" }
+      - title: { en: "Languages", id: "Bahasa" }
+        desc: { en: "Indonesian (native), English (full professional; IELTS 6.5), Japanese (elementary)", id: "Indonesia (bahasa ibu), Inggris (profesional; IELTS 6.5), Jepang (dasar)" }
