@@ -21,12 +21,12 @@
   map.on('blur mouseout', function () { map.scrollWheelZoom.disable(); });
 
   var darkBase = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 16, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
+    maxNativeZoom: 16, maxZoom: 18, attribution: 'Tiles &copy; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
   });
-  var darkRef = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16 });
+  var darkRef = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}', { maxNativeZoom: 16, maxZoom: 18 });
   var dark = L.layerGroup([darkBase, darkRef]).addTo(map);
   var sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-    maxZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
+    maxNativeZoom: 18, maxZoom: 18, attribution: 'Imagery &copy; Esri, Maxar, Earthstar Geographics'
   });
 
   var layers = {};
