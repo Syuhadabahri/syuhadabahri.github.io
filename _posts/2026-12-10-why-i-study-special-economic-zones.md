@@ -47,8 +47,8 @@ north coast, then compare that with Papua, which has one.
 
 ## The points are spread out, the money is not
 
-**Two zones on Java hold 61% of the investment.** Total investment across the 25 SEZs reached Rp336 trillion by the end of
-2025. The Gresik SEZ (Rp105.4 trillion) and the Kendal SEZ (Rp98.9 trillion) account for Rp204 trillion of it.
+**Two zones on Java hold 61% of the investment.** Total investment across the 25 SEZs reached Rp336 trillion by the end of 2025.
+The Gresik SEZ (Rp105.4 trillion) and the Kendal SEZ (Rp98.9 trillion) account for Rp204 trillion of it.
 
 ![Cumulative investment in ten SEZs to December 2025](/assets/img/kek/kek-investasi-2025.png)
 *Cumulative investment in ten SEZs to December 2025 (labels in Indonesian). Orange bars are in the west, teal bars in the
