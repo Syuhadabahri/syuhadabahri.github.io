@@ -67,7 +67,7 @@ plugins:
 # Kode verifikasi Google Search Console (lihat PANDUAN.md bagian G).
 # Tempel kodenya setelah "google: ", contoh:  google: AbCdEf123xyz
 webmaster_verifications:
-  google: 
+  google: 2uJs71T_vaqU9Wwtpb8NRyMxpHBwCLaBYL524hgIJrY
 
 defaults:
   - scope:
