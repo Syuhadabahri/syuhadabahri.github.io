@@ -75,13 +75,9 @@ html[data-lang="en"] .l-id, html[data-lang="id"] .l-en { display: none !importan
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font: 600 1.15rem/1 var(--serif); white-space: nowrap; }
 .brand:hover { color: var(--ink); }
 .brand-mark {
-  width: 22px; height: 22px; border-radius: 50%; flex: none;
-  border: 1.5px solid var(--sea);
-  background:
-    linear-gradient(var(--sea), var(--sea)) center / 100% 1px no-repeat,
-    linear-gradient(var(--sea), var(--sea)) center / 1px 100% no-repeat,
-    radial-gradient(circle at 35% 35%, #1d6a86, #0b2a40);
-  box-shadow: 0 0 12px rgba(95,212,208,.35);
+  width: 34px; height: 34px; flex: none;
+  background: url('../img/logo.png') center / contain no-repeat;
+  filter: drop-shadow(0 0 6px rgba(214,186,140,.25));
 }
 .brand-row { display: contents; }
 .brand { order: 0; }
