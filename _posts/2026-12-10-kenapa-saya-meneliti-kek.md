@@ -23,6 +23,9 @@ berarti banyak pabrik, orang berjualan, atau gedung perkantoran. Kenyataannya, s
 rawa. Yang ada hanya pelabuhan penyeberangan, dan di sebelahnya satu kawasan pabrik: fasilitas pengolahan gas bumi milik
 Petrogas (Basin) bernama [Arar Gas and LPG Plant](https://www.gem.wiki/Arar_power_plant).
 
+![Kawasan Ekonomi Khusus Sorong dilihat dari citra satelit](/assets/img/kek/kek-sorong-satelit.jpg)
+*Kawasan KEK Sorong dari atas: jalan-jalan kawasan membelah hutan dan rawa, dengan beberapa fasilitas dan dermaga di pesisir.*
+
 Bertahun-tahun kemudian, pemandangan di sekitar kawasan itu hampir tidak berubah. Berita yang sampai ke saya tentang tempat
 itu pun hanya soal masalah tanah adat.
 

@@ -23,6 +23,9 @@ people selling things, or office buildings. Instead, most of the road was still 
 and next to it one industrial site: a natural gas processing facility run by Petrogas (Basin), the
 [Arar Gas and LPG Plant](https://www.gem.wiki/Arar_power_plant).
 
+![The Sorong Special Economic Zone from satellite imagery](/assets/img/kek/kek-sorong-satelit.jpg)
+*The Sorong SEZ from above: estate roads cut through forest and swamp, with a few facilities and jetties on the coast.*
+
 Years later, the area looked almost the same. The only news I heard about it concerned customary (adat) land issues.
 
 The official data matched what I saw. By the end of 2025, the Sorong SEZ had recorded Rp281.6 billion in investment,
