@@ -73,6 +73,7 @@
         {% if site.author.email != "" %}<a href="mailto:{{ site.author.email }}">Email</a>{% endif %}
         {% if site.links.github != "" %}<a href="{{ site.links.github }}">GitHub</a>{% endif %}
         {% if site.links.linkedin != "" %}<a href="{{ site.links.linkedin }}">LinkedIn</a>{% endif %}
+        {% if site.links.youtube and site.links.youtube != "" %}<a href="{{ site.links.youtube }}" target="_blank" rel="noopener">YouTube</a>{% endif %}
         {% if site.links.scholar != "" %}<a href="{{ site.links.scholar }}">Google Scholar</a>{% endif %}
         {% if site.links.orcid != "" %}<a href="{{ site.links.orcid }}">ORCID</a>{% endif %}
         {% if site.links.researchgate != "" %}<a href="{{ site.links.researchgate }}">ResearchGate</a>{% endif %}
