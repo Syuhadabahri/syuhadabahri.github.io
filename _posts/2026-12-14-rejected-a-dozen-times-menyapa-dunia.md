@@ -1,5 +1,5 @@
 ---
-title: "Rejected a dozen times, then Menyapa Dunia"
+title: "A small dream from the east: Greeting Malaysia and Thailand (part 1)"
 summary: "Part 1 of 2: how I got into PENA's fully funded Menyapa Dunia #2 program to Malaysia and Thailand."
 kind: experience
 lang: en

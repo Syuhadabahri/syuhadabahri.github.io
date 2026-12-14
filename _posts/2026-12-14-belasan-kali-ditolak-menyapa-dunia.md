@@ -1,5 +1,5 @@
 ---
-title: "Belasan kali ditolak, lalu Menyapa Dunia"
+title: "Mimpi kecil dari timur: Menyapa Malaysia dan Thailand (bagian 1)"
 summary: "Bagian 1 dari 2: cerita gimana aku bisa lolos program fully funded PENA Menyapa Dunia #2 ke Malaysia dan Thailand."
 kind: experience
 lang: id
