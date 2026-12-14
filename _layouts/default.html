@@ -82,14 +82,11 @@
     </div>
   </footer>
 
-  <button class="mascot" type="button" aria-label="Back to top" title="Back to top">
-    <span class="mascot-bubble"><span class="l-en">Hi! Back to top?</span><span class="l-id">Halo! Kembali ke atas?</span></span>
+  <a class="mascot" href="{{ '/' | relative_url }}" aria-label="Back to home page" title="Back to home page">
+    <span class="mascot-bubble"><span class="l-en">Hi! Back to home?</span><span class="l-id">Halo! Kembali ke beranda?</span></span>
     <img src="{{ '/assets/img/mascot.png' | relative_url }}" alt="">
-  </button>
+  </a>
   <script>
-    document.querySelector('.mascot').addEventListener('click', function () {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
     document.querySelectorAll('[data-set-lang]').forEach(function (b) {
       b.addEventListener('click', function () {
         var l = b.getAttribute('data-set-lang');

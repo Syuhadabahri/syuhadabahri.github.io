@@ -411,7 +411,7 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 /* ---------- Maskot ---------- */
 .mascot {
   position: fixed; right: 18px; bottom: 14px; z-index: 30;
-  width: 74px; padding: 0; border: 0; background: none; cursor: pointer;
+  width: 74px; padding: 0; border: 0; background: none; cursor: pointer; display: block; text-decoration: none;
   filter: drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 6px 14px rgba(0,0,0,.5));
   animation: bob 4s ease-in-out infinite;
 }
