@@ -100,4 +100,4 @@ your dream.
 
 ---
 
-**Part 2:** what we did during five days in Malaysia and Thailand. *(Coming soon.)*
+**[Part 2 →](/articles/2026/greeting-malaysia-and-thailand-part-2/)** what we did during five days in Malaysia and Thailand.

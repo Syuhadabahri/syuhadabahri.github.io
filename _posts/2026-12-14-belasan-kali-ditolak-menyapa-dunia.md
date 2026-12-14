@@ -104,4 +104,4 @@ mimpi.
 
 ---
 
-**Bagian 2:** apa saja yang kami lakukan selama lima hari di Malaysia dan Thailand. *(Segera hadir.)*
+**[Bagian 2 →](/articles/2026/menyapa-dunia-bagian-2/)** apa saja yang kami lakukan selama lima hari di Malaysia dan Thailand.
