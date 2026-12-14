@@ -1,10 +1,11 @@
 ---
 title: "A small dream from the east: Greeting Malaysia and Thailand (part 2)"
 summary: "Part 2 of 2: five days in Malaysia and Thailand with PENA's Menyapa Dunia #2, from teaching at Sanggar Permai to a farewell that went completely wrong."
+date: 2022-11-03 20:00:00 +0700
+permalink: /articles/2026/greeting-malaysia-and-thailand-part-2/
 kind: experience
 lang: en
 ref: menyapa-dunia-2
-date: 2026-12-14 12:00:00 +0900
 place: Malaysia & Thailand
 image: /assets/img/menyapa-dunia/15-buddha-tidur.jpg
 image_caption: "The Menyapa Dunia #2 group in front of the reclining Buddha, Thailand."

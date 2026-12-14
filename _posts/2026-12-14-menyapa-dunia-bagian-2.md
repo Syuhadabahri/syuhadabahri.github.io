@@ -1,10 +1,11 @@
 ---
 title: "Mimpi kecil dari timur: Menyapa Malaysia dan Thailand (bagian 2)"
 summary: "Bagian 2 dari 2: lima hari di Malaysia dan Thailand bersama PENA Menyapa Dunia #2, mulai dari mengajar di Sanggar Permai sampai perpisahan yang gagal total."
+date: 2022-11-03 20:00:00 +0700
+permalink: /articles/2026/menyapa-dunia-bagian-2/
 kind: experience
 lang: id
 ref: menyapa-dunia-2
-date: 2026-12-14 12:00:00 +0900
 place: Malaysia & Thailand
 image: /assets/img/menyapa-dunia/15-buddha-tidur.jpg
 image_caption: "Rombongan Menyapa Dunia #2 di depan patung Buddha tidur, Thailand."

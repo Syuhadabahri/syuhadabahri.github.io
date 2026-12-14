@@ -1,6 +1,8 @@
 ---
 title: "A small dream from the east: Greeting Malaysia and Thailand (part 1)"
 summary: "Part 1 of 2: how I got into PENA's fully funded Menyapa Dunia #2 program to Malaysia and Thailand."
+date: 2022-09-09 08:00:00 +0700
+permalink: /articles/2026/rejected-a-dozen-times-menyapa-dunia/
 kind: experience
 lang: en
 ref: menyapa-dunia-1

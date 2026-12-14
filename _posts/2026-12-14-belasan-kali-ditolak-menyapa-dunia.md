@@ -1,6 +1,8 @@
 ---
 title: "Mimpi kecil dari timur: Menyapa Malaysia dan Thailand (bagian 1)"
 summary: "Bagian 1 dari 2: cerita gimana aku bisa lolos program fully funded PENA Menyapa Dunia #2 ke Malaysia dan Thailand."
+date: 2022-09-09 08:00:00 +0700
+permalink: /articles/2026/belasan-kali-ditolak-menyapa-dunia/
 kind: experience
 lang: id
 ref: menyapa-dunia-1
