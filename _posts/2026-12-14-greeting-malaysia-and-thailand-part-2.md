@@ -4,7 +4,7 @@ summary: "Part 2 of 2: five days in Malaysia and Thailand with PENA's Menyapa Du
 kind: experience
 lang: en
 ref: menyapa-dunia-2
-date: 2026-12-14 14:00:00 +0900
+date: 2026-12-14 12:00:00 +0900
 place: Malaysia & Thailand
 image: /assets/img/menyapa-dunia/15-buddha-tidur.jpg
 image_caption: "The Menyapa Dunia #2 group in front of the reclining Buddha, Thailand."

@@ -4,7 +4,7 @@ summary: "Bagian 2 dari 2: lima hari di Malaysia dan Thailand bersama PENA Menya
 kind: experience
 lang: id
 ref: menyapa-dunia-2
-date: 2026-12-14 14:00:00 +0900
+date: 2026-12-14 12:00:00 +0900
 place: Malaysia & Thailand
 image: /assets/img/menyapa-dunia/15-buddha-tidur.jpg
 image_caption: "Rombongan Menyapa Dunia #2 di depan patung Buddha tidur, Thailand."
