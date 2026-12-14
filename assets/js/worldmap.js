@@ -16,10 +16,10 @@
   };
   /* Teks antarmuka dalam dua bahasa */
   var TXT = {
-    en: { visited: 'Visited', wishlist: 'On the wishlist', home: 'Home base', none: 'Not yet',
+    en: { visited: 'Visited', wishlist: 'Planned next', home: 'Home base', none: 'Not yet',
           place: ' place', places: ' places', zoom: ' · click to zoom in', empty: 'Nothing yet.',
           photo: ' photo', photos: ' photos', open: ' · click to open the album' },
-    id: { visited: 'Sudah dikunjungi', wishlist: 'Ingin dikunjungi', home: 'Tempat tinggal', none: 'Belum',
+    id: { visited: 'Sudah dikunjungi', wishlist: 'Rencana dekat', home: 'Tempat tinggal', none: 'Belum',
           place: ' tempat', places: ' tempat', zoom: ' · klik untuk memperbesar', empty: 'Belum ada.',
           photo: ' foto', photos: ' foto', open: ' · klik untuk membuka album' }
   };
