@@ -9,4 +9,4 @@ intro: Interactive tools on Special Economic Zones, convergence and spatial anal
 intro_id: Alat interaktif tentang Kawasan Ekonomi Khusus, konvergensi, dan analisis spasial. Segera hadir.
 ---
 
-<p style="text-align:center"><img src="{{ '/assets/img/under-maintenance.jpg' | relative_url }}" alt="Sorry bro, this page is still under maintenance" style="max-width:520px;width:100%;border-radius:12px"></p>
+<img class="center-img" src="{{ '/assets/img/under-maintenance.jpg' | relative_url }}" alt="Sorry bro, this page is still under maintenance">

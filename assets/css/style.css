@@ -509,3 +509,12 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
   .cv-head { flex-direction: column; gap: 16px; }
   .cv-row { flex-direction: column; gap: 2px; }
 }
+
+/* Header dua baris lebih awal karena menu sekarang 7 item */
+@media (max-width: 1180px) {
+  .header-inner { flex-direction: column; align-items: stretch; gap: 8px; padding-top: 12px; padding-bottom: 10px; min-height: 0; }
+  .brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .nav { margin-left: 0; overflow-x: auto; scrollbar-width: none; margin-right: -24px; padding-right: 24px; padding-bottom: 2px; }
+  .nav::-webkit-scrollbar { display: none; }
+}
+.center-img { display: block; margin: 0 auto; max-width: 520px; width: 100%; border-radius: 12px; }
