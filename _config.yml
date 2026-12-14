@@ -28,20 +28,15 @@ links:
 
 # Menu di bagian atas
 # title = bahasa Inggris, title_id = bahasa Indonesia
-brand: Bahri Personal Space   # teks di pojok kiri atas (judul SEO tetap memakai 'title')
-
 nav:
-  - title: About Me
-    title_id: Tentang Saya
-    url: /
   - title: Study Interests
     title_id: Minat Studi
     url: /interests/
   - title: Articles
     title_id: Artikel
     url: /articles/
-  - title: Photography
-    title_id: Fotografi
+  - title: Memories
+    title_id: Memori
     url: /photography/
   - title: World Map
     title_id: Peta Dunia
