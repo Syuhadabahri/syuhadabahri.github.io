@@ -31,7 +31,7 @@
       <div class="brand-row">
         <a class="brand" href="{{ '/' | relative_url }}">
           <span class="brand-mark" aria-hidden="true"></span>
-          <span>{{ site.title }}</span>
+          <span>{{ site.brand | default: site.title }}</span>
         </a>
         <div class="lang-switch" role="group" aria-label="Language / Bahasa">
           <button type="button" data-set-lang="en">EN</button>
@@ -43,7 +43,7 @@
           {% if item.external %}
           <a class="nav-ext" href="{{ item.url }}" target="_blank" rel="noopener"><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span> <span aria-hidden="true">↗</span></a>
           {% else %}
-          <a href="{{ item.url | relative_url }}"{% if page.url contains item.url %} class="active"{% endif %}><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span></a>
+          <a href="{{ item.url | relative_url }}"{% if item.url == '/' %}{% if page.url == '/' or page.url == '/index.html' %} class="active"{% endif %}{% elsif page.url contains item.url %} class="active"{% endif %}><span class="l-en">{{ item.title }}</span><span class="l-id">{{ item.title_id | default: item.title }}</span></a>
           {% endif %}
         {% endfor %}
       </nav>
