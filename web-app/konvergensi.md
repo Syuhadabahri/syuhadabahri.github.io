@@ -1,0 +1,104 @@
+---
+layout: page
+permalink: /web-app/konvergensi/
+title: "Night-light convergence explorer"
+title_id: "Penjelajah konvergensi cahaya malam"
+kicker: WEB APP · 01
+kicker_id: WEB APP · 01
+intro: "Are Indonesia's dim districts catching up with the bright ones? Pick a period, islands, and data version, and the numbers recompute in your browser for 514 districts."
+intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih periode, pulau, dan versi data, lalu angkanya dihitung ulang di browser untuk 514 kabupaten/kota."
+---
+
+<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}">
+
+<div class="cv-controls">
+  <label><span class="l-en">Data</span><span class="l-id">Data</span>
+    <select id="cv-data">
+      <option value="all" data-en="All months, cloudy months filled" data-id="Semua bulan, bulan berawan diisi">All months, cloudy months filled</option>
+      <option value="dry" data-en="Dry season only (May–Sep), raw" data-id="Hanya kemarau (Mei–Sep), mentah">Dry season only (May–Sep), raw</option>
+    </select></label>
+  <label><span class="l-en">Start</span><span class="l-id">Awal</span> <select id="cv-start"></select></label>
+  <label><span class="l-en">End</span><span class="l-id">Akhir</span> <select id="cv-end"></select></label>
+  <label class="cv-check"><input type="checkbox" id="cv-avg" checked> <span class="l-en">Average two years at each end</span><span class="l-id">Rata-rata dua tahun di tiap ujung</span></label>
+  <label class="cv-check"><input type="checkbox" id="cv-nickel"> <span class="l-en">Leave out the 5 nickel districts</span><span class="l-id">Keluarkan 5 kabupaten nikel</span></label>
+</div>
+<div class="cv-isl" id="cv-isl" aria-label="Islands"></div>
+<p class="cv-warn" id="cv-warn" role="status"></p>
+
+<div class="cv-kpis" id="cv-kpis"></div>
+<p class="cv-note"><span class="l-en">Period:</span><span class="l-id">Periode:</span> <b id="cv-per"></b> <span id="cv-busy" class="cv-busy" hidden>· <span class="l-en">computing…</span><span class="l-id">menghitung…</span></span></p>
+
+<div class="cv-grid2">
+  <section class="cv-card">
+    <h3><span class="l-en">Do dim districts grow faster? (beta convergence)</span><span class="l-id">Apakah yang redup tumbuh lebih cepat? (konvergensi beta)</span></h3>
+    <p class="cv-sub"><span class="l-en">Each dot is a district. A downward white line means districts that started dim grew faster. Click a dot to find it on the map.</span><span class="l-id">Setiap titik adalah satu kabupaten. Garis putih yang menurun berarti kabupaten yang awalnya redup tumbuh lebih cepat. Klik titik untuk menemukannya di peta.</span></p>
+    <div id="cv-scatter"></div>
+    <div class="cv-legend" id="cv-legend"></div>
+</section>
+  <div class="cv-stack">
+  <section class="cv-card">
+    <h3><span class="l-en">Gini of total light, by year</span><span class="l-id">Gini total cahaya, per tahun</span></h3>
+    <p class="cv-sub"><span class="l-en">0 = light spread equally across districts. Shaded band = chosen period.</span><span class="l-id">0 = cahaya tersebar merata di semua kabupaten. Pita terang = periode yang dipilih.</span></p>
+    <div id="cv-gini"></div>
+</section>
+  <section class="cv-card">
+    <h3><span class="l-en">Sigma: spread of log light density</span><span class="l-id">Sigma: sebaran log kepadatan cahaya</span></h3>
+    <p class="cv-sub"><span class="l-en">A falling line means districts are becoming more alike (sigma convergence).</span><span class="l-id">Garis yang turun berarti kabupaten makin mirip satu sama lain (konvergensi sigma).</span></p>
+    <div id="cv-sigma"></div>
+</section>
+  </div>
+</div>
+
+<section class="cv-card cv-wide">
+    <h3><span class="l-en">Where do bright and dim districts cluster? (LISA)</span><span class="l-id">Di mana kabupaten terang dan redup mengelompok? (LISA)</span></h3>
+    <div class="cv-controls cv-inline">
+      <label><span class="l-en">Map</span><span class="l-id">Peta</span>
+        <select id="cv-lisa">
+          <option value="growth" data-en="Growth" data-id="Pertumbuhan">Growth</option>
+          <option value="level" data-en="Final light density" data-id="Kepadatan cahaya akhir">Final light density</option>
+        </select></label>
+      <label><span class="l-en">Neighbours</span><span class="l-id">Tetangga</span>
+        <select id="cv-k"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
+    </div>
+    <div id="cv-map" class="cv-map"></div>
+    <div class="cv-legend" id="cv-maplegend"></div>
+    <p class="cv-pick" id="cv-pick"></p>
+</section>
+
+<div class="cv-grid2">
+  <section class="cv-card">
+    <h3><span class="l-en">Fastest growth</span><span class="l-id">Tumbuh paling cepat</span></h3>
+    <table class="cv-table" id="cv-top"></table>
+</section>
+  <section class="cv-card">
+    <h3><span class="l-en">Slowest growth</span><span class="l-id">Tumbuh paling lambat</span></h3>
+    <table class="cv-table" id="cv-bot"></table>
+</section>
+</div>
+<p class="cv-note"><span class="l-en">Tables only rank districts whose starting light was above the bottom quartile of the selection, so a near-zero start does not inflate the multiple.</span><span class="l-id">Tabel hanya memeringkat kabupaten yang cahaya awalnya di atas kuartil terbawah pilihan, supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya.</span></p>
+
+</div>
+
+<section class="cv-method">
+<h2><span class="l-en">How it is computed</span><span class="l-id">Cara menghitung</span></h2>
+<div class="l-en" markdown="1">
+
+- **Data:** monthly VIIRS-like night-time lights (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), summed within 514 districts with fixed boundaries, 2012–2025. The default version flags cloudy months (below 50% of the district's 13-month median, or zero) and fills them by interpolation; the other version uses only May–September months without filling.
+- **Beta:** least-squares slope of annual log growth in light density on initial log density, with heteroskedasticity-robust (HC1) standard errors. Speed λ = −ln(1 + βT)/T and half-life = ln 2 / λ.
+- **Sigma and Gini:** standard deviation of log light per km², and the Gini coefficient of total light, across the selected districts each year.
+- **Moran's I and LISA:** each district's 4–8 nearest neighbours (by map centroid), row-standardised. Global p-value from 999 permutations; local clusters from 499 conditional permutations, shown at p < 0.05 without correction for multiple tests.
+- **Limits:** light is a proxy, not GDP. Smelters, gas flares and fires are very bright; farming is not. Results are descriptive and say nothing about causes. A short write-up is in [Where Indonesia's night lights spread]({{ '/articles/2026/where-indonesias-night-lights-spread/' | relative_url }}).
+
+</div>
+<div class="l-id" markdown="1">
+
+- **Data:** cahaya malam bulanan seri VIIRS-like (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), dijumlahkan di dalam 514 kabupaten/kota dengan batas tetap, 2012–2025. Versi bawaan menandai bulan berawan (di bawah 50% median 13 bulan kabupaten itu, atau nol) lalu mengisinya dengan interpolasi; versi lain hanya memakai bulan Mei–September tanpa pengisian.
+- **Beta:** kemiringan kuadrat terkecil dari pertumbuhan log kepadatan cahaya per tahun terhadap log kepadatan awal, dengan galat baku yang tahan heteroskedastisitas (HC1). Kecepatan λ = −ln(1 + βT)/T dan waktu paruh = ln 2 / λ.
+- **Sigma dan Gini:** simpangan baku log cahaya per km², dan koefisien Gini total cahaya, di antara kabupaten yang dipilih pada tiap tahun.
+- **Moran's I dan LISA:** 4–8 tetangga terdekat tiap kabupaten (berdasarkan titik tengah di peta), distandardisasi per baris. Nilai p global dari 999 permutasi; klaster lokal dari 499 permutasi bersyarat, ditampilkan pada p < 0,05 tanpa koreksi uji berganda.
+- **Batasan:** cahaya adalah proksi, bukan PDRB. Smelter, pembakaran gas, dan kebakaran tampak sangat terang; pertanian tidak. Hasilnya deskriptif dan tidak menjelaskan sebab. Tulisan singkatnya ada di [Ke mana cahaya malam Indonesia menyebar]({{ '/articles/2026/penyebaran-cahaya-malam-indonesia/' | relative_url }}).
+
+</div>
+</section>
+
+<script src="{{ '/assets/js/convapp.js' | relative_url }}" defer></script>
