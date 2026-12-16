@@ -524,5 +524,5 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 .ntl-timelapse iframe { display: block; width: 100%; height: 920px; border: 1px solid var(--line); border-radius: var(--radius); background: #0b0d17; }
 @media (max-width: 520px) { .ntl-timelapse iframe { height: 1110px; } }
 .ntl-timelapse figcaption { margin-top: 8px; }
-.ntl-pixelmap iframe { height: 1290px; background: #05060c; }
+.ntl-pixelmap iframe { height: 1110px; background: #05060c; }
 @media (max-width: 520px) { .ntl-pixelmap iframe { height: 1560px; } }
