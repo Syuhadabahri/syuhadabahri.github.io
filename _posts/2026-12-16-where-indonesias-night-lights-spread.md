@@ -4,7 +4,6 @@ summary: "A monthly map of 514 districts. Total light grew 2.6 times, Java's sha
 kind: research
 lang: en
 ref: ntl-spread
-image: /assets/img/ntl/ntl-ketimpangan-en.png
 ---
 
 *Summary:* Between 2012–13 and 2024–25, total night-time light across Indonesia's 514 districts grew 2.6 times. The growth was

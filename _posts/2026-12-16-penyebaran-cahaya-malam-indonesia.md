@@ -4,7 +4,6 @@ summary: "Peta bulanan 514 kabupaten/kota. Total cahaya naik 2,6 kali, porsi Jaw
 kind: research
 lang: id
 ref: ntl-spread
-image: /assets/img/ntl/ntl-ketimpangan-id.png
 ---
 
 *Ringkasan:* Antara 2012–13 dan 2024–25, total cahaya malam di 514 kabupaten/kota Indonesia naik 2,6 kali. Kenaikannya
