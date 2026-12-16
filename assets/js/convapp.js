@@ -219,7 +219,7 @@
   fetch(root.dataset.src).then(r => r.json()).then(data => {
     D = data;
     const ys = D.years;
-    $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === 2012 ? ' selected' : ''}>${y}</option>`).join('');
+    $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === 2013 ? ' selected' : ''}>${y}</option>`).join('');
     $('cv-end').innerHTML = ys.slice(1).map(y => `<option${y === 2025 ? ' selected' : ''}>${y}</option>`).join('');
     islands();
     $('cv-isl').onclick = e => {
