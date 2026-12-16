@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Indonesia at night, month by month</title>
+<meta name="description" content="Interactive map of monthly night-time lights over Indonesia, 2012 to 2025, from the MVNL VIIRS-like dataset. Play the months, zoom into any island, and compare dry-season and rainy-season months.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#05060c;--panel:#10121f;--ink:#ece9f5;--mute:#9a97b0;--acc:#ffb703;--line:#23263d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{max-width:1240px;margin:auto;padding:22px 16px 10px}
+h1{font-size:clamp(28px,4.4vw,46px);line-height:1.05;margin:0 0 8px;font-weight:800}
+.lead{margin:0;color:var(--mute);max-width:68ch}
+</style>
+<header><h1>Indonesia at night, month by month</h1>
+<p class="lead">Every lit pixel from the monthly satellite composites, <span id="span"></span>. Press play, drag the months, or zoom into any island. Rainy-season months look patchy because clouds hide the ground from the satellite; switch to dry-season months for a steadier picture.</p></header>
+<style>
+.wrap{max-width:1240px;margin:auto;padding:0 16px;position:relative}
+#map{height:min(68vh,640px);border-radius:10px;background:#000;border:1px solid var(--line)}
+.leaflet-container{background:#000;font:inherit}
+.stamp{position:absolute;z-index:500;left:30px;bottom:14px;pointer-events:none;text-shadow:0 2px 10px #000}
+.stamp b{display:block;font-size:clamp(28px,5vw,52px);line-height:1;color:var(--acc);font-weight:800}
+.stamp span{font-size:13px;color:#ddd}
+.load{position:absolute;z-index:500;right:30px;top:10px;font-size:12px;color:var(--mute);text-shadow:0 1px 6px #000}
+.leaflet-control-attribution{background:#000a!important;color:#aaa!important;font-size:11px}
+.leaflet-bar a{background:var(--panel);color:var(--ink);border-color:var(--line)}
+</style>
+<div class="wrap"><div id="map" role="region" aria-label="Night-time lights map"></div>
+<div class="stamp"><b id="mon">…</b><span id="tot"></span></div><div class="load" id="load"></div></div>
+<style>
+.ctrl{max-width:1240px;margin:auto;padding:12px 16px 4px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+#play{background:var(--acc);color:#1b1300;border:0;border-radius:22px;min-width:100px;height:44px;font-weight:800;cursor:pointer}
+#slider{flex:1 1 280px;accent-color:var(--acc);height:44px}
+.ctrl select{background:var(--panel);border:1px solid var(--line);border-radius:8px;height:44px;padding:0 10px}
+.ctrl label{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--mute)}
+.ctrl input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.ctrl input[type=range].op{width:110px;accent-color:var(--acc)}
+</style>
+<div class="ctrl">
+<button id="play" aria-label="Play or pause">▶ Play</button>
+<input type="range" id="slider" min="0" value="0" aria-label="Month">
+<select id="speed" aria-label="Speed"><option value="700">Slow</option><option value="300" selected>Normal</option><option value="120">Fast</option></select>
+<label><input type="checkbox" id="dry"> Dry season only (May–Sep)</label>
+<label><input type="checkbox" id="base" checked> Coastlines</label>
+<label>Glow <input type="range" class="op" id="op" min="0.3" max="1" step="0.05" value="1" aria-label="Light opacity"></label>
+</div>
+<style>
+.chart{max-width:1240px;margin:auto;padding:4px 16px 0}
+.chart p{margin:0;font-size:13px;color:var(--mute)}
+svg#spark{width:100%;height:90px;display:block;cursor:pointer}
+.places{max-width:1240px;margin:auto;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.places button{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.places button:hover{border-color:var(--acc)}
+footer{max-width:1240px;margin:auto;padding:14px 16px 32px;color:var(--mute);font-size:13px}
+footer a{color:var(--acc)}
+</style>
+<section class="chart"><p>Total light over the map area each month (tap a month to jump; amber = dry season)</p><svg id="spark" aria-label="Total light per month"></svg></section>
+<nav class="places" id="places" aria-label="Zoom to"></nav>
+<footer id="foot"></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAMES='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
+fetch('meta.json').then(r=>r.json()).then(M=>{
+ const map=L.map('map',{zoomSnap:0.25,minZoom:4,maxZoom:12,attributionControl:true,worldCopyJump:false}).fitBounds(M.bounds);
+ map.attributionControl.setPrefix(false);map.attributionControl.addAttribution(M.credit);
+ let coast=null;
+ fetch('outline.geojson').then(r=>r.json()).then(g=>{coast=L.geoJSON(g,{style:{color:'#4b5378',weight:0.7,fill:false},interactive:false}).addTo(map);coast.bringToBack()}).catch(()=>{});
+ $('base').onchange=e=>{if(coast)e.target.checked?coast.addTo(map):coast.remove()};
+ const F=M.frames,N=F.length;
+ const overlay=L.imageOverlay(F[0].src,M.bounds,{opacity:1,interactive:false}).addTo(map);
+ $('op').oninput=e=>overlay.setOpacity(+e.target.value);
+ $('span').textContent=`${NAMES[F[0].m-1]} ${F[0].y} to ${NAMES[F[N-1].m-1]} ${F[N-1].y}`;
+ const cache={};const pre=i=>{if(!cache[i]){const im=new Image();im.src=F[i].src;cache[i]=im}return cache[i]};
+ let t=0,timer=null;
+ const list=()=>$('dry').checked?F.map((f,i)=>i).filter(i=>F[i].m>=5&&F[i].m<=9):F.map((f,i)=>i);
+ $('slider').max=N-1;
+ const maxTot=Math.max(...F.map(f=>f.total));
+ function show(i){t=i;const f=F[i];const im=pre(i);
+  const go=()=>{overlay.setUrl(f.src);$('mon').textContent=`${NAMES[f.m-1]} ${f.y}`;
+   $('tot').textContent=`${Math.round(f.total/maxTot*100)}% of the brightest month's total light`+(f.m>=11||f.m<=2?' · rainy season':'');
+   $('slider').value=i;spark()};
+  im.complete?go():(im.onload=go);
+  const L2=list(),k=L2.indexOf(i);for(let j=1;j<=3;j++)pre(L2[(k+j)%L2.length]??i);
+  const done=Object.values(cache).filter(c=>c.complete).length;$('load').textContent=done<N?`${done}/${N} months loaded`:''}
+ function step(){const L2=list();const k=L2.indexOf(t);show(L2[(k+1)%L2.length]??L2[0])}
+ function play(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play';return}
+  $('play').textContent='❚❚ Pause';timer=setInterval(step,+$('speed').value)}
+ $('play').onclick=play;$('speed').onchange=()=>{if(timer){play();play()}};
+ $('slider').oninput=e=>show(+e.target.value);
+ $('dry').onchange=()=>{const L2=list();if(!L2.includes(t))show(L2.find(i=>i>t)??L2[0]);spark()};
+ document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName)&&e.target.type!=='range')return;
+  if(e.key==='ArrowRight'){e.preventDefault();step()}if(e.key==='ArrowLeft'){e.preventDefault();const L2=list(),k=L2.indexOf(t);show(L2[(k-1+L2.length)%L2.length])}});
+ function spark(){const s=$('spark'),w=s.clientWidth||800,h=90,p=6,bw=(w-2*p)/N,dry=$('dry').checked;
+  s.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  s.innerHTML=F.map((f,i)=>{const bh=Math.max(1,(f.total/maxTot)*(h-22));const d=f.m>=5&&f.m<=9;const on=!dry||d;
+   return `<rect x="${(p+i*bw).toFixed(1)}" y="${(h-16-bh).toFixed(1)}" width="${Math.max(1,bw-0.6).toFixed(1)}" height="${bh.toFixed(1)}" fill="${i===t?'#fff':d?'#ffb703':'#5b5f80'}" opacity="${on?1:0.25}" data-i="${i}"/>`}).join('')
+   +F.map((f,i)=>f.m===1?`<text x="${(p+i*bw).toFixed(1)}" y="${h-3}" fill="#9a97b0" font-size="11">${f.y}</text>`:'').join('')}
+ $('spark').onclick=e=>{const r=e.target.closest('rect');if(r)show(+r.dataset.i)};
+ new ResizeObserver(spark).observe($('spark'));
+ $('places').innerHTML=[['Indonesia',M.bounds]].concat(M.places||[]).map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+ const P=[['Indonesia',M.bounds]].concat(M.places||[]);
+ $('places').onclick=e=>{const b=e.target.closest('button');if(b)map.flyToBounds(P[+b.dataset.i][1],{duration:0.8})};
+ (M.markers||[]).forEach(([name,lon,lat])=>L.circleMarker([lat,lon],{radius:7,color:'#4cc9f0',weight:2,fill:false}).bindTooltip(name).addTo(map));
+ $('foot').innerHTML='';const a=document.createElement('a');a.href=M.source_url;a.textContent=M.source;
+ $('foot').append('Data: ',a,` · ${M.note}`);
+ show(0);
+}).catch(err=>{$('mon').textContent='';$('load').textContent='Could not load meta.json: open this page from a web server (e.g. GitHub Pages), not as a local file.'});
+}
+</script>
+</body></html>

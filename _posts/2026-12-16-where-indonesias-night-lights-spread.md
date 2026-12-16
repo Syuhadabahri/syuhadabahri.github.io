@@ -12,7 +12,7 @@ not even. Districts outside Java grew faster, inequality in light across distric
 jumps came from a few districts where nickel smelters were built. This note summarises what came out of my code on monthly
 night-light data.
 
-{% include ntl-timelapse.html %}
+{% include ntl-pixelmap.html %}
 
 ## What is measured
 
@@ -25,6 +25,10 @@ night-light data.
   interpolation (on a log scale) from the months around them.
 - **Comparison:** annual values are monthly averages. Change is measured from the 2012–13 average to the 2024–25 average, so
   that one odd year does not drive the result.
+
+The map below is the district version. Every number in this note comes from the same data as this map.
+
+{% include ntl-timelapse.html %}
 
 ## Java is still the brightest, but its share is falling
 
@@ -103,5 +107,9 @@ SEZ, in either direction; my thesis uses a different method for that.
 
 Everything runs in Python on Google Colab. The monthly world rasters are cut to an Indonesia box, then summed per district
 with `rasterio` (the district map is turned into a zone raster once and reused for every month). Tables are handled with
-`pandas` and `geopandas`. The map above is a single standalone HTML page: district boundaries are simplified into SVG, and
-the monthly data is stored inside the page itself.
+`pandas` and `geopandas`.
+
+There are two maps in this note. The **pixel map** (at the top) turns each month into one image 4,000 pixels wide (about
+1.3 km per pixel at the equator) in web-map projection, with the same logarithmic brightness scale for every month. The images
+are shown over a coastline layer with Leaflet. The **district map** is a single standalone HTML page: district boundaries are
+simplified into SVG, and the monthly data is stored inside the page itself.

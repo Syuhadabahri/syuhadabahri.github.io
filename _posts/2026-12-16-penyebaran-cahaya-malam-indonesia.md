@@ -12,7 +12,7 @@ tidak sama di semua tempat. Luar Jawa tumbuh lebih cepat, ketimpangan cahaya ant
 lonjakan terbesar terjadi di beberapa kabupaten tempat smelter nikel dibangun. Catatan ini merangkum hasil coding saya dengan
 data cahaya malam bulanan.
 
-{% include ntl-timelapse.html %}
+{% include ntl-pixelmap.html %}
 
 ## Apa yang diukur
 
@@ -25,6 +25,10 @@ data cahaya malam bulanan.
   Nilainya diisi dengan interpolasi linear (dalam skala log) dari bulan-bulan di sekitarnya.
 - **Pembanding:** angka tahunan adalah rata-rata bulanan. Perubahan dihitung dari rata-rata 2012–13 ke rata-rata 2024–25,
   supaya satu tahun yang janggal tidak menentukan hasil.
+
+Peta di bawah ini versi per kabupaten. Semua angka di catatan ini dihitung dari data yang sama dengan peta ini.
+
+{% include ntl-timelapse.html %}
 
 ## Jawa masih paling terang, tapi porsinya turun
 
@@ -104,5 +108,9 @@ ke arah mana pun; untuk itu tesis saya memakai metode lain.
 
 Semua dikerjakan dengan Python di Google Colab. Raster bulanan dunia dipotong ke kotak Indonesia, lalu dijumlahkan per
 kabupaten dengan `rasterio` (peta kabupaten diubah sekali menjadi raster zona, lalu dipakai ulang untuk semua bulan).
-Pengolahan tabel memakai `pandas` dan `geopandas`. Peta di atas adalah satu halaman HTML mandiri: batas kabupaten
-disederhanakan menjadi SVG, dan data bulanannya disimpan di dalam halaman itu sendiri.
+Pengolahan tabel memakai `pandas` dan `geopandas`.
+
+Ada dua peta di catatan ini. **Peta piksel** (paling atas) dibuat dengan mengubah setiap bulan menjadi satu gambar lebar 4.000
+piksel (sekitar 1,3 km per piksel di khatulistiwa) dalam proyeksi peta web, dengan skala kecerahan logaritmik yang sama untuk
+semua bulan. Gambar-gambar itu ditampilkan di atas garis pantai dengan Leaflet. **Peta kabupaten** adalah satu halaman HTML
+mandiri: batas kabupaten disederhanakan menjadi SVG, dan data bulanannya disimpan di dalam halaman itu sendiri.
