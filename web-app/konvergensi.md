@@ -101,4 +101,17 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih per
 </div>
 </section>
 
+<section class="cv-code" id="kode">
+<h2><span class="l-en">Python code (Google Colab)</span><span class="l-id">Kode Python (Google Colab)</span></h2>
+<p><span class="l-en">The same analysis as a notebook you can run, edit, and extend. It downloads the data from this site, so it runs as is. Change the settings cell (period, islands, data version, neighbours) and run all cells. Only numpy, pandas and matplotlib are needed. LISA clusters can differ by a few districts from the app because local p-values come from random permutations.</span><span class="l-id">Analisis yang sama dalam bentuk notebook yang bisa dijalankan, diubah, dan dikembangkan. Notebook ini mengunduh data dari situs ini, jadi bisa langsung jalan. Ubah sel pengaturan (periode, pulau, versi data, jumlah tetangga), lalu jalankan semua sel. Hanya butuh numpy, pandas, dan matplotlib. Klaster LISA bisa berbeda beberapa kabupaten dari aplikasi karena nilai p lokal berasal dari permutasi acak.</span></p>
+<div class="cv-code-btns">
+  <a class="btn" href="https://colab.research.google.com/github/Syuhadabahri/syuhadabahri.github.io/blob/main/assets/notebooks/konvergensi_colab.ipynb" target="_blank" rel="noopener"><span class="l-en">Open in Google Colab ↗</span><span class="l-id">Buka di Google Colab ↗</span></a>
+  <a class="btn ghost" href="{{ '/assets/notebooks/konvergensi_colab.ipynb' | relative_url }}" download><span class="l-en">Download .ipynb</span><span class="l-id">Unduh .ipynb</span></a>
+  <a class="btn ghost" href="{{ '/assets/notebooks/konvergensi_colab.py' | relative_url }}" download><span class="l-en">Download .py</span><span class="l-id">Unduh .py</span></a>
+  <button type="button" class="btn ghost" id="cv-copy"><span class="l-en">Copy code</span><span class="l-id">Salin kode</span></button>
+</div>
+{% capture cvcode %}{% include convergence_colab.py %}{% endcapture %}
+<pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
+</section>
+
 <script src="{{ '/assets/js/convapp.js' | relative_url }}" defer></script>

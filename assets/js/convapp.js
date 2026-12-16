@@ -1,6 +1,17 @@
 /* Convergence Explorer: night-time light convergence across Indonesia's 514 districts.
    Data: assets/data/conv-data.json (built from the MVNL monthly VIIRS-like district panel). */
 (function () {
+  const cp = document.getElementById('cv-copy');
+  if (cp) cp.onclick = () => {
+    const txt = document.getElementById('cv-codetext').textContent;
+    const done = () => { const s = cp.innerHTML; cp.textContent = '✓'; setTimeout(() => cp.innerHTML = s, 1500); };
+    (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(done).catch(() => {
+      const r = document.createRange(); r.selectNodeContents(document.getElementById('cv-codetext'));
+      const sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); document.execCommand('copy'); done();
+    });
+  };
+})();
+(function () {
   const root = document.getElementById('conv-app');
   if (!root) return;
   const $ = id => document.getElementById(id);
