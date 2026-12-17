@@ -45,7 +45,7 @@
   function compute() {
     const S = D[$('cv-data').value];
     const ys = D.years, y0 = +$('cv-start').value, y1 = +$('cv-end').value, two = $('cv-avg').checked;
-    const k = +$('cv-k').value, noNick = $('cv-nickel').checked, lv = $('cv-lisa').value;
+    const k = +$('cv-k').value, noNick = $('cv-nickel').checked, lv = $('cv-lisa').value, pmode = $('cv-p').value;
     const yi = y => ys.indexOf(y);
     const per = (row, y, dir) => two ? (row[yi(y)] + row[yi(y + dir)]) / 2 : row[yi(y)];
     const t0 = two ? y0 + 0.5 : y0, t1 = two ? y1 - 0.5 : y1, span = t1 - t0;
@@ -56,7 +56,8 @@
       const a = per(S[i], y0, +1), b = per(S[i], y1, -1);
       if (!(a > 0 && b > 0)) { dropped.push(i); return; }
       const d0 = Math.log(a / D.area[i]), d1 = Math.log(b / D.area[i]);
-      rows.push({ i, a, b, x: d0, d1, g: (d1 - d0) / span });
+      const h0 = per(D.heat[i], y0, +1), h1 = per(D.heat[i], y1, -1);
+      rows.push({ i, a, b, x: d0, d1, g: (d1 - d0) / span, h0, h1, dh: Math.log1p(h1) - Math.log1p(h0) });
     });
     const n = rows.length;
     // beta convergence: OLS of growth on initial log density, HC1 standard errors
@@ -73,39 +74,45 @@
     const sig = ys.map((y, t) => { const l = idx.filter(i => S[i][t] > 0).map(i => Math.log(S[i][t] / D.area[i])); return sd(l); });
     const gin = ys.map((y, t) => gini(idx.map(i => S[i][t])));
     // spatial autocorrelation (KNN, row-standardised), permutation inference
-    const z0 = rows.map(r => lv === 'growth' ? r.g : r.d1), zm = mean(z0), zs = sd(z0);
-    const z = z0.map(v => (v - zm) / zs);
+    // univariate: x = y = the chosen variable; bivariate (GeoDa style): x at i, y averaged over i's neighbours
+    const bi = lv === 'biheat';
+    const std = a => { const m = mean(a), d = sd(a) || 1; return a.map(v => (v - m) / d); };
+    const z0 = rows.map(r => lv === 'growth' || bi ? r.g : r.d1);
+    const y = std(z0), x = bi ? std(rows.map(r => r.dh)) : y;
     const W = knn(rows.map(r => r.i), k);
     const pos = new Map(rows.map((r, j) => [r.i, j]));
-    const lag = W.map(nb => nb.reduce((s, i) => s + z[pos.get(i)], 0) / k);
-    const m2 = z.reduce((s, v) => s + v * v, 0) / n;
-    const I = z.reduce((s, v, j) => s + v * lag[j], 0) / n / m2;
+    const Wp = W.map(nb => nb.map(i => pos.get(i)));
+    const lag = Wp.map(nb => nb.reduce((s, o) => s + y[o], 0) / k);
+    const sxyM = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / n * y.reduce((s, v) => s + v * v, 0) / n);
+    const I = x.reduce((s, v, j) => s + v * lag[j], 0) / n / sxyM;
     const R = rng(20261216), P = 999;
-    let ge = 0; const perm = z.slice();
+    let ge = 0; const perm = y.slice();
     for (let p = 0; p < P; p++) {
       for (let j = n - 1; j > 0; j--) { const r = Math.floor(R() * (j + 1)); [perm[j], perm[r]] = [perm[r], perm[j]]; }
-      let s = 0; for (let j = 0; j < n; j++) { let l = 0; for (const i of W[j]) l += perm[pos.get(i)]; s += perm[j] * l / k; }
-      if (s / n / m2 >= I) ge++;
+      let s = 0; for (let j = 0; j < n; j++) { let l = 0; for (const o of Wp[j]) l += perm[o]; s += x[j] * l / k; }
+      if (s / n / sxyM >= I) ge++;
     }
     const pI = (ge + 1) / (P + 1);
-    // local Moran (conditional permutation, 499 draws)
-    const LP = 499, lisa = rows.map((r, j) => {
-      const Ii = z[j] * lag[j];
+    // local Moran (conditional permutation, 999 draws): y values of k other districts drawn at random
+    const LP = 999, lisa = rows.map((r, j) => {
+      const Ii = x[j] * lag[j];
       let c = 0;
       for (let p = 0; p < LP; p++) {
         let l = 0;
-        for (let q = 0; q < k; q++) { let o = Math.floor(R() * (n - 1)); if (o >= j) o++; l += z[o]; }
-        const Ip = z[j] * l / k;
+        for (let q = 0; q < k; q++) { let o = Math.floor(R() * (n - 1)); if (o >= j) o++; l += y[o]; }
+        const Ip = x[j] * l / k;
         if (Ii >= 0 ? Ip >= Ii : Ip <= Ii) c++;
       }
-      const p = (c + 1) / (LP + 1);
-      const q = p >= 0.05 ? 'ns' : (z[j] > 0 ? (lag[j] > 0 ? 'HH' : 'HL') : (lag[j] > 0 ? 'LH' : 'LL'));
-      return { i: r.i, q, p, v: z0[j] };
+      return { i: r.i, p: (c + 1) / (LP + 1), v: z0[j], zx: x[j], lg: lag[j], h0: r.h0, h1: r.h1 };
     });
+    // significance cut: fixed 0.05 or 0.01, or Benjamini-Hochberg FDR at 5%
+    let cut = pmode === 'fdr' ? 0 : +pmode;
+    if (pmode === 'fdr') { const ps = lisa.map(o => o.p).sort((a, b) => a - b); ps.forEach((p, r) => { if (p <= (r + 1) / n * 0.05) cut = p; }); }
+    lisa.forEach(o => { o.q = !(pmode === 'fdr' ? o.p <= cut && cut > 0 : o.p < cut) ? 'ns' : (o.zx > 0 ? (o.lg > 0 ? 'HH' : 'HL') : (o.lg > 0 ? 'LH' : 'LL')); });
     // leaders and laggards (base above bottom quartile within the set)
     const bases = rows.map(r => r.a).sort((a, b) => a - b), q25 = bases[Math.floor(n * 0.25)];
     const ranked = rows.filter(r => r.a > q25).map(r => ({ ...r, mult: r.b / r.a })).sort((a, b) => b.mult - a.mult);
-    res = { rows, n, dropped, beta, se, alpha, r2, lam, half, span, sig, gin, I, pI, lisa, ranked, y0, y1, two, k, lv, idx };
+    res = { rows, n, dropped, beta, se, alpha, r2, lam, half, span, sig, gin, I, pI, lisa, ranked, y0, y1, two, k, lv, idx, bi, pmode, cut };
   }
 
   // ---------- rendering ----------
@@ -121,7 +128,7 @@
       [T('Half-life of the gap', 'Waktu paruh kesenjangan'), isFinite(r.half) ? fmt(r.half, 0) + T(' years', ' tahun') : '–', isFinite(r.half) ? T(`speed λ = ${fmt(r.lam * 100, 2)}% a year`, `kecepatan λ = ${fmt(r.lam * 100, 2)}% per tahun`) : T('no convergence implied', 'tidak menyiratkan konvergensi')],
       [T('Sigma (SD of log density)', 'Sigma (SD log kepadatan)'), `${fmt(r.sig[a])} → ${fmt(r.sig[b])}`, `${r.y0} → ${r.y1}`],
       [T('Gini of total light', 'Gini total cahaya'), `${fmt(r.gin[a])} → ${fmt(r.gin[b])}`, `${r.y0} → ${r.y1}`],
-      [T("Moran's I", "Moran's I"), fmt(r.I, 3), `${r.lv === 'growth' ? T('of growth', 'atas pertumbuhan') : T('of final density', 'atas kepadatan akhir')} · ${r.k} ${T('neighbours', 'tetangga')} · p ${r.pI < 0.001 ? '< ' + fmt(0.001, 3) : '= ' + fmt(r.pI, 3)}`]
+      [T("Moran's I", "Moran's I"), fmt(r.I, 3), `${r.bi ? T('bivariate: heat change × neighbours\' light growth', 'bivariat: perubahan panas × pertumbuhan cahaya tetangga') : r.lv === 'growth' ? T('of growth', 'atas pertumbuhan') : T('of final density', 'atas kepadatan akhir')} · ${r.k} ${T('neighbours', 'tetangga')} · p ${r.pI < 0.001 ? '< ' + fmt(0.001, 3) : '= ' + fmt(r.pI, 3)}`]
     ];
     $('cv-kpis').innerHTML = cards.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
   }
@@ -170,8 +177,10 @@
       return `<path d="${p}" fill="${fill}" stroke="${on ? '#fff' : '#07131f'}" stroke-width="${on ? 1.6 : .3}" data-i="${i}"><title>${tip}</title></path>`;
     }).join('')}</svg>`;
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; res.lisa.forEach(o => cnt[o.q]++);
-    const lab = { HH: T('High–high (hot spot)', 'Tinggi–tinggi (hot spot)'), LL: T('Low–low (cold spot)', 'Rendah–rendah (cold spot)'), HL: T('High among low', 'Tinggi di antara rendah'), LH: T('Low among high', 'Rendah di antara tinggi'), ns: T('Not significant', 'Tidak signifikan') };
-    $('cv-maplegend').innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('');
+    const lab = res.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Little heat, neighbours brightening', 'Panas kecil, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan') }
+      : { HH: T('High–high (hot spot)', 'Tinggi–tinggi (hot spot)'), LL: T('Low–low (cold spot)', 'Rendah–rendah (cold spot)'), HL: T('High among low', 'Tinggi di antara rendah'), LH: T('Low among high', 'Rendah di antara tinggi'), ns: T('Not significant', 'Tidak signifikan') };
+    const cutTxt = res.pmode === 'fdr' ? (res.cut > 0 ? T(`FDR 5%: p ≤ ${fmt(res.cut, 3)}`, `FDR 5%: p ≤ ${fmt(res.cut, 3)}`) : T('FDR 5%: nothing passes', 'FDR 5%: tidak ada yang lolos')) : `p < ${fmt(res.cut, 2)}`;
+    $('cv-maplegend').innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt}</span>`;
   }
 
   function table() {
@@ -212,7 +221,7 @@
     scatter(); map();
     const r = res.rows.find(q => q.i === hl);
     $('cv-pick').innerHTML = hl < 0 ? '' : r ?
-      `<b>${D.names[hl]}</b> (${D.prov[hl]}) · ${T('light', 'cahaya')} ×${fmt(r.b / r.a, 2)} · ${T('growth', 'pertumbuhan')} ${fmt(r.g * 100, 1)}% ${T('a year', 'per tahun')}` :
+      `<b>${D.names[hl]}</b> (${D.prov[hl]}) · ${T('light', 'cahaya')} ×${fmt(r.b / r.a, 2)} · ${T('growth', 'pertumbuhan')} ${fmt(r.g * 100, 1)}% ${T('a year', 'per tahun')}` + (res.bi ? ` · ${T('industrial heat detections a year', 'deteksi panas industri per tahun')} ${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}` : '') + ((o => o ? ` · LISA ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q}, p = ${fmt(o.p, 3)}` : '')(res.lisa.find(o => o.i === hl))) :
       `<b>${D.names[hl]}</b> · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
   }
 
@@ -228,7 +237,7 @@
       else if (sel.has(b.dataset.k) && sel.size > 1) sel.delete(b.dataset.k); else sel.add(b.dataset.k);
       islands(); run();
     };
-    ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa'].forEach(id => $(id).onchange = run);
+    ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
     ['cv-scatter', 'cv-map', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
     document.addEventListener('langchange', () => { islands(); render(); if (hl >= 0) { const h = hl; hl = -1; pick({ target: { closest: () => ({ dataset: { i: h } }) } }); } });
     run();

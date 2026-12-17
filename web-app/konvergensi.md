@@ -9,7 +9,7 @@ intro: "Are Indonesia's dim districts catching up with the bright ones? Pick a p
 intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih periode, pulau, dan versi data, lalu angkanya dihitung ulang di browser untuk 514 kabupaten/kota."
 ---
 
-<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}">
+<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=3">
 
 <div class="cv-controls">
   <label><span class="l-en">Data</span><span class="l-id">Data</span>
@@ -56,9 +56,16 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih per
         <select id="cv-lisa">
           <option value="growth" data-en="Growth" data-id="Pertumbuhan">Growth</option>
           <option value="level" data-en="Final light density" data-id="Kepadatan cahaya akhir">Final light density</option>
+          <option value="biheat" data-en="Industrial heat × neighbours' light growth (bivariate)" data-id="Panas industri × pertumbuhan cahaya tetangga (bivariat)">Industrial heat × neighbours' light growth (bivariate)</option>
         </select></label>
       <label><span class="l-en">Neighbours</span><span class="l-id">Tetangga</span>
         <select id="cv-k"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
+      <label><span class="l-en">Significance</span><span class="l-id">Signifikansi</span>
+        <select id="cv-p">
+          <option value="0.05">p &lt; 0.05</option>
+          <option value="0.01">p &lt; 0.01</option>
+          <option value="fdr" data-en="FDR 5% (multiple tests)" data-id="FDR 5% (uji berganda)">FDR 5% (multiple tests)</option>
+        </select></label>
     </div>
     <div id="cv-map" class="cv-map"></div>
     <div class="cv-legend" id="cv-maplegend"></div>
@@ -87,7 +94,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih per
 - **Why the default start is 2013:** the dataset's authors convert older DMSP data into VIIRS-like values and use real VIIRS data from 2012 on (Cheng et al., 2026, *ESSD* 18:3449). VIIRS began observing around April 2012, so early-2012 values are likely not original VIIRS observations, and some districts (highland Papua) show 2012 values far above every later year. With a 2012 start beta is weaker (−0.0121 vs −0.0140) but still clearly below zero; you can still choose 2012.
 - **Beta:** least-squares slope of annual log growth in light density on initial log density, with heteroskedasticity-robust (HC1) standard errors. Speed λ = −ln(1 + βT)/T and half-life = ln 2 / λ.
 - **Sigma and Gini:** standard deviation of log light per km², and the Gini coefficient of total light, across the selected districts each year.
-- **Moran's I and LISA:** each district's 4–8 nearest neighbours (by map centroid), row-standardised. Global p-value from 999 permutations; local clusters from 499 conditional permutations, shown at p < 0.05 without correction for multiple tests.
+- **Moran's I and LISA:** each district's 4–8 nearest neighbours (by map centroid), row-standardised. Global p-value from 999 permutations; local clusters from 999 conditional permutations, shown at p < 0.05, p < 0.01, or a 5% false discovery rate (Benjamini–Hochberg), which allows for running one test per district.
+- **Bivariate LISA (as in GeoDa):** a district's change in industrial heat detections (log of 1 + detections a year, end period minus start period; NASA FIRMS VIIRS static sources) against the average light growth of its neighbours. "More heat, neighbours not brightening" marks industry whose growth has not shown up in the surrounding districts' light.
 - **Limits:** light is a proxy, not GDP. Smelters, gas flares and fires are very bright; farming is not. Results are descriptive and say nothing about causes. A short write-up is in [Where Indonesia's night lights spread]({{ '/articles/2026/where-indonesias-night-lights-spread/' | relative_url }}).
 
 </div>
@@ -97,7 +105,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih per
 - **Kenapa tahun awal bawaan 2013:** pembuat dataset mengubah data DMSP lama menjadi nilai mirip VIIRS dan memakai data VIIRS asli mulai 2012 (Cheng et al., 2026, *ESSD* 18:3449). VIIRS mulai memotret sekitar April 2012, jadi nilai awal 2012 kemungkinan bukan pengamatan VIIRS asli, dan beberapa kabupaten (pegunungan Papua) punya nilai 2012 yang jauh di atas semua tahun sesudahnya. Kalau mulai dari 2012, beta lebih lemah (−0,0121 vs −0,0140) tapi tetap jelas di bawah nol; 2012 tetap bisa dipilih.
 - **Beta:** kemiringan kuadrat terkecil dari pertumbuhan log kepadatan cahaya per tahun terhadap log kepadatan awal, dengan galat baku yang tahan heteroskedastisitas (HC1). Kecepatan λ = −ln(1 + βT)/T dan waktu paruh = ln 2 / λ.
 - **Sigma dan Gini:** simpangan baku log cahaya per km², dan koefisien Gini total cahaya, di antara kabupaten yang dipilih pada tiap tahun.
-- **Moran's I dan LISA:** 4–8 tetangga terdekat tiap kabupaten (berdasarkan titik tengah di peta), distandardisasi per baris. Nilai p global dari 999 permutasi; klaster lokal dari 499 permutasi bersyarat, ditampilkan pada p < 0,05 tanpa koreksi uji berganda.
+- **Moran's I dan LISA:** 4–8 tetangga terdekat tiap kabupaten (berdasarkan titik tengah di peta), distandardisasi per baris. Nilai p global dari 999 permutasi; klaster lokal dari 999 permutasi bersyarat, ditampilkan pada p < 0,05, p < 0,01, atau false discovery rate 5% (Benjamini–Hochberg), yang memperhitungkan bahwa ada satu uji per kabupaten.
+- **LISA bivariat (seperti di GeoDa):** perubahan deteksi panas industri di suatu kabupaten (log dari 1 + deteksi per tahun, periode akhir dikurangi periode awal; sumber statis NASA FIRMS VIIRS) dibandingkan dengan rata-rata pertumbuhan cahaya tetangganya. "Panas naik, tetangga tidak ikut terang" menandai industri yang pertumbuhannya belum terlihat di cahaya kabupaten sekitarnya.
 - **Batasan:** cahaya adalah proksi, bukan PDRB. Smelter, pembakaran gas, dan kebakaran tampak sangat terang; pertanian tidak. Hasilnya deskriptif dan tidak menjelaskan sebab. Tulisan singkatnya ada di [Ke mana cahaya malam Indonesia menyebar]({{ '/articles/2026/penyebaran-cahaya-malam-indonesia/' | relative_url }}).
 
 </div>
@@ -116,4 +125,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih per
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=2" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=3" defer></script>
