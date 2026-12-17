@@ -24,7 +24,7 @@
   const ISL_ID = { 'Sumatera': 'Sumatera', 'Jawa': 'Jawa', 'Bali-Nusa Tenggara': 'Bali–Nusa Tenggara', 'Kalimantan': 'Kalimantan', 'Sulawesi': 'Sulawesi', 'Maluku': 'Maluku', 'Papua': 'Papua' };
   const islName = k => (lang() === 'id' ? ISL_ID : ISL_EN)[k];
   const ISL_COL = { 'Sumatera': '#5fd4d0', 'Jawa': '#f4a259', 'Bali-Nusa Tenggara': '#e879a6', 'Kalimantan': '#8bd16a', 'Sulawesi': '#b39dfa', 'Maluku': '#ffd166', 'Papua': '#ff7a6b' };
-  const LISA_COL = { HH: '#f4a259', LL: '#3d8fd1', HL: '#f9d3ab', LH: '#9cc9ea', ns: '#18364d' };
+  const LISA_COL = { HH: '#f4a259', LL: '#3d8fd1', HL: '#f9d3ab', LH: '#9cc9ea', ns: '#18364d', none: '#0f2233' };
 
   let D, sel = new Set(ISL), hl = -1, res = null;
 
@@ -93,8 +93,10 @@
       if (s / n / sxyM >= I) ge++;
     }
     const pI = (ge + 1) / (P + 1);
-    // local Moran (conditional permutation, 999 draws): y values of k other districts drawn at random
-    const LP = 999, lisa = rows.map((r, j) => {
+    // local Moran (conditional permutation, 9,999 draws): y values of k other districts drawn at random
+    // bivariate: only districts with industrial heat in either period are tested
+    const LP = 9999, lisa = rows.map((r, j) => {
+      if (bi && !(r.h0 + r.h1 > 0)) return { i: r.i, p: NaN, v: z0[j], zx: x[j], lg: lag[j], h0: r.h0, h1: r.h1, none: true };
       const Ii = x[j] * lag[j];
       let c = 0;
       for (let p = 0; p < LP; p++) {
@@ -107,12 +109,13 @@
     });
     // significance cut: fixed 0.05 or 0.01, or Benjamini-Hochberg FDR at 5%
     let cut = pmode === 'fdr' ? 0 : +pmode;
-    if (pmode === 'fdr') { const ps = lisa.map(o => o.p).sort((a, b) => a - b); ps.forEach((p, r) => { if (p <= (r + 1) / n * 0.05) cut = p; }); }
-    lisa.forEach(o => { o.q = !(pmode === 'fdr' ? o.p <= cut && cut > 0 : o.p < cut) ? 'ns' : (o.zx > 0 ? (o.lg > 0 ? 'HH' : 'HL') : (o.lg > 0 ? 'LH' : 'LL')); });
+    const tested = lisa.filter(o => !o.none), m = tested.length;
+    if (pmode === 'fdr') { const ps = tested.map(o => o.p).sort((a, b) => a - b); ps.forEach((p, r) => { if (p <= (r + 1) / m * 0.05) cut = p; }); }
+    lisa.forEach(o => { o.q = o.none ? 'none' : !(pmode === 'fdr' ? o.p <= cut && cut > 0 : o.p < cut) ? 'ns' : (o.zx > 0 ? (o.lg > 0 ? 'HH' : 'HL') : (o.lg > 0 ? 'LH' : 'LL')); });
     // leaders and laggards (base above bottom quartile within the set)
     const bases = rows.map(r => r.a).sort((a, b) => a - b), q25 = bases[Math.floor(n * 0.25)];
     const ranked = rows.filter(r => r.a > q25).map(r => ({ ...r, mult: r.b / r.a })).sort((a, b) => b.mult - a.mult);
-    res = { rows, n, dropped, beta, se, alpha, r2, lam, half, span, sig, gin, I, pI, lisa, ranked, y0, y1, two, k, lv, idx, bi, pmode, cut };
+    res = { rows, n, dropped, beta, se, alpha, r2, lam, half, span, sig, gin, I, pI, lisa, ranked, y0, y1, two, k, lv, idx, bi, pmode, cut, m };
   }
 
   // ---------- rendering ----------
@@ -173,11 +176,11 @@
     $('cv-map').innerHTML = `<svg viewBox="0 0 ${D.W} ${D.H}" role="img">${D.paths.map((p, i) => {
       const o = L.get(i), on = i === hl;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const tip = o ? `${D.names[i]} · ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q} · p = ${fmt(o.p, 3)}` : `${D.names[i]} · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
+      const tip = o ? (o.none ? `${D.names[i]} · ${T('no industrial heat detected', 'tidak ada panas industri terdeteksi')}` : `${D.names[i]} · ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q} · p = ${fmt(o.p, 4)}`) : `${D.names[i]} · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
       return `<path d="${p}" fill="${fill}" stroke="${on ? '#fff' : '#07131f'}" stroke-width="${on ? 1.6 : .3}" data-i="${i}"><title>${tip}</title></path>`;
     }).join('')}</svg>`;
-    const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; res.lisa.forEach(o => cnt[o.q]++);
-    const lab = res.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Little heat, neighbours brightening', 'Panas kecil, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan') }
+    const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (res.bi) cnt.none = 0; res.lisa.forEach(o => cnt[o.q]++);
+    const lab = res.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Less heat, neighbours brightening', 'Panas turun, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan'), none: T('No industrial heat (not tested)', 'Tanpa panas industri (tidak diuji)') }
       : { HH: T('High–high (hot spot)', 'Tinggi–tinggi (hot spot)'), LL: T('Low–low (cold spot)', 'Rendah–rendah (cold spot)'), HL: T('High among low', 'Tinggi di antara rendah'), LH: T('Low among high', 'Rendah di antara tinggi'), ns: T('Not significant', 'Tidak signifikan') };
     const cutTxt = res.pmode === 'fdr' ? (res.cut > 0 ? T(`FDR 5%: p ≤ ${fmt(res.cut, 3)}`, `FDR 5%: p ≤ ${fmt(res.cut, 3)}`) : T('FDR 5%: nothing passes', 'FDR 5%: tidak ada yang lolos')) : `p < ${fmt(res.cut, 2)}`;
     $('cv-maplegend').innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt}</span>`;
@@ -221,7 +224,7 @@
     scatter(); map();
     const r = res.rows.find(q => q.i === hl);
     $('cv-pick').innerHTML = hl < 0 ? '' : r ?
-      `<b>${D.names[hl]}</b> (${D.prov[hl]}) · ${T('light', 'cahaya')} ×${fmt(r.b / r.a, 2)} · ${T('growth', 'pertumbuhan')} ${fmt(r.g * 100, 1)}% ${T('a year', 'per tahun')}` + (res.bi ? ` · ${T('industrial heat detections a year', 'deteksi panas industri per tahun')} ${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}` : '') + ((o => o ? ` · LISA ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q}, p = ${fmt(o.p, 3)}` : '')(res.lisa.find(o => o.i === hl))) :
+      `<b>${D.names[hl]}</b> (${D.prov[hl]}) · ${T('light', 'cahaya')} ×${fmt(r.b / r.a, 2)} · ${T('growth', 'pertumbuhan')} ${fmt(r.g * 100, 1)}% ${T('a year', 'per tahun')}` + (res.bi ? ` · ${T('industrial heat detections a year', 'deteksi panas industri per tahun')} ${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}` : '') + ((o => o && !o.none ? ` · LISA ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q}, p = ${fmt(o.p, 4)}` : '')(res.lisa.find(o => o.i === hl))) :
       `<b>${D.names[hl]}</b> · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
   }
 
