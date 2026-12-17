@@ -11,8 +11,26 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=4">
 
-<section class="cv-intro">
-  <h2><span class="l-en">What is this?</span><span class="l-id">Apa ini?</span></h2>
+<section class="cv-intro cv-intro-short">
+  <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025.</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025.</span></p>
+<div class="cv-focus">
+  <label class="cv-q"><span class="l-en">Find a place</span><span class="l-id">Cari wilayah</span>
+    <input id="cv-q" list="cv-list" autocomplete="off" placeholder="Kendal, Sorong, Papua Barat Daya…"></label>
+  <datalist id="cv-list"></datalist>
+  <button type="button" class="cv-btn" id="cv-go"><span class="l-en">Show</span><span class="l-id">Tampilkan</span></button>
+  <label><span class="l-en">or a province</span><span class="l-id">atau provinsi</span> <select id="cv-prov"></select></label>
+  <button type="button" class="cv-btn ghost" id="cv-clear"><span class="l-en">All of Indonesia</span><span class="l-id">Seluruh Indonesia</span></button>
+  <p class="cv-try"><span class="l-en">Try:</span><span class="l-id">Coba:</span>
+    <button type="button" class="cv-chip" data-try="Morowali — Sulawesi Tengah">Morowali <small><span class="l-en">nickel</span><span class="l-id">nikel</span></small></button>
+    <button type="button" class="cv-chip" data-try="Sorong — Papua Barat Daya">Sorong <small>KEK</small></button>
+    <button type="button" class="cv-chip" data-try="Kendal — Jawa Tengah">Kendal <small>KEK</small></button>
+    <button type="button" class="cv-chip" data-try="Kota Administrasi Jakarta Pusat — DKI Jakarta">Jakarta Pusat <small><span class="l-en">already bright</span><span class="l-id">sudah terang</span></small></button>
+    <button type="button" class="cv-chip" data-try="Papua Barat Daya (provinsi)">Papua Barat Daya <small><span class="l-en">province</span><span class="l-id">provinsi</span></small></button>
+  </p>
+  <p class="cv-qmsg" id="cv-qmsg" role="status"></p>
+</div>
+
+  <details class="cv-more"><summary><span class="l-en">How it works and five terms in plain words</span><span class="l-id">Cara kerjanya dan lima istilah dalam bahasa sederhana</span></summary>
   <p><span class="l-en">Satellites photograph Indonesia every night. The more homes, roads, shops and factories that are lit, the brighter a district looks from space. Economists use this light as a rough measure of economic activity, especially where other statistics are thin.</span><span class="l-id">Satelit memotret Indonesia setiap malam. Makin banyak rumah, jalan, toko, dan pabrik yang menyala, makin terang sebuah kabupaten terlihat dari angkasa. Para ekonom memakai cahaya ini sebagai ukuran kasar aktivitas ekonomi, terutama di daerah yang datanya minim.</span></p>
   <p><span class="l-en">This page asks one question: <b>are the districts that were dim catching up with the bright ones?</b> Economists call this convergence. Every number is recalculated in your browser for 514 districts and cities, 2012–2025.</span><span class="l-id">Halaman ini mengajukan satu pertanyaan: <b>apakah kabupaten yang dulu redup mengejar kabupaten yang terang?</b> Ekonom menyebutnya konvergensi. Semua angka dihitung ulang di browser untuk 514 kabupaten/kota, 2012–2025.</span></p>
   <ol class="cv-how">
@@ -29,17 +47,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     <dt>LISA / Moran's I</dt><dd><span class="l-en">Whether fast-growing districts sit next to other fast-growing districts (hot spots) or slow ones next to slow ones (cold spots).</span><span class="l-id">Apakah kabupaten yang tumbuh cepat bertetangga dengan yang juga cepat (hot spot), atau yang lambat dengan yang lambat (cold spot).</span></dd>
     <dt><span class="l-en">Industrial heat</span><span class="l-id">Panas industri</span></dt><dd><span class="l-en">Steady hot spots seen by NASA's fire satellites: smelters, gas flares, plants.</span><span class="l-id">Titik panas tetap yang tertangkap satelit api NASA: smelter, flare gas, pabrik.</span></dd>
   </dl></details>
+  </details>
 </section>
-
-<div class="cv-focus">
-  <label class="cv-q"><span class="l-en">Find a place</span><span class="l-id">Cari wilayah</span>
-    <input id="cv-q" list="cv-list" autocomplete="off" placeholder="Kendal, Sorong, Papua Barat Daya…"></label>
-  <datalist id="cv-list"></datalist>
-  <button type="button" class="cv-btn" id="cv-go"><span class="l-en">Show</span><span class="l-id">Tampilkan</span></button>
-  <label><span class="l-en">or a province</span><span class="l-id">atau provinsi</span> <select id="cv-prov"></select></label>
-  <button type="button" class="cv-btn ghost" id="cv-clear"><span class="l-en">All of Indonesia</span><span class="l-id">Seluruh Indonesia</span></button>
-  <p class="cv-qmsg" id="cv-qmsg" role="status"></p>
-</div>
 
 <details class="cv-settings"><summary><span class="l-en">Settings: period, islands, data</span><span class="l-id">Pengaturan: periode, pulau, data</span></summary>
 <div class="cv-controls">
@@ -60,7 +69,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <p class="cv-scope"><b id="cv-scope"></b> <span id="cv-busy" class="cv-busy" hidden>· <span class="l-en">computing…</span><span class="l-id">menghitung…</span></span></p>
 <div class="cv-kpis" id="cv-kpis"></div>
 
-<p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b></p>
+<p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b> <button type="button" class="cv-link cv-back" id="cv-back" hidden></button></p>
 <nav class="cv-tabs" role="tablist" aria-label="Steps">
   <button type="button" role="tab" data-tab="map" class="on"><span class="cv-num sm">1</span><span class="l-en">Map</span><span class="l-id">Peta</span></button>
   <button type="button" role="tab" data-tab="beta"><span class="cv-num sm">2</span>Beta</button>
@@ -104,7 +113,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">This is beta convergence. Each dot is a district: how bright it was at the start (left to right) and how fast it grew (bottom to top). If the white line slopes down, districts that started dim grew faster, so the gap is closing. The steeper the slope, the faster it closes. With a province selected, the dashed line shows the national slope for comparison.</span><span class="l-id">Ini konvergensi beta. Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Kalau garis putih menurun, kabupaten yang awalnya redup tumbuh lebih cepat, jadi kesenjangan menutup. Makin curam garisnya, makin cepat menutupnya. Saat provinsi dipilih, garis putus-putus menunjukkan kemiringan nasional sebagai pembanding.</span></p></div>
   <div class="cv-find" id="cv-find-beta"></div>
   </div>
-  <div class="cv-narrow cv-scwrap"><div id="cv-scatter"></div><div class="cv-stip" id="cv-stip" hidden></div><div class="cv-legend" id="cv-legend"></div></div>
+  <div class="cv-narrow"><div id="cv-scatter"></div><div class="cv-legend" id="cv-legend"></div></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Beta describes the average district. Is the distance between districts actually shrinking?</span><span class="l-id">Beta menggambarkan kabupaten rata-rata. Apakah jarak antarkabupaten benar-benar menyempit?</span></p>
   <button type="button" class="cv-next" data-go="gap"><span class="l-en">Next: 3 · Is the gap narrowing? →</span><span class="l-id">Berikutnya: 3 · Apakah jaraknya menyempit? →</span></button>
@@ -182,6 +191,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 </div>
 
+<div class="cv-stip" id="cv-stip" hidden></div>
+
 <section class="cv-method">
 <h2><span class="l-en">How it is computed</span><span class="l-id">Cara menghitung</span></h2>
 <div class="l-en" markdown="1">
@@ -221,4 +232,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=8" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=9" defer></script>

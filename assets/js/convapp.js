@@ -168,6 +168,26 @@
       [T('Gini of total light', 'Gini total cahaya'), `${fmt(r.gin[a])} → ${fmt(r.gin[b])}`, `${r.st.y0} → ${r.st.y1}`],
       [T("Moran's I (growth)", "Moran's I (pertumbuhan)"), fmt(LU.I, 3), `${provF ? T('for all selected islands', 'untuk semua pulau terpilih') : T('spatial clustering', 'pengelompokan spasial')} · ${LU.k} ${T('neighbours', 'tetangga')} · p ${LU.pI < 0.001 ? '< ' + fmt(0.001, 3) : '= ' + fmt(LU.pI, 3)}`]
     ];
+    if (dist >= 0) {
+      const c = ctx, q = c.rows.find(z => z.i === dist);
+      if (q) {
+        const mult = q.b / q.a, rank = c.byGrowth.findIndex(z => z.i === dist) + 1;
+        const pr = c.rows.filter(z => D.prov[z.i] === D.prov[dist]).sort((x, y) => y.g - x.g), prk = pr.findIndex(z => z.i === dist) + 1;
+        const mN = c.totB / c.totA, pctl = Math.round(100 * c.rows.filter(z => z.x < q.x).length / c.n), m0 = median(c.rows.map(z => z.x));
+        const gh = c.alpha + c.beta * q.x, dl = (q.g - gh) * 100, ou = LU.by.get(dist), ob = LB.by.get(dist);
+        const ct = [
+          [T('Light growth', 'Pertumbuhan cahaya'), `×${fmt(mult, mult < 1 ? 2 : 1)}`, T(`${pct(Math.exp(q.g) - 1)} a year · Indonesia ×${fmt(mN, 2)}`, `${pct(Math.exp(q.g) - 1)} per tahun · Indonesia ×${fmt(mN, 2)}`)],
+          [T('Growth rank', 'Peringkat pertumbuhan'), `${rank} / ${c.n}`, T(`${prk} of ${pr.length} in ${D.prov[dist]}`, `${prk} dari ${pr.length} di ${D.prov[dist]}`)],
+          [T('Starting brightness', 'Terang awal'), T(`percentile ${pctl}`, `persentil ${pctl}`), T(`${ratioTxt(Math.exp(q.x - m0))} of the median district`, `${ratioTxt(Math.exp(q.x - m0))} dari kabupaten median`)],
+          [T('Versus the convergence line', 'Dibanding garis konvergensi'), `${dl >= 0 ? '+' : '−'}${fmt(Math.abs(dl), 1)} ${T('pts', 'poin')}`, T(`line expects ${fmt(gh * 100, 1)}%/yr · Indonesia beta ${fmt(c.beta, 4)}`, `garis memperkirakan ${fmt(gh * 100, 1)}%/thn · beta Indonesia ${fmt(c.beta, 4)}`)],
+          [T('Growth cluster', 'Klaster pertumbuhan'), ou ? ({ HH: 'Hot spot', LL: 'Cold spot', HL: T('Fast, slow nbrs', 'Cepat, tetangga lambat'), LH: T('Slow, fast nbrs', 'Lambat, tetangga cepat'), ns: T('None', 'Tidak ada') })[ou.q] : '–', ou ? (ou.q === 'ns' ? T(`not significant · p = ${fmt(ou.p, 4)}`, `tidak signifikan · p = ${fmt(ou.p, 4)}`) : `${lisaLabels(LU)[ou.q]} · p = ${fmt(ou.p, 4)}`) : ''],
+          [T('Industrial heat', 'Panas industri'), q.h0 + q.h1 > 0 ? `${fmt(q.h0, 0)} → ${fmt(q.h1, 0)}` : T('none', 'tidak ada'), q.h0 + q.h1 > 0 ? (ob && !ob.none ? lisaLabels(LB)[ob.q] : T('detections a year', 'deteksi per tahun')) : T('no smelters or flares detected', 'tidak terdeteksi smelter atau flare')]
+        ];
+        $('cv-scope').textContent = `${D.names[dist]}, ${D.prov[dist]} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
+        $('cv-kpis').innerHTML = ct.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
+        return;
+      }
+    }
     $('cv-scope').textContent = `${scopeName()} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
     $('cv-kpis').innerHTML = cards.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
   }
@@ -216,12 +236,28 @@
     let dev = '';
     if (isFinite(c.beta)) { const d = (q.g - (c.alpha + c.beta * q.x)) * 100; dev = `<span>${fmt(Math.abs(d), 1)} ${T('pts', 'poin')} ${d >= 0 ? T('above the line', 'di atas garis') : T('below the line', 'di bawah garis')}</span>`; }
     tip.innerHTML = `<b>${D.names[q.i]}</b><span class="cv-stip-p">${D.prov[q.i]}</span><span>${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(mult, mult < 1 ? 2 : 1)}</span>${dev}<em>${T('click to analyse this district', 'klik untuk menganalisis kabupaten ini')}</em>`;
-    tip.hidden = false;
-    const r = box.parentElement.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
-    const w = tip.offsetWidth, h = tip.offsetHeight;
-    tip.style.left = (sx + 14 + w > r.width ? Math.max(0, sx - w - 14) : sx + 14) + 'px';
-    tip.style.top = Math.max(0, sy - h - 10) + 'px';
+    showTip(tip, e);
   }
+  function showTip(tip, e) {
+    tip.hidden = false;
+    const w = tip.offsetWidth, h = tip.offsetHeight, vw = window.innerWidth;
+    tip.style.left = (e.clientX + 14 + w > vw - 6 ? Math.max(6, e.clientX - w - 14) : e.clientX + 14) + 'px';
+    tip.style.top = (e.clientY - h - 12 < 6 ? e.clientY + 16 : e.clientY - h - 12) + 'px';
+  }
+  let mHov = null;
+  function mapHover(e) {
+    const el = e.target.closest('path[data-i]'), tip = $('cv-stip');
+    if (mHov && mHov !== el) mHov.classList.remove('cv-hov');
+    if (!el) { mHov = null; tip.hidden = true; return; }
+    mHov = el; el.classList.add('cv-hov');
+    const i = +el.dataset.i, bi = e.currentTarget.id === 'cv-map2', L = bi ? LB : LU, o = L.by.get(i), q = ctx.rows.find(z => z.i === i);
+    let cls = o ? (o.none ? T('no industrial heat (not tested)', 'tanpa panas industri (tidak diuji)') : `${lisaLabels(L)[o.q]} · p = ${fmt(o.p, 4)}`) : T('not in this selection', 'tidak termasuk pilihan ini');
+    let line = q ? `${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(q.b / q.a, q.b < q.a ? 2 : 1)}` : '';
+    if (bi && q && q.h0 + q.h1 > 0) line += `<br>${T('Industrial heat', 'Panas industri')} ${fmt(q.h0, 0)} → ${fmt(q.h1, 0)}`;
+    tip.innerHTML = `<b>${D.names[i]}</b><span class="cv-stip-p">${D.prov[i]}</span><span>${cls}</span>${line ? `<span>${line}</span>` : ''}<em>${T('click to analyse this district', 'klik untuk menganalisis kabupaten ini')}</em>`;
+    showTip(tip, e);
+  }
+  function mapLeave() { if (mHov) mHov.classList.remove('cv-hov'); mHov = null; $('cv-stip').hidden = true; }
   function scLeave() { hov = -1; $('cv-stip').hidden = true; const g = $('cv-scatter').querySelector('.cv-hring'); if (g) g.remove(); }
   function scatter() {
     const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, rows = scope.rows;
@@ -235,6 +271,7 @@
     for (let k = 0; k <= 4; k++) { const xv = x0 - px + (x1 - x0 + 2 * px) * k / 4; s += `<text x="${X(xv)}" y="${H - 22}" text-anchor="middle" class="cv-ax">${fmt(xv, 1)}</text>`; }
     if (g0 - pg < 0 && g1 + pg > 0) s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
     s += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle" class="cv-ax">${T('Initial light density (log, per km²)', 'Kepadatan cahaya awal (log, per km²)')}</text>`;
+    s += `<text x="${l}" y="${H - 4}" class="cv-ax cv-ax-plain">← ${T('almost dark', 'hampir gelap')}</text><text x="${W - r}" y="${H - 4}" text-anchor="end" class="cv-ax cv-ax-plain">${T('very bright', 'sangat terang')} →</text>`;
     s += `<text transform="translate(12 ${(t + H - bt) / 2}) rotate(-90)" text-anchor="middle" class="cv-ax">${T('Growth per year', 'Pertumbuhan per tahun')}</text>`;
     s += `<defs><clipPath id="cv-clip"><rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - bt}"/></clipPath></defs><g clip-path="url(#cv-clip)">`;
     if (provF && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
@@ -280,8 +317,7 @@
     D.paths.forEach((p, i) => {
       const o = L.by.get(i), on = i === dist, isNb = nb.has(i), out = provF && D.prov[i] !== provF;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const tip = o ? (o.none ? `${D.names[i]} · ${T('no industrial heat detected', 'tidak ada panas industri terdeteksi')}` : `${D.names[i]} · ${lisaLabels(L)[o.q]} · p = ${fmt(o.p, 4)}`) : `${D.names[i]} · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
-      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}" vector-effect="non-scaling-stroke" data-i="${i}"><title>${D.prov[i]} · ${tip}</title></path>`;
+      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}" vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
       if (on || isNb) front += path; else back += path;
     });
     el.innerHTML = `<svg viewBox="${viewBox()}" role="img">${back}${front}</svg>`;
@@ -456,6 +492,7 @@
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
     $('cv-story-cap').textContent = T(`Total light, ${ctx.st.y0} = 100 (log scale)`, `Total cahaya, ${ctx.st.y0} = 100 (skala log)`);
     $('cv-now').textContent = where;
+    const bk = $('cv-back'); bk.hidden = !(dist >= 0 || provF); bk.textContent = '× ' + (dist >= 0 && provF ? T(`back to ${provF}`, `kembali ke ${provF}`) : T('back to all of Indonesia', 'kembali ke seluruh Indonesia'));
     const pickTxt = dist >= 0 ? `${D.names[dist]} · ` : provF ? `${provF} · ` : '';
     document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<button type="button" class="cv-link" data-go="story">${T('read the conclusion →', 'baca kesimpulannya →')}</button>` : '');
   }
@@ -568,6 +605,9 @@
     ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
     ['cv-map', 'cv-map2', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
     $('cv-scatter').addEventListener('pointermove', scHover);
+    ['cv-map', 'cv-map2'].forEach(id => { $(id).addEventListener('pointermove', mapHover); $(id).addEventListener('pointerleave', mapLeave); $(id).addEventListener('click', mapLeave); });
+    root.addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; const f = resolve(b.dataset.try); if (f && f.t !== 'many') setFocus(f); });
+    $('cv-back').onclick = () => { fromChart = true; setFocus(dist >= 0 && provF ? { t: 'p', p: provF } : null); fromChart = false; };
     $('cv-scatter').addEventListener('pointerleave', scLeave);
     $('cv-scatter').addEventListener('click', e => { scHover(e); if (hov < 0) return; const i = hov; scLeave(); fromChart = true; setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i }); fromChart = false; });
     $('cv-q').addEventListener('change', onSearch);
