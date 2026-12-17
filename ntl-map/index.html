@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Indonesia at night, month by month</title>
 <meta name="description" content="Interactive map of monthly night-time lights over Indonesia, 2012 to 2025, from the MVNL VIIRS-like dataset. Play the months, zoom into any island, and compare dry-season and rainy-season months.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#05060c;--panel:#10121f;--ink:#ece9f5;--mute:#9a97b0;--acc:#ffb703;--line:#23263d}
@@ -62,7 +62,7 @@ footer a{color:var(--acc)}
 <section class="chart"><p>Total light over the map area each month (tap a month to jump; amber = dry season)</p><svg id="spark" aria-label="Total light per month"></svg></section>
 <nav class="places" id="places" aria-label="Zoom to"></nav>
 <footer id="foot"></footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

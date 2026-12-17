@@ -2,7 +2,7 @@
    - Zoom normal  : satu titik per negara
    - Setelah zoom : titik per kota + nama kota                       */
 (function () {
-  var WORLD_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json';
+  var WORLD_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json';
   var CITY_ZOOM = 2.2;                   // mulai level zoom ini, titik kota tampil
   var places = window.PLACES || {};
   var EDIT = /[?&]edit\b/.test(location.search);

@@ -4,7 +4,7 @@
 {% endcomment %}
 <figure class="ntl-globe" id="ntl-globe"
         data-base="{{ '/assets/ntl/' | relative_url }}"
-        data-world="https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json">
+        data-world="https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json">
   <div class="ntl-stage">
     <canvas class="ntl-canvas" aria-label="Animated globe of annual nighttime lights, 1992 to 2024"></canvas>
     <div class="ntl-year" aria-live="polite">
@@ -39,6 +39,6 @@
     <span class="l-id">Geser untuk memutar globe, scroll atau cubit untuk memperbesar. Setiap detik menampilkan tahun berikutnya.</span>
   </figcaption>
 </figure>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" integrity="sha256-8glLv2FBs1lyLE/kVOtsSw8OQswQzHr5IfwVj864ZTk=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js" integrity="sha256-Jc0CrkhsxQY+AhWk5M+xXeg3AMh6xIusTVfcaq8+u4k=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{{ '/assets/js/ntlglobe.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
