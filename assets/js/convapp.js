@@ -199,6 +199,30 @@
       (series.length > 1 ? `<div class="cv-legend">${series.map(se => `<span><i style="background:${se.color}"></i>${se.label}</span>`).join('')}</div>` : '');
   }
 
+  let SP = [], hov = -1;
+  function scHover(e) {
+    const box = $('cv-scatter'), svg = box.querySelector('svg'), tip = $('cv-stip');
+    if (!svg || !SP.length) return;
+    const m = svg.getScreenCTM(); if (!m) return;
+    const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    const lim = 14 / m.a; let best = null, bd = lim * lim;
+    SP.forEach(p => { const d = (p.x - pt.x) ** 2 + (p.y - pt.y) ** 2; if (d < bd) { bd = d; best = p; } });
+    let ring = svg.querySelector('.cv-hring');
+    if (!best) { hov = -1; tip.hidden = true; box.style.cursor = ''; if (ring) ring.remove(); return; }
+    hov = best.q.i; box.style.cursor = 'pointer';
+    if (!ring) { ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle'); ring.setAttribute('class', 'cv-hring'); svg.appendChild(ring); }
+    ring.setAttribute('cx', best.x); ring.setAttribute('cy', best.y); ring.setAttribute('r', 7);
+    const q = best.q, mult = q.b / q.a, c = scope;
+    let dev = '';
+    if (isFinite(c.beta)) { const d = (q.g - (c.alpha + c.beta * q.x)) * 100; dev = `<span>${fmt(Math.abs(d), 1)} ${T('pts', 'poin')} ${d >= 0 ? T('above the line', 'di atas garis') : T('below the line', 'di bawah garis')}</span>`; }
+    tip.innerHTML = `<b>${D.names[q.i]}</b><span class="cv-stip-p">${D.prov[q.i]}</span><span>${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(mult, mult < 1 ? 2 : 1)}</span>${dev}<em>${T('click to analyse this district', 'klik untuk menganalisis kabupaten ini')}</em>`;
+    tip.hidden = false;
+    const r = box.parentElement.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = (sx + 14 + w > r.width ? Math.max(0, sx - w - 14) : sx + 14) + 'px';
+    tip.style.top = Math.max(0, sy - h - 10) + 'px';
+  }
+  function scLeave() { hov = -1; $('cv-stip').hidden = true; const g = $('cv-scatter').querySelector('.cv-hring'); if (g) g.remove(); }
   function scatter() {
     const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, rows = scope.rows;
     if (!rows.length) { $('cv-scatter').innerHTML = ''; return; }
@@ -214,9 +238,11 @@
     s += `<text transform="translate(12 ${(t + H - bt) / 2}) rotate(-90)" text-anchor="middle" class="cv-ax">${T('Growth per year', 'Pertumbuhan per tahun')}</text>`;
     s += `<defs><clipPath id="cv-clip"><rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - bt}"/></clipPath></defs><g clip-path="url(#cv-clip)">`;
     if (provF && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+    SP = [];
     rows.forEach(q => {
-      const on = q.i === dist;
-      s += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.g).toFixed(1)}" r="${on ? 7 : (provF ? 5 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on ? .85 : .35}" stroke="${on ? '#fff' : 'none'}" stroke-width="2" data-i="${q.i}"><title>${D.names[q.i]} · ${D.prov[q.i]}\n${T('growth', 'pertumbuhan')} ${fmt(q.g * 100, 1)}%/${T('yr', 'thn')} · ×${fmt(q.b / q.a, 1)}</title></circle>`;
+      const on = q.i === dist, cx = X(q.x), cy = Y(q.g);
+      SP.push({ x: cx, y: cy, q });
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${on ? 7 : (provF ? 5 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on ? .85 : .35}" stroke="${on ? '#fff' : 'none'}" stroke-width="2" data-i="${q.i}"></circle>`;
     });
     if (isFinite(scope.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(scope.alpha + scope.beta * (x0 - px))}" y2="${Y(scope.alpha + scope.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
     s += '</g>';
@@ -540,7 +566,10 @@
       islands(); run();
     };
     ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
-    ['cv-scatter', 'cv-map', 'cv-map2', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    ['cv-map', 'cv-map2', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    $('cv-scatter').addEventListener('pointermove', scHover);
+    $('cv-scatter').addEventListener('pointerleave', scLeave);
+    $('cv-scatter').addEventListener('click', e => { scHover(e); if (hov < 0) return; const i = hov; scLeave(); fromChart = true; setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i }); fromChart = false; });
     $('cv-q').addEventListener('change', onSearch);
     $('cv-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onSearch(); } });
     $('cv-go').onclick = onSearch;

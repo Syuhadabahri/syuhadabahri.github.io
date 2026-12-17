@@ -104,7 +104,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">This is beta convergence. Each dot is a district: how bright it was at the start (left to right) and how fast it grew (bottom to top). If the white line slopes down, districts that started dim grew faster, so the gap is closing. The steeper the slope, the faster it closes. With a province selected, the dashed line shows the national slope for comparison.</span><span class="l-id">Ini konvergensi beta. Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Kalau garis putih menurun, kabupaten yang awalnya redup tumbuh lebih cepat, jadi kesenjangan menutup. Makin curam garisnya, makin cepat menutupnya. Saat provinsi dipilih, garis putus-putus menunjukkan kemiringan nasional sebagai pembanding.</span></p></div>
   <div class="cv-find" id="cv-find-beta"></div>
   </div>
-  <div class="cv-narrow"><div id="cv-scatter"></div><div class="cv-legend" id="cv-legend"></div></div>
+  <div class="cv-narrow cv-scwrap"><div id="cv-scatter"></div><div class="cv-stip" id="cv-stip" hidden></div><div class="cv-legend" id="cv-legend"></div></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Beta describes the average district. Is the distance between districts actually shrinking?</span><span class="l-id">Beta menggambarkan kabupaten rata-rata. Apakah jarak antarkabupaten benar-benar menyempit?</span></p>
   <button type="button" class="cv-next" data-go="gap"><span class="l-en">Next: 3 · Is the gap narrowing? →</span><span class="l-id">Berikutnya: 3 · Apakah jaraknya menyempit? →</span></button>
@@ -221,4 +221,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=7" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=8" defer></script>
