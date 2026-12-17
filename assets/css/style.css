@@ -632,3 +632,19 @@ a.app-card:hover { border-color: var(--sea); color: var(--ink); }
 .cv-bridge { font-style: italic; color: var(--soft); margin: 6px 0 0; padding-left: 14px; border-left: 2px solid var(--sun); }
 .cv-limits { color: var(--soft); max-width: 80ch; }
 .cv-table tr.on td { background: rgba(244,162,89,.12); }
+.cv-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; border-bottom: 1px solid var(--line); }
+.cv-tabs button { display: inline-flex; align-items: center; gap: 2px; background: transparent; color: var(--muted); border: 1px solid transparent; border-bottom: 0; border-radius: 10px 10px 0 0; padding: 9px 14px; font: inherit; font-size: .92rem; cursor: pointer; margin-bottom: -1px; }
+.cv-tabs button:hover { color: var(--ink); }
+.cv-tabs button.on { color: var(--ink); background: var(--cvp); border-color: var(--line); border-bottom: 1px solid #10283d; }
+.cv-tabs button:not(.on) .cv-num { background: rgba(244,162,89,.35); }
+.cv-panel { border-top-left-radius: 0; margin: 0 0 18px; }
+.cv-panel h3 { font: 600 1.2rem/1.3 var(--serif); margin: 4px 0 8px; }
+.cv-panel h4 { font: 600 .98rem/1.35 var(--sans); margin: 0 0 4px; }
+.cv-panel .cv-grid2 { margin-bottom: 4px; }
+.cv-narrow { max-width: 640px; }
+.cv-next { margin-top: 12px; background: transparent; color: var(--sea); border: 1px solid rgba(95,212,208,.4); border-radius: 8px; padding: 8px 14px; font: inherit; font-size: .92rem; cursor: pointer; }
+.cv-next:hover { background: rgba(95,212,208,.08); }
+.cv-link { background: none; border: 0; padding: 0; color: var(--sea); font: inherit; text-decoration: underline; cursor: pointer; }
+ul.cv-limits { padding-left: 1.2em; }
+ul.cv-limits li { margin: 6px 0; }
+.cv-story { margin-top: 0; }

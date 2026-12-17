@@ -405,7 +405,7 @@
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
     $('cv-story-cap').textContent = T(`Total light, ${ctx.st.y0} = 100 (log scale)`, `Total cahaya, ${ctx.st.y0} = 100 (skala log)`);
     const pickTxt = dist >= 0 ? `${D.names[dist]} · ` : provF ? `${provF} · ` : '';
-    document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<a href="#cv-story">${T('read its story ↑', 'baca ceritanya ↑')}</a>` : '');
+    document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<button type="button" class="cv-link" data-go="story">${T('read its story →', 'baca ceritanya →')}</button>` : '');
   }
 
   // ---------- focus controls ----------
@@ -452,6 +452,14 @@
     if (r.t === 'many') { $('cv-qmsg').textContent = T(`Several matches: ${names(r.list)}. Pick one from the list.`, `Beberapa yang cocok: ${names(r.list)}. Pilih satu dari daftar.`); return; }
     setFocus(r);
   }
+
+  // ---------- tabs ----------
+  function tab(name, scroll) {
+    root.querySelectorAll('.cv-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+    root.querySelectorAll('.cv-panel').forEach(p => { const on = p.dataset.panel === name; p.hidden = !on; p.classList.toggle('on', on); });
+    if (scroll) { const t = root.querySelector('.cv-tabs'); const y = t.getBoundingClientRect().top + scrollY - 80; if (y < scrollY) scrollTo({ top: y, behavior: 'smooth' }); }
+  }
+  root.addEventListener('click', e => { const b = e.target.closest('[data-tab],[data-go]'); if (b && root.contains(b)) tab(b.dataset.tab || b.dataset.go, !!b.dataset.go); });
 
   // ---------- render all ----------
   function opts() { root.querySelectorAll('option[data-en]').forEach(o => o.textContent = o.dataset[lang()]); }
