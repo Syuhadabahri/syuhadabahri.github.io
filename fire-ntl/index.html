@@ -162,7 +162,7 @@ async function drawCells(){
   if((kind==='v'&&!sv)||(kind==='s'&&!ss)||(kind==='o'&&!so))continue;
   const cnt=night?nt:n;if(!cnt)continue;
   const col=kind==='s'?'#5fd4d0':kind==='o'?'#ff5d5d':'#ffb347';
-  L.circleMarker([y,x],{renderer:canvas,radius:Math.min(14,1.6+Math.sqrt(cnt)*0.9),weight:0,fillColor:col,fillOpacity:kind==='v'?.55:.9,interactive:false}).addTo(cellLayer);shown++}
+  L.circleMarker([y,x],{renderer:canvas,radius:kind==='v'?Math.min(6,0.9+Math.sqrt(cnt)*0.4):Math.min(12,2+Math.sqrt(cnt)*0.8),weight:0,fillColor:col,fillOpacity:kind==='v'?.45:.95,interactive:false}).addTo(cellLayer);shown++}
  $('status').textContent=T(`${monLabel(ym)}: ${nf(tot.v)} vegetation-fire, ${nf(tot.s)} industrial-heat and ${nf(tot.o)} volcano detections in Indonesia.`,
   `${monLabel(ym)}: ${nf(tot.v)} deteksi kebakaran vegetasi, ${nf(tot.s)} panas industri, dan ${nf(tot.o)} gunung api di Indonesia.`);
  // prefetch next
