@@ -17,8 +17,9 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <p><span class="l-en">This page asks one question: <b>are the districts that were dim catching up with the bright ones?</b> Economists call this convergence. Every number is recalculated in your browser for 514 districts and cities, 2012–2025.</span><span class="l-id">Halaman ini mengajukan satu pertanyaan: <b>apakah kabupaten yang dulu redup mengejar kabupaten yang terang?</b> Ekonom menyebutnya konvergensi. Semua angka dihitung ulang di browser untuk 514 kabupaten/kota, 2012–2025.</span></p>
   <ol class="cv-how">
     <li><b><span class="l-en">Pick a place.</span><span class="l-id">Pilih wilayah.</span></b> <span class="l-en">Type a province or district below, choose a province from the list, or click a district on the map or a dot in the chart.</span><span class="l-id">Ketik nama provinsi atau kabupaten di bawah, pilih provinsi dari daftar, atau klik kabupaten di peta atau titik di grafik.</span></li>
-    <li><b><span class="l-en">Read the story.</span><span class="l-id">Baca ceritanya.</span></b> <span class="l-en">The “Story” box rewrites itself for that place: how fast it brightened, whether it is catching up, how it compares with its neighbours, and whether industry is involved.</span><span class="l-id">Kotak “Cerita” menulis ulang dirinya untuk wilayah itu: seberapa cepat cahayanya naik, apakah ia mengejar, bagaimana dibanding tetangganya, dan apakah industri ikut berperan.</span></li>
-    <li><b><span class="l-en">Change the settings.</span><span class="l-id">Ubah pengaturan.</span></b> <span class="l-en">Period, islands and data version. The charts and the story follow.</span><span class="l-id">Periode, pulau, dan versi data. Grafik dan ceritanya ikut berubah.</span></li>
+    <li><b><span class="l-en">Follow the five steps.</span><span class="l-id">Ikuti lima tahapnya.</span></b> <span class="l-en">Each step explains what it measures, then describes what it finds for your place: where light grew, whether it is catching up, whether the gap is narrowing, whether industry is involved, and who leads.</span><span class="l-id">Setiap tahap menjelaskan apa yang diukurnya, lalu menjabarkan temuannya untuk wilayahmu: di mana cahaya tumbuh, apakah ia mengejar, apakah jaraknya menyempit, apakah industri ikut berperan, dan siapa yang memimpin.</span></li>
+    <li><b><span class="l-en">Read the conclusion.</span><span class="l-id">Baca kesimpulannya.</span></b> <span class="l-en">The last tab puts all five steps together into one explanation.</span><span class="l-id">Tab terakhir menyatukan kelima tahap menjadi satu penjelasan utuh.</span></li>
+    <li><b><span class="l-en">Change the settings.</span><span class="l-id">Ubah pengaturan.</span></b> <span class="l-en">Period, islands and data version. Every step follows.</span><span class="l-id">Periode, pulau, dan versi data. Semua tahap ikut berubah.</span></li>
   </ol>
   <details class="cv-gloss"><summary><span class="l-en">Five terms in plain words</span><span class="l-id">Lima istilah dalam bahasa sederhana</span></summary>
   <dl>
@@ -59,29 +60,22 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <p class="cv-scope"><b id="cv-scope"></b> <span id="cv-busy" class="cv-busy" hidden>· <span class="l-en">computing…</span><span class="l-id">menghitung…</span></span></p>
 <div class="cv-kpis" id="cv-kpis"></div>
 
+<p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b></p>
 <nav class="cv-tabs" role="tablist" aria-label="Steps">
-  <button type="button" role="tab" data-tab="story" class="on"><span class="l-en">Story</span><span class="l-id">Cerita</span></button>
-  <button type="button" role="tab" data-tab="map"><span class="cv-num sm">1</span><span class="l-en">Map</span><span class="l-id">Peta</span></button>
+  <button type="button" role="tab" data-tab="map" class="on"><span class="cv-num sm">1</span><span class="l-en">Map</span><span class="l-id">Peta</span></button>
   <button type="button" role="tab" data-tab="beta"><span class="cv-num sm">2</span>Beta</button>
   <button type="button" role="tab" data-tab="gap"><span class="cv-num sm">3</span><span class="l-en">Gap</span><span class="l-id">Kesenjangan</span></button>
   <button type="button" role="tab" data-tab="ind"><span class="cv-num sm">4</span><span class="l-en">Industry</span><span class="l-id">Industri</span></button>
   <button type="button" role="tab" data-tab="who"><span class="cv-num sm">5</span><span class="l-en">Who</span><span class="l-id">Siapa</span></button>
-  <button type="button" role="tab" data-tab="sure"><span class="cv-num sm">6</span><span class="l-en">Limits</span><span class="l-id">Batasan</span></button>
+  <button type="button" role="tab" data-tab="story"><span class="cv-num sm cv-fin">✓</span><span class="l-en">Conclusion</span><span class="l-id">Kesimpulan</span></button>
 </nav>
 
-<section class="cv-panel cv-card cv-story on" id="cv-story" data-panel="story" role="tabpanel">
-  <h3 id="cv-story-title"></h3>
-  <div class="cv-story-grid">
-    <div id="cv-story-body"></div>
-    <figure><div id="cv-story-chart"></div><figcaption id="cv-story-cap"></figcaption></figure>
+<section class="cv-panel cv-card on" data-panel="map" role="tabpanel">
+  <h3><span class="l-en">1 · Where did light grow?</span><span class="l-id">1 · Di mana cahaya tumbuh?</span></h3>
+  <div class="cv-twocol">
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Before measuring anything, we look. Each district is compared with its nearest neighbours: is it growing fast among fast neighbours (a hot spot, orange), slow among slow ones (a cold spot, blue), or different from its surroundings? Grey means the difference could be chance.</span><span class="l-id">Sebelum mengukur apa pun, kita melihat dulu. Setiap kabupaten dibandingkan dengan tetangga terdekatnya: apakah ia tumbuh cepat di antara tetangga yang juga cepat (hot spot, oranye), lambat di antara yang lambat (cold spot, biru), atau berbeda dari sekitarnya? Abu-abu berarti perbedaannya bisa saja kebetulan.</span></p></div>
+  <div class="cv-find" id="cv-find-map"></div>
   </div>
-  <p class="cv-bridge"><span class="l-en">The next tabs show where each part of this story comes from, step by step.</span><span class="l-id">Tab berikutnya menunjukkan dari mana tiap bagian cerita ini berasal, langkah demi langkah.</span></p>
-  <button type="button" class="cv-next" data-go="map"><span class="l-en">1 · Where did light grow? →</span><span class="l-id">1 · Di mana cahaya tumbuh? →</span></button>
-</section>
-
-<section class="cv-panel cv-card" data-panel="map" role="tabpanel" hidden>
-  <h3><span class="l-en">Look first: where did light grow?</span><span class="l-id">Lihat dulu: di mana cahaya tumbuh?</span></h3>
-  <p class="cv-sub"><span class="l-en">Each district is coloured by how its growth compares with its nearest neighbours. Orange: fast among fast (hot spot). Blue: slow among slow (cold spot). Click a district to read its story.</span><span class="l-id">Setiap kabupaten diwarnai menurut pertumbuhannya dibanding tetangga terdekat. Oranye: cepat di antara yang cepat (hot spot). Biru: lambat di antara yang lambat (cold spot). Klik kabupaten untuk membaca ceritanya.</span></p>
   <div class="cv-controls cv-inline">
     <label><span class="l-en">Map</span><span class="l-id">Peta</span>
       <select id="cv-lisa">
@@ -101,69 +95,89 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-legend" id="cv-maplegend"></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Growth bunches together in places. But are the districts that started dim the ones growing fastest?</span><span class="l-id">Pertumbuhan mengumpul di tempat tertentu. Tapi apakah kabupaten yang awalnya redup yang tumbuh paling cepat?</span></p>
-  <button type="button" class="cv-next" data-go="beta"><span class="l-en">2 · Do dim districts grow faster? →</span><span class="l-id">2 · Apakah yang redup tumbuh lebih cepat? →</span></button>
+  <button type="button" class="cv-next" data-go="beta"><span class="l-en">Next: 2 · Do dim districts grow faster? →</span><span class="l-id">Berikutnya: 2 · Apakah yang redup tumbuh lebih cepat? →</span></button>
 </section>
 
 <section class="cv-panel cv-card" data-panel="beta" role="tabpanel" hidden>
-  <h3><span class="l-en">Measure: do dim districts grow faster? (beta convergence)</span><span class="l-id">Ukur: apakah yang redup tumbuh lebih cepat? (konvergensi beta)</span></h3>
-  <p class="cv-sub"><span class="l-en">Each dot is a district: how bright it started (left to right) and how fast it grew (bottom to top). A white line sloping down means dim districts grew faster. With a province selected, the dashed line is the national one. Click a dot to read its story.</span><span class="l-id">Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Garis putih yang menurun berarti yang redup tumbuh lebih cepat. Saat provinsi dipilih, garis putus-putus adalah garis nasional. Klik titik untuk membaca ceritanya.</span></p>
+  <h3><span class="l-en">2 · Do dim districts grow faster?</span><span class="l-id">2 · Apakah yang redup tumbuh lebih cepat?</span></h3>
+  <div class="cv-twocol">
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">This is beta convergence. Each dot is a district: how bright it was at the start (left to right) and how fast it grew (bottom to top). If the white line slopes down, districts that started dim grew faster, so the gap is closing. The steeper the slope, the faster it closes. With a province selected, the dashed line shows the national slope for comparison.</span><span class="l-id">Ini konvergensi beta. Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Kalau garis putih menurun, kabupaten yang awalnya redup tumbuh lebih cepat, jadi kesenjangan menutup. Makin curam garisnya, makin cepat menutupnya. Saat provinsi dipilih, garis putus-putus menunjukkan kemiringan nasional sebagai pembanding.</span></p></div>
+  <div class="cv-find" id="cv-find-beta"></div>
+  </div>
   <div class="cv-narrow"><div id="cv-scatter"></div><div class="cv-legend" id="cv-legend"></div></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Beta describes the average district. Is the distance between districts actually shrinking?</span><span class="l-id">Beta menggambarkan kabupaten rata-rata. Apakah jarak antarkabupaten benar-benar menyempit?</span></p>
-  <button type="button" class="cv-next" data-go="gap"><span class="l-en">3 · Is the gap narrowing? →</span><span class="l-id">3 · Apakah jaraknya menyempit? →</span></button>
+  <button type="button" class="cv-next" data-go="gap"><span class="l-en">Next: 3 · Is the gap narrowing? →</span><span class="l-id">Berikutnya: 3 · Apakah jaraknya menyempit? →</span></button>
 </section>
 
 <section class="cv-panel cv-card" data-panel="gap" role="tabpanel" hidden>
-  <h3><span class="l-en">Is the gap narrowing?</span><span class="l-id">Apakah jaraknya menyempit?</span></h3>
+  <h3><span class="l-en">3 · Is the gap narrowing?</span><span class="l-id">3 · Apakah jaraknya menyempit?</span></h3>
+  <div class="cv-twocol">
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Dim districts can grow faster and the gap can still stay wide. Here we measure the gap directly, year by year. The Gini runs from 0 (light spread equally across districts) to 1 (all light in one district). Sigma is the spread of light per km². Lines that fall mean districts are becoming more alike (sigma convergence).</span><span class="l-id">Kabupaten yang redup bisa tumbuh lebih cepat, tapi jaraknya tetap lebar. Di sini jaraknya diukur langsung, tahun demi tahun. Gini bernilai 0 (cahaya tersebar merata di semua kabupaten) sampai 1 (semua cahaya di satu kabupaten). Sigma adalah sebaran cahaya per km². Garis yang turun berarti kabupaten makin mirip (konvergensi sigma).</span></p></div>
+  <div class="cv-find" id="cv-find-gap"></div>
+  </div>
   <div class="cv-grid2">
     <div>
       <h4><span class="l-en">Gini of total light</span><span class="l-id">Gini total cahaya</span></h4>
-      <p class="cv-sub"><span class="l-en">0 = light spread equally across districts. Shaded band = chosen period.</span><span class="l-id">0 = cahaya tersebar merata di semua kabupaten. Pita terang = periode yang dipilih.</span></p>
       <div id="cv-gini"></div>
     </div>
     <div>
       <h4><span class="l-en">Sigma: spread of log light density</span><span class="l-id">Sigma: sebaran log kepadatan cahaya</span></h4>
-      <p class="cv-sub"><span class="l-en">A falling line means districts are becoming more alike. Dry years can look brighter overall; see <a href="{{ '/articles/2026/fire-smoke-and-night-light/' | relative_url }}">fire, smoke and night light</a>.</span><span class="l-id">Garis yang turun berarti kabupaten makin mirip. Tahun kering bisa tampak lebih terang secara umum; lihat <a href="{{ '/articles/2026/api-asap-dan-cahaya-malam/' | relative_url }}">api, asap, dan cahaya malam</a>.</span></p>
       <div id="cv-sigma"></div>
     </div>
   </div>
+  <p class="cv-note"><span class="l-en">Shaded band = chosen period. Dry years can look brighter overall; see <a href="{{ '/articles/2026/fire-smoke-and-night-light/' | relative_url }}">fire, smoke and night light</a>.</span><span class="l-id">Pita terang = periode yang dipilih. Tahun kering bisa tampak lebih terang secara umum; lihat <a href="{{ '/articles/2026/api-asap-dan-cahaya-malam/' | relative_url }}">api, asap, dan cahaya malam</a>.</span></p>
   <p class="cv-bridge"><span class="l-en">If the gap is narrowing and growth clusters, what sits inside the clusters? One candidate is industry.</span><span class="l-id">Kalau jaraknya menyempit dan pertumbuhan mengelompok, apa yang ada di dalam klaster itu? Salah satu kandidatnya adalah industri.</span></p>
-  <button type="button" class="cv-next" data-go="ind"><span class="l-en">4 · Does industry light up its surroundings? →</span><span class="l-id">4 · Apakah industri menerangi sekitarnya? →</span></button>
+  <button type="button" class="cv-next" data-go="ind"><span class="l-en">Next: 4 · Does industry light up its surroundings? →</span><span class="l-id">Berikutnya: 4 · Apakah industri menerangi sekitarnya? →</span></button>
 </section>
 
 <section class="cv-panel cv-card" data-panel="ind" role="tabpanel" hidden>
-  <h3><span class="l-en">Explain: does industry light up its surroundings?</span><span class="l-id">Jelaskan: apakah industri menerangi sekitarnya?</span></h3>
-  <p class="cv-sub"><span class="l-en">Bivariate LISA, as in GeoDa: a district's change in industrial heat against its neighbours' light growth. Only the districts with industrial heat are tested. Uses the neighbours and significance set in tab 1.</span><span class="l-id">LISA bivariat seperti di GeoDa: perubahan panas industri suatu kabupaten dibanding pertumbuhan cahaya tetangganya. Hanya kabupaten yang punya panas industri yang diuji. Memakai tetangga dan signifikansi yang diatur di tab 1.</span></p>
+  <h3><span class="l-en">4 · Does industry light up its surroundings?</span><span class="l-id">4 · Apakah industri menerangi sekitarnya?</span></h3>
+  <div class="cv-twocol">
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">NASA's fire satellites also see steady heat from smelters, gas flares and plants. This map compares the change in a district's industrial heat with the light growth of its neighbours (bivariate LISA, as in GeoDa). Orange: industry grew and the neighbours brightened. Pale orange: industry grew but the neighbours did not follow. Only the districts with industrial heat are tested.</span><span class="l-id">Satelit api NASA juga menangkap panas tetap dari smelter, flare gas, dan pabrik. Peta ini membandingkan perubahan panas industri suatu kabupaten dengan pertumbuhan cahaya tetangganya (LISA bivariat, seperti di GeoDa). Oranye: industrinya tumbuh dan tetangganya ikut terang. Oranye pucat: industrinya tumbuh tapi tetangganya tidak ikut. Hanya kabupaten yang punya panas industri yang diuji.</span></p></div>
+  <div class="cv-find" id="cv-find-ind"></div>
+  </div>
   <div id="cv-map2" class="cv-map"></div>
   <div class="cv-legend" id="cv-maplegend2"></div>
   <p class="cv-note" id="cv-bi-sum"></p>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Which districts are leading and which are left behind?</span><span class="l-id">Kabupaten mana yang memimpin dan mana yang tertinggal?</span></p>
-  <button type="button" class="cv-next" data-go="who"><span class="l-en">5 · Fastest and slowest →</span><span class="l-id">5 · Tercepat dan terlambat →</span></button>
+  <button type="button" class="cv-next" data-go="who"><span class="l-en">Next: 5 · Fastest and slowest →</span><span class="l-id">Berikutnya: 5 · Tercepat dan terlambat →</span></button>
 </section>
 
 <section class="cv-panel cv-card" data-panel="who" role="tabpanel" hidden>
-  <h3><span class="l-en">Who: fastest and slowest</span><span class="l-id">Siapa: tercepat dan terlambat</span></h3>
+  <h3><span class="l-en">5 · Who is leading, who is left behind?</span><span class="l-id">5 · Siapa yang memimpin, siapa yang tertinggal?</span></h3>
+  <div class="cv-twocol">
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">The numbers behind the patterns: which districts brightened the most and the least, measured as a multiple of their starting light (×2 = doubled). Across all of Indonesia, districts that started almost dark are left out of the ranking, so a near-zero start does not inflate the multiple.</span><span class="l-id">Angka di balik pola-pola tadi: kabupaten mana yang paling banyak dan paling sedikit bertambah terang, diukur sebagai kelipatan cahaya awalnya (×2 = dua kali lipat). Untuk seluruh Indonesia, kabupaten yang awalnya hampir gelap tidak diperingkat, supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya.</span></p></div>
+  <div class="cv-find" id="cv-find-who"></div>
+  </div>
   <div class="cv-grid2">
     <div><h4><span class="l-en">Fastest growth</span><span class="l-id">Tumbuh paling cepat</span></h4><table class="cv-table" id="cv-top"></table></div>
     <div><h4><span class="l-en">Slowest growth</span><span class="l-id">Tumbuh paling lambat</span></h4><table class="cv-table" id="cv-bot"></table></div>
   </div>
-  <p class="cv-note"><span class="l-en">Across all of Indonesia, tables only rank districts whose starting light was above the bottom quarter, so a near-zero start does not inflate the multiple. Click a row to read that district's story.</span><span class="l-id">Untuk seluruh Indonesia, tabel hanya memeringkat kabupaten yang cahaya awalnya di atas seperempat terbawah, supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya. Klik satu baris untuk membaca cerita kabupaten itu.</span></p>
   <p class="cv-pick"></p>
-  <button type="button" class="cv-next" data-go="sure"><span class="l-en">6 · How sure can we be? →</span><span class="l-id">6 · Seberapa yakin? →</span></button>
+  <button type="button" class="cv-next" data-go="story"><span class="l-en">Next: the conclusion →</span><span class="l-id">Berikutnya: kesimpulan →</span></button>
 </section>
 
-<section class="cv-panel cv-card" data-panel="sure" role="tabpanel" hidden>
-  <h3><span class="l-en">How sure can we be?</span><span class="l-id">Seberapa yakin?</span></h3>
+<section class="cv-panel cv-card cv-story" id="cv-story" data-panel="story" role="tabpanel" hidden>
+  <p class="cv-kicker"><span class="l-en">Conclusion</span><span class="l-id">Kesimpulan</span></p>
+  <h3 id="cv-story-title"></h3>
+  <div class="cv-story-grid">
+    <div id="cv-story-body"></div>
+    <figure><div id="cv-story-chart"></div><figcaption id="cv-story-cap"></figcaption></figure>
+  </div>
+  <h4 class="cv-lim-h"><span class="l-en">How sure can we be?</span><span class="l-id">Seberapa yakin?</span></h4>
   <ul class="cv-limits">
     <li><span class="l-en"><b>Light is a proxy, not GDP.</b> Smelters, gas flares and fires are very bright; farming is not.</span><span class="l-id"><b>Cahaya adalah proksi, bukan PDRB.</b> Smelter, flare gas, dan kebakaran sangat terang; pertanian tidak.</span></li>
-    <li><span class="l-en"><b>Many tests at once.</b> With 514 districts, some clusters at p &lt; 0.05 appear by chance; use FDR 5% (tab 1) for strong claims.</span><span class="l-id"><b>Banyak uji sekaligus.</b> Dengan 514 kabupaten, sebagian klaster pada p &lt; 0,05 muncul karena kebetulan; pakai FDR 5% (tab 1) untuk klaim yang kuat.</span></li>
-    <li><span class="l-en"><b>Weather.</b> Cloudy and dry years shift the numbers; compare with the dry-season data version in Settings.</span><span class="l-id"><b>Cuaca.</b> Tahun berawan dan tahun kering menggeser angka; bandingkan dengan versi data kemarau di Pengaturan.</span></li>
-    <li><span class="l-en"><b>Small provinces.</b> A province with few districts gives unstable beta and LISA results.</span><span class="l-id"><b>Provinsi kecil.</b> Provinsi dengan sedikit kabupaten memberi hasil beta dan LISA yang tidak stabil.</span></li>
+    <li><span class="l-en"><b>Many tests at once.</b> With 514 districts, some clusters at p &lt; 0.05 appear by chance; choose FDR 5% in step 1 for strong claims.</span><span class="l-id"><b>Banyak uji sekaligus.</b> Dengan 514 kabupaten, sebagian klaster pada p &lt; 0,05 muncul karena kebetulan; pilih FDR 5% di tahap 1 untuk klaim yang kuat.</span></li>
+    <li><span class="l-en"><b>Weather.</b> Cloudy and dry years shift the numbers; compare with the dry-season data in Settings.</span><span class="l-id"><b>Cuaca.</b> Tahun berawan dan tahun kering menggeser angka; bandingkan dengan data kemarau di Pengaturan.</span></li>
+    <li><span class="l-en"><b>Small provinces.</b> Few districts give unstable beta and cluster results.</span><span class="l-id"><b>Provinsi kecil.</b> Kabupaten yang sedikit memberi hasil beta dan klaster yang tidak stabil.</span></li>
     <li><span class="l-en"><b>Patterns, not causes.</b> Nothing here proves why a district grew.</span><span class="l-id"><b>Pola, bukan sebab.</b> Tidak ada di sini yang membuktikan mengapa sebuah kabupaten tumbuh.</span></li>
   </ul>
-  <p class="cv-sub"><span class="l-en">Full method notes and the Colab code are below the explorer.</span><span class="l-id">Catatan metode lengkap dan kode Colab ada di bawah penjelajah ini.</span></p>
-  <button type="button" class="cv-next" data-go="story"><span class="l-en">Back to the story →</span><span class="l-id">Kembali ke cerita →</span></button>
+  <div class="cv-endbtns">
+    <button type="button" class="cv-next" data-go="map"><span class="l-en">Back to step 1 →</span><span class="l-id">Kembali ke tahap 1 →</span></button>
+    <button type="button" class="cv-next" id="cv-pick-new"><span class="l-en">Choose another place ↑</span><span class="l-id">Pilih wilayah lain ↑</span></button>
+  </div>
 </section>
 
 </div>
@@ -207,4 +221,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=6" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=7" defer></script>

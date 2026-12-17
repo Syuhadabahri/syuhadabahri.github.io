@@ -301,111 +301,137 @@
     return s;
   }
   function storyNational() {
-    const c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1);
-    const out = [];
+    const c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1), o = {};
     const pts = -c.beta * Math.log(10) * 100;
-    out.push(c.hi < 0 ? P(T('Dim districts are catching up, slowly.', 'Kabupaten yang redup mengejar, tapi pelan.'),
+    o.beta = c.hi < 0 ? P(T('Dim districts are catching up, slowly.', 'Kabupaten yang redup mengejar, tapi pelan.'),
       T(`Across ${c.n} districts, a district that started 10 times dimmer grew about ${fmt(pts, 1)} percentage points a year faster (beta ${fmt(c.beta, 4)}, 95% interval ${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}). At that pace half of the gap closes in about ${fmt(c.half, 0)} years.`,
         `Di ${c.n} kabupaten, kabupaten yang di awal 10 kali lebih redup tumbuh sekitar ${fmt(pts, 1)} poin persen per tahun lebih cepat (beta ${fmt(c.beta, 4)}, interval 95% ${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}). Dengan laju itu, separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun.`))
       : c.lo > 0 ? P(T('Bright districts are pulling away.', 'Kabupaten yang terang makin menjauh.'), T(`Beta is ${fmt(c.beta, 4)} (95% interval ${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}): districts that started brighter grew faster.`, `Beta ${fmt(c.beta, 4)} (interval 95% ${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}): kabupaten yang awalnya lebih terang tumbuh lebih cepat.`))
-        : P(T('No clear catching up.', 'Belum terlihat pengejaran yang jelas.'), T(`Beta is ${fmt(c.beta, 4)}, but its 95% interval (${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}) includes zero.`, `Beta ${fmt(c.beta, 4)}, tapi interval 95%-nya (${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}) mencakup nol.`)));
+        : P(T('No clear catching up.', 'Belum terlihat pengejaran yang jelas.'), T(`Beta is ${fmt(c.beta, 4)}, but its 95% interval (${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}) includes zero.`, `Beta ${fmt(c.beta, 4)}, tapi interval 95%-nya (${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}) mencakup nol.`));
     const gNar = c.gin[b] < c.gin[a];
-    out.push(P(gNar ? T('The spread is narrowing.', 'Sebarannya menyempit.') : T('The spread is not narrowing.', 'Sebarannya tidak menyempit.'),
+    o.gap = P(gNar ? T('The spread is narrowing.', 'Sebarannya menyempit.') : T('The spread is not narrowing.', 'Sebarannya tidak menyempit.'),
       T(`The Gini of total light went from ${fmt(c.gin[a])} to ${fmt(c.gin[b])} and the standard deviation of log density from ${fmt(c.sig[a])} to ${fmt(c.sig[b])} (${st.y0} → ${st.y1}).`,
-        `Gini total cahaya bergerak dari ${fmt(c.gin[a])} ke ${fmt(c.gin[b])} dan simpangan baku log kepadatan dari ${fmt(c.sig[a])} ke ${fmt(c.sig[b])} (${st.y0} → ${st.y1}).`)));
-    const hh = LU.list.filter(o => o.q === 'HH'), cntP = {};
-    hh.forEach(o => cntP[D.prov[o.i]] = (cntP[D.prov[o.i]] || 0) + 1);
+        `Gini total cahaya bergerak dari ${fmt(c.gin[a])} ke ${fmt(c.gin[b])} dan simpangan baku log kepadatan dari ${fmt(c.sig[a])} ke ${fmt(c.sig[b])} (${st.y0} → ${st.y1}).`));
+    const hh = LU.list.filter(q => q.q === 'HH'), ll = LU.list.filter(q => q.q === 'LL'), cntP = {};
+    hh.forEach(q => cntP[D.prov[q.i]] = (cntP[D.prov[q.i]] || 0) + 1);
     const topP = Object.entries(cntP).sort((x, y) => y[1] - x[1]).slice(0, 3).map(e => `${e[0]} (${e[1]})`);
-    out.push(P(LU.pI < 0.05 ? T('Growth clusters in space.', 'Pertumbuhan mengelompok di ruang.') : T('Growth shows no clear spatial clustering.', 'Pertumbuhan tidak jelas mengelompok.'),
-      T(`Moran's I is ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0.001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} districts are hot spots at ${cutTxt(LU)}${topP.length ? ', most in ' + names(topP) : ''}.`,
-        `Moran's I ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0,001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} kabupaten menjadi hot spot pada ${cutTxt(LU)}${topP.length ? ', terbanyak di ' + names(topP) : ''}.`)));
-    const bHH = LB.list.filter(o => o.q === 'HH').map(o => D.names[o.i]), bHL = LB.list.filter(o => o.q === 'HL').map(o => D.names[o.i]);
-    out.push(P(T('Industry lights up its surroundings in some places, not others.', 'Industri menerangi sekitarnya di sebagian tempat, tidak di tempat lain.'),
+    o.map = P(LU.pI < 0.05 ? T('Growth clusters in space.', 'Pertumbuhan mengelompok di ruang.') : T('Growth shows no clear spatial clustering.', 'Pertumbuhan tidak jelas mengelompok.'),
+      T(`Moran's I is ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0.001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} districts are hot spots and ${ll.length} are cold spots at ${cutTxt(LU)}${topP.length ? '; hot spots are most common in ' + names(topP) : ''}.`,
+        `Moran's I ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0,001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} kabupaten menjadi hot spot dan ${ll.length} menjadi cold spot pada ${cutTxt(LU)}${topP.length ? '; hot spot paling banyak di ' + names(topP) : ''}.`));
+    const bHH = LB.list.filter(q => q.q === 'HH').map(q => D.names[q.i]), bHL = LB.list.filter(q => q.q === 'HL').map(q => D.names[q.i]);
+    o.ind = P(T('Industry lights up its surroundings in some places, not others.', 'Industri menerangi sekitarnya di sebagian tempat, tidak di tempat lain.'),
       T(`Of ${LB.m} districts with industrial heat, ${bHH.length ? names(bHH) + ' added heat while their neighbours brightened' : 'none added heat with brightening neighbours'}; ${bHL.length ? names(bHL) + ' added heat without their neighbours following' : 'none added heat without their neighbours following'} (${cutTxt(LB)}).`,
-        `Dari ${LB.m} kabupaten dengan panas industri, ${bHH.length ? names(bHH) + ' panasnya naik dan tetangganya ikut terang' : 'tidak ada yang panasnya naik dengan tetangga ikut terang'}; ${bHL.length ? names(bHL) + ' panasnya naik tanpa diikuti tetangganya' : 'tidak ada yang panasnya naik tanpa diikuti tetangganya'} (${cutTxt(LB)}).`)));
-    const f = c.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), s = c.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
-    out.push(P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Fastest: ${names(f)}. Slowest: ${names(s)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(s)}.`)));
-    return { title: `${scopeName()} · ${perTxt(st)}`, body: out.join('') + `<p class="cv-hint">${T('Type a province or district above, or click the map or a dot, to rewrite this story for that place.', 'Ketik nama provinsi atau kabupaten di atas, atau klik peta atau titik, untuk menulis ulang cerita ini bagi wilayah itu.')}</p>` };
+        `Dari ${LB.m} kabupaten dengan panas industri, ${bHH.length ? names(bHH) + ' panasnya naik dan tetangganya ikut terang' : 'tidak ada yang panasnya naik dengan tetangga ikut terang'}; ${bHL.length ? names(bHL) + ' panasnya naik tanpa diikuti tetangganya' : 'tidak ada yang panasnya naik tanpa diikuti tetangganya'} (${cutTxt(LB)}).`));
+    const f = c.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), sl = c.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
+    o.who = P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Total light grew ×${fmt(c.totB / c.totA, 2)}. Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Total cahaya naik ×${fmt(c.totB / c.totA, 2)}. Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`));
+    o.synth = T(`${scopeName()}'s ${c.n} districts ${c.hi < 0 ? `are converging slowly (half of the gap closes in about ${fmt(c.half, 0)} years)` : c.lo > 0 ? 'are diverging' : 'show no clear convergence'}, inequality in light ${gNar ? 'is falling' : 'is not falling'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), growth ${LU.pI < 0.05 ? 'clusters in space' : 'does not clearly cluster'}, and industry lifts its neighbours in ${bHH.length} of ${LB.m} industrial districts.`,
+      `${c.n} kabupaten di ${scopeName()} ${c.hi < 0 ? `mengalami konvergensi yang pelan (separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun)` : c.lo > 0 ? 'mengalami divergensi' : 'belum menunjukkan konvergensi yang jelas'}, ketimpangan cahaya ${gNar ? 'menurun' : 'tidak menurun'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), pertumbuhan ${LU.pI < 0.05 ? 'mengelompok di ruang' : 'tidak jelas mengelompok'}, dan industri ikut menerangi tetangganya di ${bHH.length} dari ${LB.m} kabupaten industri.`);
+    o.title = `${scopeName()} · ${perTxt(st)}`;
+    return o;
   }
   function storyProvince() {
-    const p = scope, c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1), out = [];
+    const p = scope, c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1), o = {};
     const mP = p.totB / p.totA, mN = c.totB / c.totA;
     const sh0 = c.totA > 0 ? p.rows.reduce((s, r) => s + (c.rows.find(q => q.i === r.i) ? r.a : 0), 0) / c.totA : NaN;
     const sh1 = c.totB > 0 ? p.rows.reduce((s, r) => s + (c.rows.find(q => q.i === r.i) ? r.b : 0), 0) / c.totB : NaN;
-    out.push(P(mP > mN ? T(`${provF} brightened faster than the country.`, `${provF} menjadi terang lebih cepat dari rata-rata nasional.`) : T(`${provF} brightened more slowly than the country.`, `${provF} menjadi terang lebih lambat dari rata-rata nasional.`),
+    const over = P(mP > mN ? T(`${provF} brightened faster than the country.`, `${provF} menjadi terang lebih cepat dari rata-rata nasional.`) : T(`${provF} brightened more slowly than the country.`, `${provF} menjadi terang lebih lambat dari rata-rata nasional.`),
       T(`Its total light grew ×${fmt(mP, 2)} against ×${fmt(mN, 2)} for ${sel.size === ISL.length ? 'Indonesia' : 'the selected islands'}, so its share of the light went from ${fmt(sh0 * 100, 1)}% to ${fmt(sh1 * 100, 1)}%.`,
-        `Total cahayanya naik ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} untuk ${sel.size === ISL.length ? 'Indonesia' : 'pulau terpilih'}, sehingga porsinya dari seluruh cahaya bergeser dari ${fmt(sh0 * 100, 1)}% ke ${fmt(sh1 * 100, 1)}%.`)));
+        `Total cahayanya naik ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} untuk ${sel.size === ISL.length ? 'Indonesia' : 'pulau terpilih'}, sehingga porsinya dari seluruh cahaya bergeser dari ${fmt(sh0 * 100, 1)}% ke ${fmt(sh1 * 100, 1)}%.`));
+    let convS;
     if (p.n >= 8 && isFinite(p.beta)) {
       const pts = -p.beta * Math.log(10) * 100;
-      out.push(P(p.hi < 0 ? T(`Inside ${provF}, dim districts are catching up.`, `Di dalam ${provF}, kabupaten yang redup mengejar.`) : p.lo > 0 ? T(`Inside ${provF}, bright districts are pulling away.`, `Di dalam ${provF}, kabupaten yang terang makin menjauh.`) : T(`Inside ${provF}, catching up is not clear.`, `Di dalam ${provF}, pengejaran belum jelas.`),
+      convS = p.hi < 0 ? 'c' : p.lo > 0 ? 'd' : 'u';
+      o.beta = P(p.hi < 0 ? T(`Inside ${provF}, dim districts are catching up.`, `Di dalam ${provF}, kabupaten yang redup mengejar.`) : p.lo > 0 ? T(`Inside ${provF}, bright districts are pulling away.`, `Di dalam ${provF}, kabupaten yang terang makin menjauh.`) : T(`Inside ${provF}, catching up is not clear.`, `Di dalam ${provF}, pengejaran belum jelas.`),
         T(`Across its ${p.n} districts beta is ${fmt(p.beta, 4)} (95% interval ${fmt(p.lo, 4)} to ${fmt(p.hi, 4)}), against ${fmt(c.beta, 4)} nationally${p.hi < 0 ? `: a district 10 times dimmer grew about ${fmt(pts, 1)} points a year faster, and half of the gap closes in about ${fmt(p.half, 0)} years` : ''}. ${p.n < 20 ? `With only ${p.n} districts this estimate is less stable than the national one.` : ''}`,
-          `Di ${p.n} kabupatennya beta ${fmt(p.beta, 4)} (interval 95% ${fmt(p.lo, 4)} sampai ${fmt(p.hi, 4)}), dibanding ${fmt(c.beta, 4)} secara nasional${p.hi < 0 ? `: kabupaten yang 10 kali lebih redup tumbuh sekitar ${fmt(pts, 1)} poin per tahun lebih cepat, dan separuh kesenjangan tertutup dalam sekitar ${fmt(p.half, 0)} tahun` : ''}. ${p.n < 20 ? `Dengan hanya ${p.n} kabupaten, angka ini kurang stabil dibanding angka nasional.` : ''}`)));
+          `Di ${p.n} kabupatennya beta ${fmt(p.beta, 4)} (interval 95% ${fmt(p.lo, 4)} sampai ${fmt(p.hi, 4)}), dibanding ${fmt(c.beta, 4)} secara nasional${p.hi < 0 ? `: kabupaten yang 10 kali lebih redup tumbuh sekitar ${fmt(pts, 1)} poin per tahun lebih cepat, dan separuh kesenjangan tertutup dalam sekitar ${fmt(p.half, 0)} tahun` : ''}. ${p.n < 20 ? `Dengan hanya ${p.n} kabupaten, angka ini kurang stabil dibanding angka nasional.` : ''}`));
     } else {
-      out.push(P(T('Too few districts for a convergence regression.', 'Kabupaten terlalu sedikit untuk regresi konvergensi.'), T(`${provF} has ${p.n} districts with light at both ends, so beta would be unstable. The spread measures below still apply.`, `${provF} punya ${p.n} kabupaten yang bercahaya di kedua ujung, jadi beta tidak stabil. Ukuran sebaran di bawah tetap berlaku.`)));
+      convS = 'few';
+      o.beta = P(T('Too few districts for a convergence regression.', 'Kabupaten terlalu sedikit untuk regresi konvergensi.'), T(`${provF} has ${p.n} districts with light at both ends, so beta would be unstable. Use tab 3 (the spread) instead.`, `${provF} punya ${p.n} kabupaten yang bercahaya di kedua ujung, jadi beta tidak stabil. Pakai tab 3 (sebaran) sebagai gantinya.`));
     }
-    out.push(P(p.gin[b] < p.gin[a] ? T('Districts inside the province are becoming more alike.', 'Kabupaten di dalam provinsi makin mirip.') : T('Districts inside the province are not becoming more alike.', 'Kabupaten di dalam provinsi tidak makin mirip.'),
-      T(`Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])}, sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])}.`, `Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])}, sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])}.`)));
-    const inP = LU.list.filter(o => D.prov[o.i] === provF), grp = q => inP.filter(o => o.q === q).map(o => D.names[o.i]);
+    const gNar = p.gin[b] < p.gin[a];
+    o.gap = P(gNar ? T('Districts inside the province are becoming more alike.', 'Kabupaten di dalam provinsi makin mirip.') : T('Districts inside the province are not becoming more alike.', 'Kabupaten di dalam provinsi tidak makin mirip.'),
+      T(`Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])} (national ${fmt(c.gin[a])} → ${fmt(c.gin[b])}); sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])} (national ${fmt(c.sig[a])} → ${fmt(c.sig[b])}).`, `Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])} (nasional ${fmt(c.gin[a])} → ${fmt(c.gin[b])}); sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])} (nasional ${fmt(c.sig[a])} → ${fmt(c.sig[b])}).`));
+    const inP = LU.list.filter(q => D.prov[q.i] === provF), grp = q => inP.filter(z => z.q === q).map(z => D.names[z.i]);
+    const nClu = inP.filter(z => z.q !== 'ns').length;
     const parts = [['HH', T('hot spots', 'hot spot')], ['HL', T('fast among slow neighbours', 'cepat di antara tetangga yang lambat')], ['LH', T('slow among fast neighbours', 'lambat di antara tetangga yang cepat')], ['LL', T('cold spots', 'cold spot')]]
       .map(([q, l]) => grp(q).length ? `${l}: ${names(grp(q))}` : null).filter(Boolean);
-    out.push(P(T('On the national cluster map,', 'Di peta klaster nasional,'), parts.length ? parts.join('; ') + ` (${cutTxt(LU)}).` : T(`none of its districts is a significant cluster at ${cutTxt(LU)}.`, `tidak ada kabupatennya yang menjadi klaster signifikan pada ${cutTxt(LU)}.`)));
+    o.map = P(nClu ? T(`${nClu} of its districts form significant clusters.`, `${nClu} kabupatennya membentuk klaster signifikan.`) : T('None of its districts forms a significant cluster.', 'Tidak ada kabupatennya yang membentuk klaster signifikan.'),
+      parts.length ? parts.join('; ') + ` (${cutTxt(LU)}).` : T(`Growth here does not differ from its neighbours more than chance would produce (${cutTxt(LU)}).`, `Pertumbuhan di sini tidak berbeda dari tetangganya lebih dari yang bisa dihasilkan kebetulan (${cutTxt(LU)}).`));
     const heat = p.rows.filter(r => r.h0 + r.h1 > 0).sort((x, y) => (y.h1 - y.h0) - (x.h1 - x.h0));
+    const indHH = heat.filter(r => { const q = LB.by.get(r.i); return q && q.q === 'HH'; }).length;
     if (heat.length) {
-      const desc = heat.slice(0, 4).map(r => { const o = LB.by.get(r.i); return `${D.names[r.i]} (${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}${o && o.q !== 'ns' && o.q !== 'none' ? ', ' + lisaLabels(LB)[o.q].toLowerCase() : ''})`; });
-      out.push(P(T('Industrial heat.', 'Panas industri.'), T(`${heat.length} of its districts have industrial heat detections (a year, start → end): ${names(desc)}.`, `${heat.length} kabupatennya punya deteksi panas industri (per tahun, awal → akhir): ${names(desc)}.`)));
-    } else out.push(P(T('No industrial heat.', 'Tanpa panas industri.'), T('Satellites detected no smelters, flares or other steady industrial heat here in either period.', 'Satelit tidak mendeteksi smelter, flare, atau sumber panas industri tetap di sini pada kedua periode.')));
-    const f = p.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), s = p.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
-    out.push(P(T('Fastest and slowest in the province.', 'Tercepat dan terlambat di provinsi ini.'), T(`Fastest: ${names(f)}. Slowest: ${names(s)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(s)}.`)));
-    return { title: `${provF} · ${perTxt(st)}`, body: out.join('') + `<p class="cv-hint">${T('Click a district on the map or in the scatter to read its own story.', 'Klik satu kabupaten di peta atau grafik untuk membaca ceritanya sendiri.')}</p>` };
+      const desc = heat.slice(0, 4).map(r => { const q = LB.by.get(r.i); return `${D.names[r.i]} (${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}${q && q.q !== 'ns' && q.q !== 'none' ? ', ' + lisaLabels(LB)[q.q].toLowerCase() : ''})`; });
+      o.ind = P(T(`${heat.length} of its districts have industrial heat.`, `${heat.length} kabupatennya punya panas industri.`), T(`Detections a year, start → end: ${names(desc)}.`, `Deteksi per tahun, awal → akhir: ${names(desc)}.`));
+    } else o.ind = P(T('No industrial heat.', 'Tanpa panas industri.'), T('Satellites detected no smelters, flares or other steady industrial heat here in either period, so light growth here is not driven by large plants.', 'Satelit tidak mendeteksi smelter, flare, atau sumber panas industri tetap di sini pada kedua periode, jadi pertumbuhan cahaya di sini tidak digerakkan pabrik besar.'));
+    const f = p.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), sl = p.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
+    o.who = over + P(T('Fastest and slowest in the province.', 'Tercepat dan terlambat di provinsi ini.'), T(`Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`));
+    const cw = { c: T('dim districts are catching up', 'kabupaten yang redup mengejar'), d: T('bright districts are pulling away', 'kabupaten yang terang makin menjauh'), u: T('catching up is not clear', 'pengejaran belum jelas'), few: T('there are too few districts to test catching up', 'kabupatennya terlalu sedikit untuk menguji pengejaran') }[convS];
+    o.synth = T(`${provF} brightened ×${fmt(mP, 2)} against ×${fmt(mN, 2)} nationally. Inside the province ${cw}, and its districts are ${gNar ? 'becoming more alike' : 'not becoming more alike'}. ${nClu} of its ${p.n} districts sit in significant clusters, and ${heat.length ? `${heat.length} have industrial heat (${indHH} with brightening neighbours)` : 'none has industrial heat'}.`,
+      `${provF} menjadi terang ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} secara nasional. Di dalam provinsi, ${cw}, dan kabupatennya ${gNar ? 'makin mirip' : 'tidak makin mirip'}. ${nClu} dari ${p.n} kabupatennya berada dalam klaster signifikan, dan ${heat.length ? `${heat.length} punya panas industri (${indHH} dengan tetangga yang ikut terang)` : 'tidak ada yang punya panas industri'}.`);
+    o.title = `${provF} · ${perTxt(st)}`;
+    return o;
   }
   function storyDistrict() {
-    const c = ctx, st = c.st, i = dist, nm = D.names[i], out = [];
+    const c = ctx, st = c.st, i = dist, nm = D.names[i], o = {};
     const r = c.rows.find(q => q.i === i);
+    o.title = `${nm}, ${D.prov[i]}`;
     if (!r) {
       const why = c.dropped.includes(i) ? T('it had no measurable light at the start or end of the period', 'cahayanya nol di awal atau akhir periode') : T('it is not in the current selection (check the islands or the nickel option)', 'kabupaten ini tidak termasuk pilihan saat ini (periksa pulau atau opsi nikel)');
-      return { title: `${nm}, ${D.prov[i]}`, body: `<p>${T(`${nm} is not part of the calculation because ${why}.`, `${nm} tidak ikut dihitung karena ${why}.`)}</p>` };
+      const m = `<p>${T(`${nm} is not part of the calculation because ${why}.`, `${nm} tidak ikut dihitung karena ${why}.`)}</p>`;
+      o.map = o.beta = o.gap = o.ind = o.who = m; o.synth = T(`${nm} could not be analysed.`, `${nm} tidak bisa dianalisis.`);
+      return o;
     }
     const mult = r.b / r.a, byG = c.byGrowth, rank = byG.findIndex(q => q.i === i) + 1;
     const pr = c.rows.filter(q => D.prov[q.i] === D.prov[i]).sort((x, y) => y.g - x.g), prk = pr.findIndex(q => q.i === i) + 1;
-    out.push(P(T(`Light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)}`, `Cahayanya ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)}`),
+    o.who = P(T(`Light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)}`, `Cahayanya ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)}`),
       T(`(${pct(Math.exp(r.g) - 1)} a year, ${perTxt(st)}). That ranks ${rank} of ${c.n} districts and ${prk} of ${pr.length} in ${D.prov[i]}.`,
-        `(${pct(Math.exp(r.g) - 1)} per tahun, ${perTxt(st)}). Itu peringkat ${rank} dari ${c.n} kabupaten dan ${prk} dari ${pr.length} di ${D.prov[i]}.`)));
+        `(${pct(Math.exp(r.g) - 1)} per tahun, ${perTxt(st)}). Itu peringkat ${rank} dari ${c.n} kabupaten dan ${prk} dari ${pr.length} di ${D.prov[i]}.`));
     const m0 = median(c.rows.map(q => q.x)), m1 = median(c.rows.map(q => q.d1));
     const g0 = r.x - m0, g1 = r.d1 - m1, below = g0 < 0;
     const pctl = Math.round(100 * c.rows.filter(q => q.x < r.x).length / c.n);
     const closing = Math.abs(g1) < Math.abs(g0), crossUp = g0 < 0 && g1 > 0, crossDown = g0 > 0 && g1 < 0;
     let tail = '';
-    if (below && g1 < 0 && closing && !crossUp) { const rate = (Math.abs(g0) - Math.abs(g1)) / st.span; tail = T(` If that pace held, it would reach the median in about ${fmt(Math.abs(g1) / rate, 0)} years.`, ` Kalau lajunya bertahan, kabupaten ini mencapai median dalam sekitar ${fmt(Math.abs(g1) / rate, 0)} tahun.`); }
-    out.push(P(crossUp ? T('It overtook the typical district.', 'Ia menyalip kabupaten tipikal.') : crossDown ? T('It fell below the typical district.', 'Ia tergelincir di bawah kabupaten tipikal.') : closing ? (below ? T('It is closing the gap with the typical district.', 'Jaraknya dengan kabupaten tipikal menyempit.') : T('Its lead over the typical district is shrinking.', 'Keunggulannya atas kabupaten tipikal menyusut.')) : (below ? T('It is falling further behind the typical district.', 'Ia makin tertinggal dari kabupaten tipikal.') : T('It is pulling further ahead of the typical district.', 'Ia makin jauh di depan kabupaten tipikal.')),
+    if (below && g1 < 0 && closing) { const rate = (Math.abs(g0) - Math.abs(g1)) / st.span; tail = T(` If that pace held, it would reach the median in about ${fmt(Math.abs(g1) / rate, 0)} years.`, ` Kalau lajunya bertahan, kabupaten ini mencapai median dalam sekitar ${fmt(Math.abs(g1) / rate, 0)} tahun.`); }
+    const posS = crossUp ? T('overtook the typical district', 'menyalip kabupaten tipikal') : crossDown ? T('fell below the typical district', 'tergelincir di bawah kabupaten tipikal') : closing ? (below ? T('is closing the gap with the typical district', 'sedang menutup jarak dengan kabupaten tipikal') : T('is losing some of its lead over the typical district', 'kehilangan sebagian keunggulannya atas kabupaten tipikal')) : (below ? T('is falling further behind the typical district', 'makin tertinggal dari kabupaten tipikal') : T('is pulling further ahead of the typical district', 'makin jauh di depan kabupaten tipikal'));
+    o.gap = P(T(`It ${posS}.`, `Ia ${posS}.`),
       T(`Its light per km² was ${ratioTxt(Math.exp(g0))} of the median district at the start (percentile ${pctl}) and ${ratioTxt(Math.exp(g1))} at the end.${tail}`,
-        `Cahaya per km²-nya ${ratioTxt(Math.exp(g0))} dari kabupaten median di awal (persentil ${pctl}) dan ${ratioTxt(Math.exp(g1))} di akhir.${tail}`)));
+        `Cahaya per km²-nya ${ratioTxt(Math.exp(g0))} dari kabupaten median di awal (persentil ${pctl}) dan ${ratioTxt(Math.exp(g1))} di akhir.${tail}`));
+    let dlt = 0;
     if (isFinite(c.beta)) {
-      const gh = c.alpha + c.beta * r.x, dlt = (r.g - gh) * 100;
-      out.push(P(Math.abs(dlt) < 1 ? T('It grew about as fast as its starting level predicts.', 'Pertumbuhannya kira-kira sesuai perkiraan dari tingkat awalnya.') : dlt > 0 ? T('It grew faster than its starting level predicts.', 'Ia tumbuh lebih cepat dari perkiraan tingkat awalnya.') : T('It grew more slowly than its starting level predicts.', 'Ia tumbuh lebih lambat dari perkiraan tingkat awalnya.'),
-        T(`The national convergence line expects ${fmt(gh * 100, 1)}% a year (log) for a district that started where ${nm} did; it grew ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} points ${dlt >= 0 ? 'above' : 'below'} the line.`,
-          `Garis konvergensi nasional memperkirakan ${fmt(gh * 100, 1)}% per tahun (log) untuk kabupaten yang mulai di titik yang sama dengan ${nm}; ${nm} tumbuh ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} poin ${dlt >= 0 ? 'di atas' : 'di bawah'} garis.`)));
+      const gh = c.alpha + c.beta * r.x; dlt = (r.g - gh) * 100;
+      o.beta = P(Math.abs(dlt) < 1 ? T('It grew about as fast as its starting level predicts.', 'Pertumbuhannya kira-kira sesuai perkiraan dari tingkat awalnya.') : dlt > 0 ? T('It grew faster than its starting level predicts.', 'Ia tumbuh lebih cepat dari perkiraan tingkat awalnya.') : T('It grew more slowly than its starting level predicts.', 'Ia tumbuh lebih lambat dari perkiraan tingkat awalnya.'),
+        T(`The national convergence line expects ${fmt(gh * 100, 1)}% a year (log) for a district that started where ${nm} did; it grew ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} points ${dlt >= 0 ? 'above' : 'below'} the line. Its dot is highlighted in the chart.`,
+          `Garis konvergensi nasional memperkirakan ${fmt(gh * 100, 1)}% per tahun (log) untuk kabupaten yang mulai di titik yang sama dengan ${nm}; ${nm} tumbuh ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} poin ${dlt >= 0 ? 'di atas' : 'di bawah'} garis. Titiknya disorot di grafik.`));
     }
-    const o = LU.by.get(i), nb = (LU.nb.get(i) || []).map(j => { const q = c.rows.find(z => z.i === j); return `${D.names[j]} (${q ? pct(Math.exp(q.g) - 1, 0) : '–'})`; });
-    if (o) out.push(P(T('Neighbours.', 'Tetangga.'), T(`On the cluster map, ${classText(LU, o.q, nm)} (p = ${fmt(o.p, 4)}; threshold ${cutTxt(LU)}). Its ${LU.k} nearest neighbours and their yearly growth: ${all(nb)}.`, `Di peta klaster, ${classText(LU, o.q, nm)} (p = ${fmt(o.p, 4)}; ambang ${cutTxt(LU)}). ${LU.k} tetangga terdekatnya dan pertumbuhan tahunannya: ${all(nb)}.`)));
-    const ob = LB.by.get(i);
-    if (r.h0 + r.h1 > 0) out.push(P(T('Industrial heat.', 'Panas industri.'), T(`Satellites recorded ${fmt(r.h0, 0)} industrial heat detections a year at the start and ${fmt(r.h1, 0)} at the end. ${ob && !ob.none ? 'On the industry map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
-      `Satelit mendeteksi ${fmt(r.h0, 0)} titik panas industri per tahun di awal dan ${fmt(r.h1, 0)} di akhir. ${ob && !ob.none ? 'Di peta industri, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`)));
-    else out.push(P(T('No industrial heat.', 'Tanpa panas industri.'), T('No smelters, flares or other steady industrial heat were detected here, so its light growth is not driven by a single large plant.', 'Tidak ada smelter, flare, atau sumber panas industri tetap yang terdeteksi, jadi pertumbuhan cahayanya tidak digerakkan oleh satu pabrik besar.')));
+    const ou = LU.by.get(i), nb = (LU.nb.get(i) || []).map(j => { const q = c.rows.find(z => z.i === j); return `${D.names[j]} (${q ? pct(Math.exp(q.g) - 1, 0) : '–'})`; });
+    if (ou) o.map = P(ou.q === 'ns' ? T('No significant cluster.', 'Bukan bagian klaster signifikan.') : lisaLabels(LU)[ou.q] + '.', T(`${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; threshold ${cutTxt(LU)}). Its ${LU.k} nearest neighbours, outlined on the map, and their yearly growth: ${all(nb)}.`, `${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; ambang ${cutTxt(LU)}). ${LU.k} tetangga terdekatnya, yang diberi garis tepi di peta, dan pertumbuhan tahunannya: ${all(nb)}.`).replace(/^./, ch => ch.toUpperCase()));
+    const ob = LB.by.get(i), hasHeat = r.h0 + r.h1 > 0;
+    if (hasHeat) o.ind = P(T('Industrial heat.', 'Panas industri.'), T(`Satellites recorded ${fmt(r.h0, 0)} industrial heat detections a year at the start and ${fmt(r.h1, 0)} at the end. ${ob && !ob.none ? 'On this map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
+      `Satelit mencatat ${fmt(r.h0, 0)} deteksi panas industri per tahun di awal dan ${fmt(r.h1, 0)} di akhir. ${ob && !ob.none ? 'Di peta ini, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`));
+    else o.ind = P(T('No industrial heat.', 'Tanpa panas industri.'), T('No smelters, flares or other steady industrial heat were detected here, so its light growth is not driven by a single large plant.', 'Tidak ada smelter, flare, atau sumber panas industri tetap yang terdeteksi, jadi pertumbuhan cahayanya tidak digerakkan oleh satu pabrik besar.'));
     const notes = [];
     if (D.nickel.includes(nm)) notes.push(T('it hosts a nickel-processing estate, whose furnaces are very bright', 'di sini ada kawasan pengolahan nikel yang tungkunya sangat terang'));
     const q25 = c.rows.map(q => q.a).sort((x, y) => x - y)[Math.floor(c.n * .25)];
     if (r.a <= q25) notes.push(T('its starting light was in the dimmest quarter, so the multiple can look large', 'cahaya awalnya termasuk seperempat paling redup, jadi kelipatannya bisa tampak besar'));
-    if (notes.length) out.push(P(T('Read with care:', 'Perlu hati-hati:'), names(notes) + '.'));
-    return { title: `${nm}, ${D.prov[i]}`, body: out.join('') };
+    o.extra = notes.length ? P(T('Read with care:', 'Perlu hati-hati:'), names(notes) + '.') : '';
+    const clu = ou && ou.q !== 'ns' ? lisaLabels(LU)[ou.q].toLowerCase() : T('not part of a significant cluster', 'bukan bagian klaster signifikan');
+    o.synth = T(`${nm}'s light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)} (rank ${rank} of ${c.n}), ${Math.abs(dlt) < 1 ? 'about as fast as' : dlt > 0 ? 'faster than' : 'slower than'} its starting level predicts. It ${posS}, it is ${clu}, and ${hasHeat ? `its industrial heat went from ${fmt(r.h0, 0)} to ${fmt(r.h1, 0)} detections a year` : 'it has no industrial heat'}.`,
+      `Cahaya ${nm} ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)} (peringkat ${rank} dari ${c.n}), ${Math.abs(dlt) < 1 ? 'kira-kira sesuai' : dlt > 0 ? 'lebih cepat dari' : 'lebih lambat dari'} perkiraan tingkat awalnya. Ia ${posS}, ${clu}, dan ${hasHeat ? `panas industrinya bergerak dari ${fmt(r.h0, 0)} ke ${fmt(r.h1, 0)} deteksi per tahun` : 'tidak punya panas industri'}.`);
+    return o;
   }
   function story() {
-    const s = dist >= 0 ? storyDistrict() : provF ? storyProvince() : storyNational();
-    $('cv-story-title').textContent = s.title;
-    $('cv-story-body').innerHTML = s.body;
+    const o = dist >= 0 ? storyDistrict() : provF ? storyProvince() : storyNational();
+    const where = dist >= 0 ? `${D.names[dist]}, ${D.prov[dist]}` : scopeName();
+    ['map', 'beta', 'gap', 'ind', 'who'].forEach(k => { const el = $('cv-find-' + k); if (el) el.innerHTML = `<h4>${T('Findings for', 'Temuan untuk')} ${where}</h4>${o[k] || ''}`; });
+    $('cv-story-title').textContent = o.title;
+    const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', T('5 · Who', '5 · Siapa')]];
+    $('cv-story-body').innerHTML = `<p class="cv-synth"><b>${T('In short:', 'Singkatnya:')}</b> ${o.synth}</p>` +
+      sec.map(([k, l]) => `<div class="cv-sec"><span class="cv-sec-l">${l}</span>${o[k] || ''}</div>`).join('') + (o.extra || '');
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
     $('cv-story-cap').textContent = T(`Total light, ${ctx.st.y0} = 100 (log scale)`, `Total cahaya, ${ctx.st.y0} = 100 (skala log)`);
+    $('cv-now').textContent = where;
     const pickTxt = dist >= 0 ? `${D.names[dist]} · ` : provF ? `${provF} · ` : '';
-    document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<button type="button" class="cv-link" data-go="story">${T('read its story →', 'baca ceritanya →')}</button>` : '');
+    document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<button type="button" class="cv-link" data-go="story">${T('read the conclusion →', 'baca kesimpulannya →')}</button>` : '');
   }
 
   // ---------- focus controls ----------
@@ -434,6 +460,7 @@
     if (dPart.length + pPart.length > 0) return { t: 'many', list: [...pPart, ...dPart.map(x => x[0])] };
     return null;
   }
+  let fromChart = false;
   function setFocus(f) {
     if (!f) { provF = null; dist = -1; }
     else if (f.t === 'p') { provF = f.p; dist = -1; }
@@ -445,6 +472,7 @@
     $('cv-qmsg').textContent = '';
     try { const u = new URL(location.href); if (dist >= 0) u.searchParams.set('w', D.names[dist]); else if (provF) u.searchParams.set('w', provF); else u.searchParams.delete('w'); history.replaceState(null, '', u); } catch (e) { }
     if (!lisaKey) run(); else { scopeUpdate(); render(); }
+    if (!fromChart) tab('map', true);
   }
   function onSearch() {
     const r = resolve($('cv-q').value);
@@ -494,7 +522,7 @@
   function pick(e) {
     const el = e.target.closest('[data-i]'); if (!el) return;
     const i = +el.dataset.i;
-    setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i });
+    fromChart = true; setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i }); fromChart = false;
   }
 
   fetch(root.dataset.src).then(r => r.json()).then(data => {
@@ -518,6 +546,7 @@
     $('cv-go').onclick = onSearch;
     $('cv-prov').onchange = e => setFocus(e.target.value ? { t: 'p', p: e.target.value } : null);
     $('cv-clear').onclick = () => setFocus(null);
+    $('cv-pick-new').onclick = () => { const q = $('cv-q'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => q.focus(), 400); };
     document.addEventListener('langchange', () => { islands(); if (ctx) render(); });
     try { const w = new URL(location.href).searchParams.get('w'); const f = w && resolve(w); if (f && f.t !== 'many') { if (f.t === 'p') provF = f.p; else dist = f.i; } } catch (e) { }
     run();
