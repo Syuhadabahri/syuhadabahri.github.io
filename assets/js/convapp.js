@@ -1,5 +1,6 @@
 /* Convergence Explorer: night-time light convergence across Indonesia's 514 districts.
-   Data: assets/data/conv-data.json (built from the MVNL monthly VIIRS-like district panel). */
+   Data: assets/data/conv-data.json (built from the MVNL monthly VIIRS-like district panel
+   and NASA FIRMS VIIRS static heat detections). */
 (function () {
   const cp = document.getElementById('cv-copy');
   if (cp) cp.onclick = () => {
@@ -19,6 +20,7 @@
   const T = (en, id) => lang() === 'id' ? id : en;
   const fmt = (x, d = 2) => (x == null || !isFinite(x)) ? '–' :
     x.toLocaleString(lang() === 'id' ? 'id-ID' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const pct = (x, d = 1) => (x >= 0 ? '+' : '') + fmt(x * 100, d) + '%';
   const ISL = ['Sumatera', 'Jawa', 'Bali-Nusa Tenggara', 'Kalimantan', 'Sulawesi', 'Maluku', 'Papua'];
   const ISL_EN = { 'Sumatera': 'Sumatra', 'Jawa': 'Java', 'Bali-Nusa Tenggara': 'Bali–Nusa Tenggara', 'Kalimantan': 'Kalimantan', 'Sulawesi': 'Sulawesi', 'Maluku': 'Maluku', 'Papua': 'Papua' };
   const ISL_ID = { 'Sumatera': 'Sumatera', 'Jawa': 'Jawa', 'Bali-Nusa Tenggara': 'Bali–Nusa Tenggara', 'Kalimantan': 'Kalimantan', 'Sulawesi': 'Sulawesi', 'Maluku': 'Maluku', 'Papua': 'Papua' };
@@ -26,13 +28,14 @@
   const ISL_COL = { 'Sumatera': '#5fd4d0', 'Jawa': '#f4a259', 'Bali-Nusa Tenggara': '#e879a6', 'Kalimantan': '#8bd16a', 'Sulawesi': '#b39dfa', 'Maluku': '#ffd166', 'Papua': '#ff7a6b' };
   const LISA_COL = { HH: '#f4a259', LL: '#3d8fd1', HL: '#f9d3ab', LH: '#9cc9ea', ns: '#18364d', none: '#0f2233' };
 
-  let D, sel = new Set(ISL), hl = -1, res = null;
+  let D, sel = new Set(ISL), provF = null, dist = -1, ctx = null, scope = null, LU = null, LB = null, lisaKey = '', BB = [];
 
   // ---------- helpers ----------
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   function gini(v) { const x = v.filter(a => a >= 0).sort((a, b) => a - b), n = x.length; let s = 0, c = 0; for (let i = 0; i < n; i++) { s += (2 * (i + 1) - n - 1) * x[i]; c += x[i]; } return c > 0 ? s / (n * c) : NaN; }
   function mean(a) { return a.reduce((s, x) => s + x, 0) / a.length; }
-  function sd(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); }
+  function sd(a) { if (a.length < 2) return NaN; const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); }
+  function median(a) { const s = a.slice().sort((x, y) => x - y), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; }
   function knn(idx, k) {
     return idx.map(i => {
       const [x, y] = D.cent[i];
@@ -40,63 +43,78 @@
         .sort((a, b) => a[1] - b[1]).slice(0, k).map(a => a[0]);
     });
   }
+  const all = list => list.length < 2 ? (list[0] || '') : list.slice(0, -1).join(', ') + T(' and ', ' dan ') + list[list.length - 1];
+  const names = list => {
+    if (!list.length) return '';
+    if (list.length > 4) return list.slice(0, 4).join(', ') + T(`, and ${list.length - 4} more`, `, dan ${list.length - 4} lainnya`);
+    return list.length < 2 ? list[0] : list.slice(0, -1).join(', ') + T(' and ', ' dan ') + list[list.length - 1];
+  };
+  const ratioTxt = r => r >= 1 ? '×' + fmt(r, r >= 10 ? 0 : 1) : '1/' + fmt(1 / r, 1 / r >= 10 ? 0 : 1);
 
-  // ---------- core computation ----------
-  function compute() {
-    const S = D[$('cv-data').value];
-    const ys = D.years, y0 = +$('cv-start').value, y1 = +$('cv-end').value, two = $('cv-avg').checked;
-    const k = +$('cv-k').value, noNick = $('cv-nickel').checked, lv = $('cv-lisa').value, pmode = $('cv-p').value;
-    const yi = y => ys.indexOf(y);
-    const per = (row, y, dir) => two ? (row[yi(y)] + row[yi(y + dir)]) / 2 : row[yi(y)];
-    const t0 = two ? y0 + 0.5 : y0, t1 = two ? y1 - 0.5 : y1, span = t1 - t0;
-    let idx = D.names.map((n, i) => i).filter(i => sel.has(D.island[i]) && !(noNick && D.nickel.includes(D.names[i])));
-    const dropped = [];
-    const rows = [];
+  // ---------- settings ----------
+  function settings() {
+    const two = $('cv-avg').checked, y0 = +$('cv-start').value, y1 = +$('cv-end').value;
+    return { data: $('cv-data').value, y0, y1, two, k: +$('cv-k').value, noNick: $('cv-nickel').checked, lv: $('cv-lisa').value, pmode: $('cv-p').value,
+      span: (two ? y1 - 0.5 : y1) - (two ? y0 + 0.5 : y0) };
+  }
+
+  // ---------- statistics for a set of districts ----------
+  function stats(idx, st) {
+    const S = D[st.data], ys = D.years, yi = y => ys.indexOf(y);
+    const per = (row, y, dir) => st.two ? (row[yi(y)] + row[yi(y + dir)]) / 2 : row[yi(y)];
+    const dropped = [], rows = [];
     idx.forEach(i => {
-      const a = per(S[i], y0, +1), b = per(S[i], y1, -1);
+      const a = per(S[i], st.y0, +1), b = per(S[i], st.y1, -1);
       if (!(a > 0 && b > 0)) { dropped.push(i); return; }
       const d0 = Math.log(a / D.area[i]), d1 = Math.log(b / D.area[i]);
-      const h0 = per(D.heat[i], y0, +1), h1 = per(D.heat[i], y1, -1);
-      rows.push({ i, a, b, x: d0, d1, g: (d1 - d0) / span, h0, h1, dh: Math.log1p(h1) - Math.log1p(h0) });
+      const h0 = per(D.heat[i], st.y0, +1), h1 = per(D.heat[i], st.y1, -1);
+      rows.push({ i, a, b, x: d0, d1, g: (d1 - d0) / st.span, h0, h1, dh: Math.log1p(h1) - Math.log1p(h0) });
     });
-    const n = rows.length;
-    // beta convergence: OLS of growth on initial log density, HC1 standard errors
-    const mx = mean(rows.map(r => r.x)), my = mean(rows.map(r => r.g));
-    let sxx = 0, sxy = 0; rows.forEach(r => { sxx += (r.x - mx) ** 2; sxy += (r.x - mx) * (r.g - my); });
-    const beta = sxy / sxx, alpha = my - beta * mx;
-    let meat = 0, sst = 0, sse = 0;
-    rows.forEach(r => { const e = r.g - alpha - beta * r.x; meat += (r.x - mx) ** 2 * e * e; sse += e * e; sst += (r.g - my) ** 2; });
-    const se = Math.sqrt(meat / (sxx * sxx) * n / (n - 2));
-    const r2 = 1 - sse / sst;
-    const lam = (1 + beta * span) > 0 ? -Math.log(1 + beta * span) / span : NaN;
-    const half = lam > 0 ? Math.log(2) / lam : NaN;
-    // sigma and Gini by year for the selected set
-    const sig = ys.map((y, t) => { const l = idx.filter(i => S[i][t] > 0).map(i => Math.log(S[i][t] / D.area[i])); return sd(l); });
-    const gin = ys.map((y, t) => gini(idx.map(i => S[i][t])));
-    // spatial autocorrelation (KNN, row-standardised), permutation inference
-    // univariate: x = y = the chosen variable; bivariate (GeoDa style): x at i, y averaged over i's neighbours
-    const bi = lv === 'biheat';
+    const n = rows.length, o = { idx, rows, n, dropped, st };
+    o.totA = rows.reduce((s, r) => s + r.a, 0); o.totB = rows.reduce((s, r) => s + r.b, 0);
+    if (n >= 3) {
+      const mx = mean(rows.map(r => r.x)), my = mean(rows.map(r => r.g));
+      let sxx = 0, sxy = 0; rows.forEach(r => { sxx += (r.x - mx) ** 2; sxy += (r.x - mx) * (r.g - my); });
+      o.beta = sxy / sxx; o.alpha = my - o.beta * mx;
+      let meat = 0, sst = 0, sse = 0;
+      rows.forEach(r => { const e = r.g - o.alpha - o.beta * r.x; meat += (r.x - mx) ** 2 * e * e; sse += e * e; sst += (r.g - my) ** 2; });
+      o.se = Math.sqrt(meat / (sxx * sxx) * n / (n - 2)); o.r2 = 1 - sse / sst;
+      o.lam = (1 + o.beta * st.span) > 0 ? -Math.log(1 + o.beta * st.span) / st.span : NaN;
+      o.half = o.lam > 0 ? Math.log(2) / o.lam : NaN;
+      o.lo = o.beta - 1.96 * o.se; o.hi = o.beta + 1.96 * o.se;
+    }
+    o.sig = ys.map((y, t) => sd(idx.filter(i => S[i][t] > 0).map(i => Math.log(S[i][t] / D.area[i]))));
+    o.gin = ys.map((y, t) => gini(idx.map(i => S[i][t])));
+    o.series = ys.map((y, t) => idx.reduce((s, i) => s + S[i][t], 0));
+    const bases = rows.map(r => r.a).sort((a, b) => a - b), q25 = bases[Math.floor(n * 0.25)];
+    o.ranked = rows.filter(r => n < 12 || r.a > q25).map(r => ({ ...r, mult: r.b / r.a })).sort((a, b) => b.mult - a.mult);
+    o.byGrowth = rows.slice().sort((a, b) => b.g - a.g);
+    return o;
+  }
+
+  // ---------- spatial autocorrelation (KNN, row-standardised) ----------
+  function lisaRun(rows, mode, st) {
+    const n = rows.length, k = Math.min(st.k, n - 1), bi = mode === 'biheat';
     const std = a => { const m = mean(a), d = sd(a) || 1; return a.map(v => (v - m) / d); };
-    const z0 = rows.map(r => lv === 'growth' || bi ? r.g : r.d1);
+    const z0 = rows.map(r => mode === 'level' ? r.d1 : r.g);
     const y = std(z0), x = bi ? std(rows.map(r => r.dh)) : y;
     const W = knn(rows.map(r => r.i), k);
     const pos = new Map(rows.map((r, j) => [r.i, j]));
     const Wp = W.map(nb => nb.map(i => pos.get(i)));
     const lag = Wp.map(nb => nb.reduce((s, o) => s + y[o], 0) / k);
-    const sxyM = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / n * y.reduce((s, v) => s + v * v, 0) / n);
-    const I = x.reduce((s, v, j) => s + v * lag[j], 0) / n / sxyM;
-    const R = rng(20261216), P = 999;
+    const sxy = Math.sqrt(x.reduce((s, v) => s + v * v, 0) / n * y.reduce((s, v) => s + v * v, 0) / n);
+    const I = x.reduce((s, v, j) => s + v * lag[j], 0) / n / sxy;
+    const R = rng(20261216 + (bi ? 7 : 0)), P = 999;
     let ge = 0; const perm = y.slice();
     for (let p = 0; p < P; p++) {
       for (let j = n - 1; j > 0; j--) { const r = Math.floor(R() * (j + 1)); [perm[j], perm[r]] = [perm[r], perm[j]]; }
       let s = 0; for (let j = 0; j < n; j++) { let l = 0; for (const o of Wp[j]) l += perm[o]; s += x[j] * l / k; }
-      if (s / n / sxyM >= I) ge++;
+      if (s / n / sxy >= I) ge++;
     }
     const pI = (ge + 1) / (P + 1);
-    // local Moran (conditional permutation, 9,999 draws): y values of k other districts drawn at random
-    // bivariate: only districts with industrial heat in either period are tested
-    const LP = 9999, lisa = rows.map((r, j) => {
-      if (bi && !(r.h0 + r.h1 > 0)) return { i: r.i, p: NaN, v: z0[j], zx: x[j], lg: lag[j], h0: r.h0, h1: r.h1, none: true };
+    // local: conditional permutation, 9,999 draws; bivariate tests only districts with industrial heat
+    const LP = 9999, list = rows.map((r, j) => {
+      if (bi && !(r.h0 + r.h1 > 0)) return { i: r.i, p: NaN, zx: x[j], lg: lag[j], none: true };
       const Ii = x[j] * lag[j];
       let c = 0;
       for (let p = 0; p < LP; p++) {
@@ -105,102 +123,349 @@
         const Ip = x[j] * l / k;
         if (Ii >= 0 ? Ip >= Ii : Ip <= Ii) c++;
       }
-      return { i: r.i, p: (c + 1) / (LP + 1), v: z0[j], zx: x[j], lg: lag[j], h0: r.h0, h1: r.h1 };
+      return { i: r.i, p: (c + 1) / (LP + 1), zx: x[j], lg: lag[j] };
     });
-    // significance cut: fixed 0.05 or 0.01, or Benjamini-Hochberg FDR at 5%
-    let cut = pmode === 'fdr' ? 0 : +pmode;
-    const tested = lisa.filter(o => !o.none), m = tested.length;
-    if (pmode === 'fdr') { const ps = tested.map(o => o.p).sort((a, b) => a - b); ps.forEach((p, r) => { if (p <= (r + 1) / m * 0.05) cut = p; }); }
-    lisa.forEach(o => { o.q = o.none ? 'none' : !(pmode === 'fdr' ? o.p <= cut && cut > 0 : o.p < cut) ? 'ns' : (o.zx > 0 ? (o.lg > 0 ? 'HH' : 'HL') : (o.lg > 0 ? 'LH' : 'LL')); });
-    // leaders and laggards (base above bottom quartile within the set)
-    const bases = rows.map(r => r.a).sort((a, b) => a - b), q25 = bases[Math.floor(n * 0.25)];
-    const ranked = rows.filter(r => r.a > q25).map(r => ({ ...r, mult: r.b / r.a })).sort((a, b) => b.mult - a.mult);
-    res = { rows, n, dropped, beta, se, alpha, r2, lam, half, span, sig, gin, I, pI, lisa, ranked, y0, y1, two, k, lv, idx, bi, pmode, cut, m };
+    let cut = st.pmode === 'fdr' ? 0 : +st.pmode;
+    const tested = list.filter(o => !o.none), m = tested.length;
+    if (st.pmode === 'fdr') { const ps = tested.map(o => o.p).sort((a, b) => a - b); ps.forEach((p, r) => { if (p <= (r + 1) / m * 0.05) cut = p; }); }
+    list.forEach(o => { o.q = o.none ? 'none' : !(st.pmode === 'fdr' ? o.p <= cut && cut > 0 : o.p < cut) ? 'ns' : (o.zx > 0 ? (o.lg > 0 ? 'HH' : 'HL') : (o.lg > 0 ? 'LH' : 'LL')); });
+    return { mode, bi, I, pI, cut, m, k, pmode: st.pmode, by: new Map(list.map(o => [o.i, o])), nb: new Map(rows.map((r, j) => [r.i, W[j]])), list };
   }
 
-  // ---------- rendering ----------
-  function kpis() {
-    const r = res, ys = D.years, a = ys.indexOf(r.y0), b = ys.indexOf(r.y1);
-    const lo = r.beta - 1.96 * r.se, hi = r.beta + 1.96 * r.se;
-    const conv = hi < 0 ? T('Converging: the 95% interval is below zero.', 'Konvergen: interval 95% di bawah nol.') :
-      lo > 0 ? T('Diverging: the 95% interval is above zero.', 'Divergen: interval 95% di atas nol.') :
+  // ---------- computation ----------
+  function compute() {
+    const st = settings();
+    const ctxIdx = D.names.map((n, i) => i).filter(i => sel.has(D.island[i]) && !(st.noNick && D.nickel.includes(D.names[i])));
+    ctx = stats(ctxIdx, st);
+    const key = JSON.stringify([st, [...sel].sort()]);
+    if (key !== lisaKey) {
+      LU = lisaRun(ctx.rows, st.lv === 'level' ? 'level' : 'growth', st);
+      LB = lisaRun(ctx.rows, 'biheat', st);
+      lisaKey = key;
+    }
+    scopeUpdate();
+  }
+  function scopeUpdate() {
+    const st = ctx.st;
+    scope = provF ? stats(D.names.map((n, i) => i).filter(i => D.prov[i] === provF && !(st.noNick && D.nickel.includes(D.names[i]))), st) : ctx;
+  }
+
+  // ---------- rendering: KPIs ----------
+  function scopeName() { return provF ? provF : (sel.size === ISL.length ? 'Indonesia' : [...sel].map(islName).join(', ')); }
+  function convWord(o) {
+    if (!isFinite(o.beta)) return T('too few districts for a regression', 'kabupaten terlalu sedikit untuk regresi');
+    return o.hi < 0 ? T('Converging: the 95% interval is below zero.', 'Konvergen: interval 95% di bawah nol.') :
+      o.lo > 0 ? T('Diverging: the 95% interval is above zero.', 'Divergen: interval 95% di atas nol.') :
         T('Unclear: the 95% interval includes zero.', 'Belum jelas: interval 95% mencakup nol.');
+  }
+  function kpis() {
+    const r = scope, ys = D.years, a = ys.indexOf(r.st.y0), b = ys.indexOf(r.st.y1);
     const cards = [
       [T('Districts', 'Kabupaten/kota'), fmt(r.n, 0), r.dropped.length ? T(`${r.dropped.length} left out (zero light at start or end)`, `${r.dropped.length} tidak dihitung (cahaya nol di awal atau akhir)`) : T('all with light at start and end', 'semua bercahaya di awal dan akhir')],
-      [T('Beta (growth on initial level)', 'Beta (pertumbuhan atas tingkat awal)'), fmt(r.beta, 4), `95% CI ${fmt(lo, 4)} … ${fmt(hi, 4)} · R² ${fmt(r.r2, 2)}<br>${conv}`],
+      [T('Beta (growth on initial level)', 'Beta (pertumbuhan atas tingkat awal)'), fmt(r.beta, 4), isFinite(r.beta) ? `95% CI ${fmt(r.lo, 4)} … ${fmt(r.hi, 4)} · R² ${fmt(r.r2, 2)}<br>${convWord(r)}` : convWord(r)],
       [T('Half-life of the gap', 'Waktu paruh kesenjangan'), isFinite(r.half) ? fmt(r.half, 0) + T(' years', ' tahun') : '–', isFinite(r.half) ? T(`speed λ = ${fmt(r.lam * 100, 2)}% a year`, `kecepatan λ = ${fmt(r.lam * 100, 2)}% per tahun`) : T('no convergence implied', 'tidak menyiratkan konvergensi')],
-      [T('Sigma (SD of log density)', 'Sigma (SD log kepadatan)'), `${fmt(r.sig[a])} → ${fmt(r.sig[b])}`, `${r.y0} → ${r.y1}`],
-      [T('Gini of total light', 'Gini total cahaya'), `${fmt(r.gin[a])} → ${fmt(r.gin[b])}`, `${r.y0} → ${r.y1}`],
-      [T("Moran's I", "Moran's I"), fmt(r.I, 3), `${r.bi ? T('bivariate: heat change × neighbours\' light growth', 'bivariat: perubahan panas × pertumbuhan cahaya tetangga') : r.lv === 'growth' ? T('of growth', 'atas pertumbuhan') : T('of final density', 'atas kepadatan akhir')} · ${r.k} ${T('neighbours', 'tetangga')} · p ${r.pI < 0.001 ? '< ' + fmt(0.001, 3) : '= ' + fmt(r.pI, 3)}`]
+      [T('Sigma (SD of log density)', 'Sigma (SD log kepadatan)'), `${fmt(r.sig[a])} → ${fmt(r.sig[b])}`, `${r.st.y0} → ${r.st.y1}`],
+      [T('Gini of total light', 'Gini total cahaya'), `${fmt(r.gin[a])} → ${fmt(r.gin[b])}`, `${r.st.y0} → ${r.st.y1}`],
+      [T("Moran's I (growth)", "Moran's I (pertumbuhan)"), fmt(LU.I, 3), `${provF ? T('for all selected islands', 'untuk semua pulau terpilih') : T('spatial clustering', 'pengelompokan spasial')} · ${LU.k} ${T('neighbours', 'tetangga')} · p ${LU.pI < 0.001 ? '< ' + fmt(0.001, 3) : '= ' + fmt(LU.pI, 3)}`]
     ];
+    $('cv-scope').textContent = `${scopeName()} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
     $('cv-kpis').innerHTML = cards.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
   }
 
-  function lineChart(el, vals, label) {
-    const W = 460, H = 170, l = 44, r = 12, t = 12, bt = 26, ys = D.years;
-    const v = vals.filter(isFinite), mn = Math.min(...v), mx = Math.max(...v), pad = (mx - mn) * 0.15 || 0.01;
+  // ---------- charts ----------
+  function lineChart(el, series, label, idxMode) {
+    const W = 460, H = 180, l = 46, r = 12, t = 12, bt = 26, ys = D.years;
+    if (idxMode) series = series.map(se => ({ ...se, raw: se.vals, vals: se.vals.map(x => x > 0 ? Math.log10(x) : NaN) }));
+    const v = series.flatMap(s => s.vals).filter(isFinite);
+    if (!v.length) { el.innerHTML = ''; return; }
+    const mn = Math.min(...v), mx = Math.max(...v), pad = (mx - mn) * 0.15 || 0.05;
     const y0 = mn - pad, y1 = mx + pad;
     const X = i => l + (W - l - r) * i / (ys.length - 1), Y = x => t + (H - t - bt) * (y1 - x) / (y1 - y0);
-    const a = ys.indexOf(res.y0), b = ys.indexOf(res.y1);
+    const a = ys.indexOf(ctx.st.y0), b = ys.indexOf(ctx.st.y1);
     let s = `<rect x="${X(a)}" y="${t}" width="${X(b) - X(a)}" height="${H - t - bt}" fill="rgba(95,212,208,.07)"/>`;
-    for (let k = 0; k <= 3; k++) { const val = y0 + (y1 - y0) * k / 3; s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(val, 2)}</text>`; }
+    if (idxMode) {
+      const nice = []; for (let e = -2; e <= 6; e++) [1, 2, 5].forEach(m => nice.push(m * 10 ** e));
+      let tk = nice.filter(t => Math.log10(t) >= y0 && Math.log10(t) <= y1);
+      while (tk.length > 5) tk = tk.filter((t, j) => j % 2 === 0);
+      tk.forEach(t => { const val = Math.log10(t); s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(t, t < 1 ? 1 : 0)}</text>`; });
+    } else for (let k = 0; k <= 3; k++) { const val = y0 + (y1 - y0) * k / 3; s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(val, 2)}</text>`; }
     ys.forEach((y, i) => { if (y % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" class="cv-ax">${y}</text>`; });
-    s += `<polyline fill="none" stroke="#f4a259" stroke-width="2.2" points="${vals.map((x, i) => `${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')}"/>`;
-    vals.forEach((x, i) => { s += `<circle cx="${X(i)}" cy="${Y(x)}" r="3" fill="#f4a259"><title>${ys[i]}: ${fmt(x, 3)}</title></circle>`; });
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${s}</svg>`;
+    series.forEach(se => {
+      const pts = se.vals.map((x, i) => isFinite(x) ? `${X(i).toFixed(1)},${Y(x).toFixed(1)}` : null).filter(Boolean).join(' ');
+      s += `<polyline fill="none" stroke="${se.color}" stroke-width="${se.w || 2.2}" ${se.dash ? 'stroke-dasharray="5 4"' : ''} opacity="${se.op || 1}" points="${pts}"/>`;
+      if (!se.dash) se.vals.forEach((x, i) => { if (isFinite(x)) s += `<circle cx="${X(i)}" cy="${Y(x)}" r="2.8" fill="${se.color}"><title>${se.label} · ${ys[i]}: ${idxMode ? fmt(se.raw[i], 0) : fmt(x, 3)}</title></circle>`; });
+    });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${s}</svg>` +
+      (series.length > 1 ? `<div class="cv-legend">${series.map(se => `<span><i style="background:${se.color}"></i>${se.label}</span>`).join('')}</div>` : '');
   }
 
   function scatter() {
-    const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, rows = res.rows;
+    const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, rows = scope.rows;
+    if (!rows.length) { $('cv-scatter').innerHTML = ''; return; }
     const xs = rows.map(q => q.x), gs = rows.map(q => q.g);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), g0 = Math.min(...gs), g1 = Math.max(...gs);
-    const px = (x1 - x0) * 0.04, pg = (g1 - g0) * 0.06;
+    const px = (x1 - x0) * 0.06 || .5, pg = (g1 - g0) * 0.08 || .02;
     const X = v => l + (W - l - r) * (v - x0 + px) / (x1 - x0 + 2 * px), Y = v => t + (H - t - bt) * (g1 + pg - v) / (g1 - g0 + 2 * pg);
     let s = '';
     for (let k = 0; k <= 4; k++) { const gv = g0 - pg + (g1 - g0 + 2 * pg) * k / 4; s += `<line x1="${l}" x2="${W - r}" y1="${Y(gv)}" y2="${Y(gv)}" class="cv-grid"/><text x="${l - 6}" y="${Y(gv) + 4}" text-anchor="end" class="cv-ax">${fmt(gv * 100, 0)}%</text>`; }
     for (let k = 0; k <= 4; k++) { const xv = x0 - px + (x1 - x0 + 2 * px) * k / 4; s += `<text x="${X(xv)}" y="${H - 22}" text-anchor="middle" class="cv-ax">${fmt(xv, 1)}</text>`; }
-    if (g0 < 0 && g1 > 0) s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
+    if (g0 - pg < 0 && g1 + pg > 0) s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
     s += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle" class="cv-ax">${T('Initial light density (log, per km²)', 'Kepadatan cahaya awal (log, per km²)')}</text>`;
     s += `<text transform="translate(12 ${(t + H - bt) / 2}) rotate(-90)" text-anchor="middle" class="cv-ax">${T('Growth per year', 'Pertumbuhan per tahun')}</text>`;
+    s += `<defs><clipPath id="cv-clip"><rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - bt}"/></clipPath></defs><g clip-path="url(#cv-clip)">`;
+    if (provF && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
     rows.forEach(q => {
-      const on = q.i === hl;
-      s += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.g).toFixed(1)}" r="${on ? 6 : 3.4}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${hl < 0 || on ? .85 : .35}" stroke="${on ? '#fff' : 'none'}" stroke-width="2" data-i="${q.i}"><title>${D.names[q.i]} · ${islName(D.island[q.i])}\n${T('growth', 'pertumbuhan')} ${fmt(q.g * 100, 1)}%/${T('yr', 'thn')} · ×${fmt(q.b / q.a, 1)}</title></circle>`;
+      const on = q.i === dist;
+      s += `<circle cx="${X(q.x).toFixed(1)}" cy="${Y(q.g).toFixed(1)}" r="${on ? 7 : (provF ? 5 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on ? .85 : .35}" stroke="${on ? '#fff' : 'none'}" stroke-width="2" data-i="${q.i}"><title>${D.names[q.i]} · ${D.prov[q.i]}\n${T('growth', 'pertumbuhan')} ${fmt(q.g * 100, 1)}%/${T('yr', 'thn')} · ×${fmt(q.b / q.a, 1)}</title></circle>`;
     });
-    s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(res.alpha + res.beta * (x0 - px))}" y2="${Y(res.alpha + res.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
+    if (isFinite(scope.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(scope.alpha + scope.beta * (x0 - px))}" y2="${Y(scope.alpha + scope.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
+    s += '</g>';
     $('cv-scatter').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
-    $('cv-legend').innerHTML = ISL.filter(k => sel.has(k)).map(k => `<span><i style="background:${ISL_COL[k]}"></i>${islName(k)}</span>`).join('');
+    $('cv-legend').innerHTML = (provF ? `<span><i style="background:#fff"></i>${provF}</span><span><i style="background:#7d93a2"></i>${T('national line', 'garis nasional')}</span>` :
+      ISL.filter(k => sel.has(k)).map(k => `<span><i style="background:${ISL_COL[k]}"></i>${islName(k)}</span>`).join(''));
   }
 
-  function map() {
-    const L = new Map(res.lisa.map(o => [o.i, o]));
-    $('cv-map').innerHTML = `<svg viewBox="0 0 ${D.W} ${D.H}" role="img">${D.paths.map((p, i) => {
-      const o = L.get(i), on = i === hl;
+  // ---------- maps ----------
+  function parseBB() {
+    BB = D.paths.map(p => {
+      const n = p.match(/-?\d+(\.\d+)?/g).map(Number); let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+      for (let j = 0; j + 1 < n.length; j += 2) { a = Math.min(a, n[j]); c = Math.max(c, n[j]); b = Math.min(b, n[j + 1]); d = Math.max(d, n[j + 1]); }
+      return [a, b, c, d];
+    });
+  }
+  function viewBox() {
+    if (!provF) return `0 0 ${D.W} ${D.H}`;
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    D.names.forEach((n, i) => { if (D.prov[i] === provF) { a = Math.min(a, BB[i][0]); b = Math.min(b, BB[i][1]); c = Math.max(c, BB[i][2]); d = Math.max(d, BB[i][3]); } });
+    let w = c - a, h = d - b; const pad = Math.max(w, h) * 0.25 + 6;
+    a -= pad; b -= pad; w += 2 * pad; h += 2 * pad;
+    const ar = D.W / D.H; if (w / h < ar) { const nw = h * ar; a -= (nw - w) / 2; w = nw; } else { const nh = w / ar; b -= (nh - h) / 2; h = nh; }
+    return `${a.toFixed(1)} ${b.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  }
+  function lisaLabels(L) {
+    return L.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Less heat, neighbours brightening', 'Panas turun, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan'), none: T('No industrial heat (not tested)', 'Tanpa panas industri (tidak diuji)') }
+      : L.mode === 'level' ? { HH: T('Bright among bright', 'Terang di antara yang terang'), LL: T('Dim among dim', 'Redup di antara yang redup'), HL: T('Bright among dim', 'Terang di antara yang redup'), LH: T('Dim among bright', 'Redup di antara yang terang'), ns: T('Not significant', 'Tidak signifikan') }
+        : { HH: T('Fast among fast (hot spot)', 'Cepat di antara yang cepat (hot spot)'), LL: T('Slow among slow (cold spot)', 'Lambat di antara yang lambat (cold spot)'), HL: T('Fast among slow', 'Cepat di antara yang lambat'), LH: T('Slow among fast', 'Lambat di antara yang cepat'), ns: T('Not significant', 'Tidak signifikan') };
+  }
+  function cutTxt(L) { return L.pmode === 'fdr' ? (L.cut > 0 ? `FDR 5%: p ≤ ${fmt(L.cut, 4)}` : T('FDR 5%: nothing passes', 'FDR 5%: tidak ada yang lolos')) : `p < ${fmt(L.cut, 2)}`; }
+  function drawMap(el, legEl, L) {
+    const nb = dist >= 0 ? new Set(L.nb.get(dist) || []) : new Set();
+    let back = '', front = '';
+    D.paths.forEach((p, i) => {
+      const o = L.by.get(i), on = i === dist, isNb = nb.has(i), out = provF && D.prov[i] !== provF;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const tip = o ? (o.none ? `${D.names[i]} · ${T('no industrial heat detected', 'tidak ada panas industri terdeteksi')}` : `${D.names[i]} · ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q} · p = ${fmt(o.p, 4)}`) : `${D.names[i]} · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
-      return `<path d="${p}" fill="${fill}" stroke="${on ? '#fff' : '#07131f'}" stroke-width="${on ? 1.6 : .3}" data-i="${i}"><title>${tip}</title></path>`;
-    }).join('')}</svg>`;
-    const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (res.bi) cnt.none = 0; res.lisa.forEach(o => cnt[o.q]++);
-    const lab = res.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Less heat, neighbours brightening', 'Panas turun, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan'), none: T('No industrial heat (not tested)', 'Tanpa panas industri (tidak diuji)') }
-      : { HH: T('High–high (hot spot)', 'Tinggi–tinggi (hot spot)'), LL: T('Low–low (cold spot)', 'Rendah–rendah (cold spot)'), HL: T('High among low', 'Tinggi di antara rendah'), LH: T('Low among high', 'Rendah di antara tinggi'), ns: T('Not significant', 'Tidak signifikan') };
-    const cutTxt = res.pmode === 'fdr' ? (res.cut > 0 ? T(`FDR 5%: p ≤ ${fmt(res.cut, 3)}`, `FDR 5%: p ≤ ${fmt(res.cut, 3)}`) : T('FDR 5%: nothing passes', 'FDR 5%: tidak ada yang lolos')) : `p < ${fmt(res.cut, 2)}`;
-    $('cv-maplegend').innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt}</span>`;
+      const tip = o ? (o.none ? `${D.names[i]} · ${T('no industrial heat detected', 'tidak ada panas industri terdeteksi')}` : `${D.names[i]} · ${lisaLabels(L)[o.q]} · p = ${fmt(o.p, 4)}`) : `${D.names[i]} · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
+      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}" vector-effect="non-scaling-stroke" data-i="${i}"><title>${D.prov[i]} · ${tip}</title></path>`;
+      if (on || isNb) front += path; else back += path;
+    });
+    el.innerHTML = `<svg viewBox="${viewBox()}" role="img">${back}${front}</svg>`;
+    const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
+    const lab = lisaLabels(L);
+    legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
+      (dist >= 0 ? `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T('neighbours of', 'tetangga')} ${D.names[dist]}</span>` : '');
   }
 
   function table() {
-    const top = res.ranked.slice(0, 8), bot = res.ranked.slice(-8).reverse();
-    const row = q => `<tr data-i="${q.i}"><td>${D.names[q.i]}</td><td>${islName(D.island[q.i])}</td><td>×${fmt(q.mult, q.mult < 1 ? 2 : 1)}</td></tr>`;
-    const head = `<tr><th>${T('District', 'Kabupaten/kota')}</th><th>${T('Island', 'Pulau')}</th><th>${T('Light', 'Cahaya')}</th></tr>`;
+    const top = scope.ranked.slice(0, 8), bot = scope.ranked.slice(-8).reverse();
+    const row = q => `<tr data-i="${q.i}"${q.i === dist ? ' class="on"' : ''}><td>${D.names[q.i]}</td><td>${provF ? islName(D.island[q.i]) : D.prov[q.i]}</td><td>×${fmt(q.mult, q.mult < 1 ? 2 : 1)}</td></tr>`;
+    const head = `<tr><th>${T('District', 'Kabupaten/kota')}</th><th>${provF ? T('Island', 'Pulau') : T('Province', 'Provinsi')}</th><th>${T('Light', 'Cahaya')}</th></tr>`;
     $('cv-top').innerHTML = head + top.map(row).join('');
     $('cv-bot').innerHTML = head + bot.map(row).join('');
   }
 
+  // ---------- story ----------
+  const P = (claim, text) => `<p><b>${claim}</b> ${text}</p>`;
+  const perTxt = st => st.two ? `${st.y0}–${st.y0 + 1} → ${st.y1 - 1}–${st.y1}` : `${st.y0} → ${st.y1}`;
+  function classText(L, q, who) {
+    const m = L.bi ? {
+      HH: T(`industrial heat in ${who} rose and its neighbours brightened faster than usual`, `panas industri di ${who} naik dan tetangganya ikut terang lebih cepat dari biasanya`),
+      HL: T(`industrial heat in ${who} rose, but its neighbours did not brighten faster than usual`, `panas industri di ${who} naik, tapi tetangganya tidak ikut terang lebih cepat dari biasanya`),
+      LH: T(`industrial heat in ${who} fell while its neighbours brightened`, `panas industri di ${who} turun sementara tetangganya makin terang`),
+      LL: T(`industrial heat in ${who} fell and its neighbours grew slowly`, `panas industri di ${who} turun dan tetangganya tumbuh lambat`),
+      ns: T(`the link between ${who}'s industrial heat and its neighbours' light is not distinguishable from chance`, `hubungan panas industri ${who} dengan cahaya tetangganya tidak bisa dibedakan dari kebetulan`)
+    } : {
+      HH: T(`${who} and its neighbours all grew fast: a hot spot`, `${who} dan tetangganya sama-sama tumbuh cepat: sebuah hot spot`),
+      LL: T(`${who} and its neighbours all grew slowly: a cold spot`, `${who} dan tetangganya sama-sama tumbuh lambat: sebuah cold spot`),
+      HL: T(`${who} grew fast while its neighbours grew slowly`, `${who} tumbuh cepat sementara tetangganya lambat`),
+      LH: T(`${who} grew slowly although its neighbours grew fast`, `${who} tumbuh lambat padahal tetangganya cepat`),
+      ns: T(`${who}'s growth compared with its neighbours is not distinguishable from chance`, `pertumbuhan ${who} dibanding tetangganya tidak bisa dibedakan dari kebetulan`)
+    };
+    return m[q];
+  }
+  function chartSeries() {
+    const ys = D.years, a = ys.indexOf(ctx.st.y0);
+    const idx = arr => arr.map(v => arr[a] > 0 ? 100 * v / arr[a] : NaN);
+    const s = [{ vals: idx(ctx.series), color: '#7d93a2', label: scopeName() === provF ? 'Indonesia' : (sel.size === ISL.length ? 'Indonesia' : T('Selected islands', 'Pulau terpilih')), w: 2 }];
+    if (provF) s.push({ vals: idx(scope.series), color: '#5fd4d0', label: provF });
+    if (dist >= 0) s.push({ vals: idx(D[ctx.st.data][dist]), color: '#f4a259', label: D.names[dist] });
+    return s;
+  }
+  function storyNational() {
+    const c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1);
+    const out = [];
+    const pts = -c.beta * Math.log(10) * 100;
+    out.push(c.hi < 0 ? P(T('Dim districts are catching up, slowly.', 'Kabupaten yang redup mengejar, tapi pelan.'),
+      T(`Across ${c.n} districts, a district that started 10 times dimmer grew about ${fmt(pts, 1)} percentage points a year faster (beta ${fmt(c.beta, 4)}, 95% interval ${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}). At that pace half of the gap closes in about ${fmt(c.half, 0)} years.`,
+        `Di ${c.n} kabupaten, kabupaten yang di awal 10 kali lebih redup tumbuh sekitar ${fmt(pts, 1)} poin persen per tahun lebih cepat (beta ${fmt(c.beta, 4)}, interval 95% ${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}). Dengan laju itu, separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun.`))
+      : c.lo > 0 ? P(T('Bright districts are pulling away.', 'Kabupaten yang terang makin menjauh.'), T(`Beta is ${fmt(c.beta, 4)} (95% interval ${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}): districts that started brighter grew faster.`, `Beta ${fmt(c.beta, 4)} (interval 95% ${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}): kabupaten yang awalnya lebih terang tumbuh lebih cepat.`))
+        : P(T('No clear catching up.', 'Belum terlihat pengejaran yang jelas.'), T(`Beta is ${fmt(c.beta, 4)}, but its 95% interval (${fmt(c.lo, 4)} to ${fmt(c.hi, 4)}) includes zero.`, `Beta ${fmt(c.beta, 4)}, tapi interval 95%-nya (${fmt(c.lo, 4)} sampai ${fmt(c.hi, 4)}) mencakup nol.`)));
+    const gNar = c.gin[b] < c.gin[a];
+    out.push(P(gNar ? T('The spread is narrowing.', 'Sebarannya menyempit.') : T('The spread is not narrowing.', 'Sebarannya tidak menyempit.'),
+      T(`The Gini of total light went from ${fmt(c.gin[a])} to ${fmt(c.gin[b])} and the standard deviation of log density from ${fmt(c.sig[a])} to ${fmt(c.sig[b])} (${st.y0} → ${st.y1}).`,
+        `Gini total cahaya bergerak dari ${fmt(c.gin[a])} ke ${fmt(c.gin[b])} dan simpangan baku log kepadatan dari ${fmt(c.sig[a])} ke ${fmt(c.sig[b])} (${st.y0} → ${st.y1}).`)));
+    const hh = LU.list.filter(o => o.q === 'HH'), cntP = {};
+    hh.forEach(o => cntP[D.prov[o.i]] = (cntP[D.prov[o.i]] || 0) + 1);
+    const topP = Object.entries(cntP).sort((x, y) => y[1] - x[1]).slice(0, 3).map(e => `${e[0]} (${e[1]})`);
+    out.push(P(LU.pI < 0.05 ? T('Growth clusters in space.', 'Pertumbuhan mengelompok di ruang.') : T('Growth shows no clear spatial clustering.', 'Pertumbuhan tidak jelas mengelompok.'),
+      T(`Moran's I is ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0.001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} districts are hot spots at ${cutTxt(LU)}${topP.length ? ', most in ' + names(topP) : ''}.`,
+        `Moran's I ${fmt(LU.I, 2)} (p ${LU.pI < 0.001 ? '< 0,001' : '= ' + fmt(LU.pI, 3)}). ${hh.length} kabupaten menjadi hot spot pada ${cutTxt(LU)}${topP.length ? ', terbanyak di ' + names(topP) : ''}.`)));
+    const bHH = LB.list.filter(o => o.q === 'HH').map(o => D.names[o.i]), bHL = LB.list.filter(o => o.q === 'HL').map(o => D.names[o.i]);
+    out.push(P(T('Industry lights up its surroundings in some places, not others.', 'Industri menerangi sekitarnya di sebagian tempat, tidak di tempat lain.'),
+      T(`Of ${LB.m} districts with industrial heat, ${bHH.length ? names(bHH) + ' added heat while their neighbours brightened' : 'none added heat with brightening neighbours'}; ${bHL.length ? names(bHL) + ' added heat without their neighbours following' : 'none added heat without their neighbours following'} (${cutTxt(LB)}).`,
+        `Dari ${LB.m} kabupaten dengan panas industri, ${bHH.length ? names(bHH) + ' panasnya naik dan tetangganya ikut terang' : 'tidak ada yang panasnya naik dengan tetangga ikut terang'}; ${bHL.length ? names(bHL) + ' panasnya naik tanpa diikuti tetangganya' : 'tidak ada yang panasnya naik tanpa diikuti tetangganya'} (${cutTxt(LB)}).`)));
+    const f = c.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), s = c.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
+    out.push(P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Fastest: ${names(f)}. Slowest: ${names(s)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(s)}.`)));
+    return { title: `${scopeName()} · ${perTxt(st)}`, body: out.join('') + `<p class="cv-hint">${T('Type a province or district above, or click the map or a dot, to rewrite this story for that place.', 'Ketik nama provinsi atau kabupaten di atas, atau klik peta atau titik, untuk menulis ulang cerita ini bagi wilayah itu.')}</p>` };
+  }
+  function storyProvince() {
+    const p = scope, c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1), out = [];
+    const mP = p.totB / p.totA, mN = c.totB / c.totA;
+    const sh0 = c.totA > 0 ? p.rows.reduce((s, r) => s + (c.rows.find(q => q.i === r.i) ? r.a : 0), 0) / c.totA : NaN;
+    const sh1 = c.totB > 0 ? p.rows.reduce((s, r) => s + (c.rows.find(q => q.i === r.i) ? r.b : 0), 0) / c.totB : NaN;
+    out.push(P(mP > mN ? T(`${provF} brightened faster than the country.`, `${provF} menjadi terang lebih cepat dari rata-rata nasional.`) : T(`${provF} brightened more slowly than the country.`, `${provF} menjadi terang lebih lambat dari rata-rata nasional.`),
+      T(`Its total light grew ×${fmt(mP, 2)} against ×${fmt(mN, 2)} for ${sel.size === ISL.length ? 'Indonesia' : 'the selected islands'}, so its share of the light went from ${fmt(sh0 * 100, 1)}% to ${fmt(sh1 * 100, 1)}%.`,
+        `Total cahayanya naik ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} untuk ${sel.size === ISL.length ? 'Indonesia' : 'pulau terpilih'}, sehingga porsinya dari seluruh cahaya bergeser dari ${fmt(sh0 * 100, 1)}% ke ${fmt(sh1 * 100, 1)}%.`)));
+    if (p.n >= 8 && isFinite(p.beta)) {
+      const pts = -p.beta * Math.log(10) * 100;
+      out.push(P(p.hi < 0 ? T(`Inside ${provF}, dim districts are catching up.`, `Di dalam ${provF}, kabupaten yang redup mengejar.`) : p.lo > 0 ? T(`Inside ${provF}, bright districts are pulling away.`, `Di dalam ${provF}, kabupaten yang terang makin menjauh.`) : T(`Inside ${provF}, catching up is not clear.`, `Di dalam ${provF}, pengejaran belum jelas.`),
+        T(`Across its ${p.n} districts beta is ${fmt(p.beta, 4)} (95% interval ${fmt(p.lo, 4)} to ${fmt(p.hi, 4)}), against ${fmt(c.beta, 4)} nationally${p.hi < 0 ? `: a district 10 times dimmer grew about ${fmt(pts, 1)} points a year faster, and half of the gap closes in about ${fmt(p.half, 0)} years` : ''}. ${p.n < 20 ? `With only ${p.n} districts this estimate is less stable than the national one.` : ''}`,
+          `Di ${p.n} kabupatennya beta ${fmt(p.beta, 4)} (interval 95% ${fmt(p.lo, 4)} sampai ${fmt(p.hi, 4)}), dibanding ${fmt(c.beta, 4)} secara nasional${p.hi < 0 ? `: kabupaten yang 10 kali lebih redup tumbuh sekitar ${fmt(pts, 1)} poin per tahun lebih cepat, dan separuh kesenjangan tertutup dalam sekitar ${fmt(p.half, 0)} tahun` : ''}. ${p.n < 20 ? `Dengan hanya ${p.n} kabupaten, angka ini kurang stabil dibanding angka nasional.` : ''}`)));
+    } else {
+      out.push(P(T('Too few districts for a convergence regression.', 'Kabupaten terlalu sedikit untuk regresi konvergensi.'), T(`${provF} has ${p.n} districts with light at both ends, so beta would be unstable. The spread measures below still apply.`, `${provF} punya ${p.n} kabupaten yang bercahaya di kedua ujung, jadi beta tidak stabil. Ukuran sebaran di bawah tetap berlaku.`)));
+    }
+    out.push(P(p.gin[b] < p.gin[a] ? T('Districts inside the province are becoming more alike.', 'Kabupaten di dalam provinsi makin mirip.') : T('Districts inside the province are not becoming more alike.', 'Kabupaten di dalam provinsi tidak makin mirip.'),
+      T(`Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])}, sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])}.`, `Gini ${fmt(p.gin[a])} → ${fmt(p.gin[b])}, sigma ${fmt(p.sig[a])} → ${fmt(p.sig[b])}.`)));
+    const inP = LU.list.filter(o => D.prov[o.i] === provF), grp = q => inP.filter(o => o.q === q).map(o => D.names[o.i]);
+    const parts = [['HH', T('hot spots', 'hot spot')], ['HL', T('fast among slow neighbours', 'cepat di antara tetangga yang lambat')], ['LH', T('slow among fast neighbours', 'lambat di antara tetangga yang cepat')], ['LL', T('cold spots', 'cold spot')]]
+      .map(([q, l]) => grp(q).length ? `${l}: ${names(grp(q))}` : null).filter(Boolean);
+    out.push(P(T('On the national cluster map,', 'Di peta klaster nasional,'), parts.length ? parts.join('; ') + ` (${cutTxt(LU)}).` : T(`none of its districts is a significant cluster at ${cutTxt(LU)}.`, `tidak ada kabupatennya yang menjadi klaster signifikan pada ${cutTxt(LU)}.`)));
+    const heat = p.rows.filter(r => r.h0 + r.h1 > 0).sort((x, y) => (y.h1 - y.h0) - (x.h1 - x.h0));
+    if (heat.length) {
+      const desc = heat.slice(0, 4).map(r => { const o = LB.by.get(r.i); return `${D.names[r.i]} (${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}${o && o.q !== 'ns' && o.q !== 'none' ? ', ' + lisaLabels(LB)[o.q].toLowerCase() : ''})`; });
+      out.push(P(T('Industrial heat.', 'Panas industri.'), T(`${heat.length} of its districts have industrial heat detections (a year, start → end): ${names(desc)}.`, `${heat.length} kabupatennya punya deteksi panas industri (per tahun, awal → akhir): ${names(desc)}.`)));
+    } else out.push(P(T('No industrial heat.', 'Tanpa panas industri.'), T('Satellites detected no smelters, flares or other steady industrial heat here in either period.', 'Satelit tidak mendeteksi smelter, flare, atau sumber panas industri tetap di sini pada kedua periode.')));
+    const f = p.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), s = p.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
+    out.push(P(T('Fastest and slowest in the province.', 'Tercepat dan terlambat di provinsi ini.'), T(`Fastest: ${names(f)}. Slowest: ${names(s)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(s)}.`)));
+    return { title: `${provF} · ${perTxt(st)}`, body: out.join('') + `<p class="cv-hint">${T('Click a district on the map or in the scatter to read its own story.', 'Klik satu kabupaten di peta atau grafik untuk membaca ceritanya sendiri.')}</p>` };
+  }
+  function storyDistrict() {
+    const c = ctx, st = c.st, i = dist, nm = D.names[i], out = [];
+    const r = c.rows.find(q => q.i === i);
+    if (!r) {
+      const why = c.dropped.includes(i) ? T('it had no measurable light at the start or end of the period', 'cahayanya nol di awal atau akhir periode') : T('it is not in the current selection (check the islands or the nickel option)', 'kabupaten ini tidak termasuk pilihan saat ini (periksa pulau atau opsi nikel)');
+      return { title: `${nm}, ${D.prov[i]}`, body: `<p>${T(`${nm} is not part of the calculation because ${why}.`, `${nm} tidak ikut dihitung karena ${why}.`)}</p>` };
+    }
+    const mult = r.b / r.a, byG = c.byGrowth, rank = byG.findIndex(q => q.i === i) + 1;
+    const pr = c.rows.filter(q => D.prov[q.i] === D.prov[i]).sort((x, y) => y.g - x.g), prk = pr.findIndex(q => q.i === i) + 1;
+    out.push(P(T(`Light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)}`, `Cahayanya ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)}`),
+      T(`(${pct(Math.exp(r.g) - 1)} a year, ${perTxt(st)}). That ranks ${rank} of ${c.n} districts and ${prk} of ${pr.length} in ${D.prov[i]}.`,
+        `(${pct(Math.exp(r.g) - 1)} per tahun, ${perTxt(st)}). Itu peringkat ${rank} dari ${c.n} kabupaten dan ${prk} dari ${pr.length} di ${D.prov[i]}.`)));
+    const m0 = median(c.rows.map(q => q.x)), m1 = median(c.rows.map(q => q.d1));
+    const g0 = r.x - m0, g1 = r.d1 - m1, below = g0 < 0;
+    const pctl = Math.round(100 * c.rows.filter(q => q.x < r.x).length / c.n);
+    const closing = Math.abs(g1) < Math.abs(g0), crossUp = g0 < 0 && g1 > 0, crossDown = g0 > 0 && g1 < 0;
+    let tail = '';
+    if (below && g1 < 0 && closing && !crossUp) { const rate = (Math.abs(g0) - Math.abs(g1)) / st.span; tail = T(` If that pace held, it would reach the median in about ${fmt(Math.abs(g1) / rate, 0)} years.`, ` Kalau lajunya bertahan, kabupaten ini mencapai median dalam sekitar ${fmt(Math.abs(g1) / rate, 0)} tahun.`); }
+    out.push(P(crossUp ? T('It overtook the typical district.', 'Ia menyalip kabupaten tipikal.') : crossDown ? T('It fell below the typical district.', 'Ia tergelincir di bawah kabupaten tipikal.') : closing ? (below ? T('It is closing the gap with the typical district.', 'Jaraknya dengan kabupaten tipikal menyempit.') : T('Its lead over the typical district is shrinking.', 'Keunggulannya atas kabupaten tipikal menyusut.')) : (below ? T('It is falling further behind the typical district.', 'Ia makin tertinggal dari kabupaten tipikal.') : T('It is pulling further ahead of the typical district.', 'Ia makin jauh di depan kabupaten tipikal.')),
+      T(`Its light per km² was ${ratioTxt(Math.exp(g0))} of the median district at the start (percentile ${pctl}) and ${ratioTxt(Math.exp(g1))} at the end.${tail}`,
+        `Cahaya per km²-nya ${ratioTxt(Math.exp(g0))} dari kabupaten median di awal (persentil ${pctl}) dan ${ratioTxt(Math.exp(g1))} di akhir.${tail}`)));
+    if (isFinite(c.beta)) {
+      const gh = c.alpha + c.beta * r.x, dlt = (r.g - gh) * 100;
+      out.push(P(Math.abs(dlt) < 1 ? T('It grew about as fast as its starting level predicts.', 'Pertumbuhannya kira-kira sesuai perkiraan dari tingkat awalnya.') : dlt > 0 ? T('It grew faster than its starting level predicts.', 'Ia tumbuh lebih cepat dari perkiraan tingkat awalnya.') : T('It grew more slowly than its starting level predicts.', 'Ia tumbuh lebih lambat dari perkiraan tingkat awalnya.'),
+        T(`The national convergence line expects ${fmt(gh * 100, 1)}% a year (log) for a district that started where ${nm} did; it grew ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} points ${dlt >= 0 ? 'above' : 'below'} the line.`,
+          `Garis konvergensi nasional memperkirakan ${fmt(gh * 100, 1)}% per tahun (log) untuk kabupaten yang mulai di titik yang sama dengan ${nm}; ${nm} tumbuh ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} poin ${dlt >= 0 ? 'di atas' : 'di bawah'} garis.`)));
+    }
+    const o = LU.by.get(i), nb = (LU.nb.get(i) || []).map(j => { const q = c.rows.find(z => z.i === j); return `${D.names[j]} (${q ? pct(Math.exp(q.g) - 1, 0) : '–'})`; });
+    if (o) out.push(P(T('Neighbours.', 'Tetangga.'), T(`On the cluster map, ${classText(LU, o.q, nm)} (p = ${fmt(o.p, 4)}; threshold ${cutTxt(LU)}). Its ${LU.k} nearest neighbours and their yearly growth: ${all(nb)}.`, `Di peta klaster, ${classText(LU, o.q, nm)} (p = ${fmt(o.p, 4)}; ambang ${cutTxt(LU)}). ${LU.k} tetangga terdekatnya dan pertumbuhan tahunannya: ${all(nb)}.`)));
+    const ob = LB.by.get(i);
+    if (r.h0 + r.h1 > 0) out.push(P(T('Industrial heat.', 'Panas industri.'), T(`Satellites recorded ${fmt(r.h0, 0)} industrial heat detections a year at the start and ${fmt(r.h1, 0)} at the end. ${ob && !ob.none ? 'On the industry map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
+      `Satelit mendeteksi ${fmt(r.h0, 0)} titik panas industri per tahun di awal dan ${fmt(r.h1, 0)} di akhir. ${ob && !ob.none ? 'Di peta industri, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`)));
+    else out.push(P(T('No industrial heat.', 'Tanpa panas industri.'), T('No smelters, flares or other steady industrial heat were detected here, so its light growth is not driven by a single large plant.', 'Tidak ada smelter, flare, atau sumber panas industri tetap yang terdeteksi, jadi pertumbuhan cahayanya tidak digerakkan oleh satu pabrik besar.')));
+    const notes = [];
+    if (D.nickel.includes(nm)) notes.push(T('it hosts a nickel-processing estate, whose furnaces are very bright', 'di sini ada kawasan pengolahan nikel yang tungkunya sangat terang'));
+    const q25 = c.rows.map(q => q.a).sort((x, y) => x - y)[Math.floor(c.n * .25)];
+    if (r.a <= q25) notes.push(T('its starting light was in the dimmest quarter, so the multiple can look large', 'cahaya awalnya termasuk seperempat paling redup, jadi kelipatannya bisa tampak besar'));
+    if (notes.length) out.push(P(T('Read with care:', 'Perlu hati-hati:'), names(notes) + '.'));
+    return { title: `${nm}, ${D.prov[i]}`, body: out.join('') };
+  }
+  function story() {
+    const s = dist >= 0 ? storyDistrict() : provF ? storyProvince() : storyNational();
+    $('cv-story-title').textContent = s.title;
+    $('cv-story-body').innerHTML = s.body;
+    lineChart($('cv-story-chart'), chartSeries(), 'index', true);
+    $('cv-story-cap').textContent = T(`Total light, ${ctx.st.y0} = 100 (log scale)`, `Total cahaya, ${ctx.st.y0} = 100 (skala log)`);
+    const pickTxt = dist >= 0 ? `${D.names[dist]} · ` : provF ? `${provF} · ` : '';
+    document.querySelectorAll('.cv-pick').forEach(e => e.innerHTML = pickTxt ? `${pickTxt}<a href="#cv-story">${T('read its story ↑', 'baca ceritanya ↑')}</a>` : '');
+  }
+
+  // ---------- focus controls ----------
+  function provList() { return [...new Set(D.prov)].sort((a, b) => a.localeCompare(b)); }
+  function fillFocus() {
+    const pv = provList();
+    $('cv-prov').innerHTML = `<option value="">${T('— All of Indonesia —', '— Seluruh Indonesia —')}</option>` + pv.map(p => `<option${p === provF ? ' selected' : ''}>${p}</option>`).join('');
+    $('cv-list').innerHTML = pv.map(p => `<option value="${p} (${T('province', 'provinsi')})">`).join('') +
+      D.names.map((n, i) => `<option value="${n} — ${D.prov[i]}">`).join('');
+    $('cv-q').value = dist >= 0 ? `${D.names[dist]} — ${D.prov[dist]}` : provF ? `${provF} (${T('province', 'provinsi')})` : '';
+  }
+  function resolve(q) {
+    q = (q || '').trim(); if (!q) return null;
+    const lc = q.toLowerCase().replace(/\s*\((province|provinsi)\)\s*$/, '');
+    const m = q.match(/^(.*) — (.*)$/);
+    if (m) { const i = D.names.findIndex((n, j) => n === m[1] && D.prov[j] === m[2]); if (i >= 0) return { t: 'd', i }; }
+    const pv = provList(), clean = s => s.toLowerCase().replace(/^(kabupaten|kab\.?|provinsi|prov\.?)\s+/, '');
+    const pExact = pv.find(p => p.toLowerCase() === lc || clean(p) === clean(lc));
+    const dExact = D.names.findIndex(n => n.toLowerCase() === lc || n.toLowerCase() === clean(lc));
+    if (/\((province|provinsi)\)\s*$/i.test(q) && pExact) return { t: 'p', p: pExact };
+    if (dExact >= 0 && !pExact) return { t: 'd', i: dExact };
+    if (pExact) return { t: 'p', p: pExact };
+    const pPart = pv.filter(p => p.toLowerCase().includes(clean(lc))), dPart = D.names.map((n, i) => [n, i]).filter(([n]) => n.toLowerCase().includes(clean(lc)));
+    if (dPart.length === 1 && !pPart.length) return { t: 'd', i: dPart[0][1] };
+    if (pPart.length === 1 && !dPart.length) return { t: 'p', p: pPart[0] };
+    if (dPart.length + pPart.length > 0) return { t: 'many', list: [...pPart, ...dPart.map(x => x[0])] };
+    return null;
+  }
+  function setFocus(f) {
+    if (!f) { provF = null; dist = -1; }
+    else if (f.t === 'p') { provF = f.p; dist = -1; }
+    else if (f.t === 'd') {
+      dist = f.i; if (provF && D.prov[f.i] !== provF) provF = null;
+      if (!sel.has(D.island[f.i])) { sel.add(D.island[f.i]); islands(); lisaKey = ''; }
+      if ($('cv-nickel').checked && D.nickel.includes(D.names[f.i])) { $('cv-nickel').checked = false; lisaKey = ''; }
+    }
+    $('cv-qmsg').textContent = '';
+    try { const u = new URL(location.href); if (dist >= 0) u.searchParams.set('w', D.names[dist]); else if (provF) u.searchParams.set('w', provF); else u.searchParams.delete('w'); history.replaceState(null, '', u); } catch (e) { }
+    if (!lisaKey) run(); else { scopeUpdate(); render(); }
+  }
+  function onSearch() {
+    const r = resolve($('cv-q').value);
+    if (!r) { $('cv-qmsg').textContent = T('No province or district by that name.', 'Tidak ada provinsi atau kabupaten dengan nama itu.'); return; }
+    if (r.t === 'many') { $('cv-qmsg').textContent = T(`Several matches: ${names(r.list)}. Pick one from the list.`, `Beberapa yang cocok: ${names(r.list)}. Pilih satu dari daftar.`); return; }
+    setFocus(r);
+  }
+
+  // ---------- render all ----------
   function opts() { root.querySelectorAll('option[data-en]').forEach(o => o.textContent = o.dataset[lang()]); }
   function render() {
-    opts();
-    kpis(); scatter(); map(); table();
-    lineChart($('cv-gini'), res.gin, 'Gini');
-    lineChart($('cv-sigma'), res.sig, 'Sigma');
-    $('cv-per').textContent = res.two ? `${res.y0}–${res.y0 + 1} → ${res.y1 - 1}–${res.y1}` : `${res.y0} → ${res.y1}`;
+    opts(); fillFocus();
+    kpis(); story(); scatter();
+    drawMap($('cv-map'), $('cv-maplegend'), LU);
+    drawMap($('cv-map2'), $('cv-maplegend2'), LB);
+    table();
+    const nat = provF ? [{ vals: ctx.gin, color: '#7d93a2', label: T('national', 'nasional'), dash: true }] : [];
+    lineChart($('cv-gini'), [{ vals: scope.gin, color: '#f4a259', label: scopeName() }, ...nat], 'Gini');
+    const nat2 = provF ? [{ vals: ctx.sig, color: '#7d93a2', label: T('national', 'nasional'), dash: true }] : [];
+    lineChart($('cv-sigma'), [{ vals: scope.sig, color: '#f4a259', label: scopeName() }, ...nat2], 'Sigma');
+    $('cv-bi-sum').textContent = T(`Moran's I (bivariate) = ${fmt(LB.I, 3)}, p ${LB.pI < 0.001 ? '< 0.001' : '= ' + fmt(LB.pI, 3)}; ${LB.m} districts with industrial heat tested.`, `Moran's I (bivariat) = ${fmt(LB.I, 3)}, p ${LB.pI < 0.001 ? '< 0,001' : '= ' + fmt(LB.pI, 3)}; ${LB.m} kabupaten dengan panas industri diuji.`);
   }
 
   function run() {
@@ -220,16 +485,12 @@
 
   function pick(e) {
     const el = e.target.closest('[data-i]'); if (!el) return;
-    const i = +el.dataset.i; hl = hl === i ? -1 : i;
-    scatter(); map();
-    const r = res.rows.find(q => q.i === hl);
-    $('cv-pick').innerHTML = hl < 0 ? '' : r ?
-      `<b>${D.names[hl]}</b> (${D.prov[hl]}) · ${T('light', 'cahaya')} ×${fmt(r.b / r.a, 2)} · ${T('growth', 'pertumbuhan')} ${fmt(r.g * 100, 1)}% ${T('a year', 'per tahun')}` + (res.bi ? ` · ${T('industrial heat detections a year', 'deteksi panas industri per tahun')} ${fmt(r.h0, 0)} → ${fmt(r.h1, 0)}` : '') + ((o => o && !o.none ? ` · LISA ${o.q === 'ns' ? T('not significant', 'tidak signifikan') : o.q}, p = ${fmt(o.p, 4)}` : '')(res.lisa.find(o => o.i === hl))) :
-      `<b>${D.names[hl]}</b> · ${T('not in this selection', 'tidak termasuk pilihan ini')}`;
+    const i = +el.dataset.i;
+    setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i });
   }
 
   fetch(root.dataset.src).then(r => r.json()).then(data => {
-    D = data;
+    D = data; parseBB();
     const ys = D.years;
     $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === 2013 ? ' selected' : ''}>${y}</option>`).join('');
     $('cv-end').innerHTML = ys.slice(1).map(y => `<option${y === 2025 ? ' selected' : ''}>${y}</option>`).join('');
@@ -238,11 +499,19 @@
       const b = e.target.closest('button'); if (!b) return;
       if (b.dataset.k === '*') sel = new Set(ISL);
       else if (sel.has(b.dataset.k) && sel.size > 1) sel.delete(b.dataset.k); else sel.add(b.dataset.k);
+      if (dist >= 0 && !sel.has(D.island[dist])) dist = -1;
+      if (provF && !D.names.some((n, i) => D.prov[i] === provF && sel.has(D.island[i]))) provF = null;
       islands(); run();
     };
     ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
-    ['cv-scatter', 'cv-map', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
-    document.addEventListener('langchange', () => { islands(); render(); if (hl >= 0) { const h = hl; hl = -1; pick({ target: { closest: () => ({ dataset: { i: h } }) } }); } });
+    ['cv-scatter', 'cv-map', 'cv-map2', 'cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    $('cv-q').addEventListener('change', onSearch);
+    $('cv-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onSearch(); } });
+    $('cv-go').onclick = onSearch;
+    $('cv-prov').onchange = e => setFocus(e.target.value ? { t: 'p', p: e.target.value } : null);
+    $('cv-clear').onclick = () => setFocus(null);
+    document.addEventListener('langchange', () => { islands(); if (ctx) render(); });
+    try { const w = new URL(location.href).searchParams.get('w'); const f = w && resolve(w); if (f && f.t !== 'many') { if (f.t === 'p') provF = f.p; else dist = f.i; } } catch (e) { }
     run();
-  }).catch(() => { $('cv-warn').textContent = 'Could not load data.'; });
+  }).catch(err => { $('cv-warn').textContent = 'Could not load data.'; console.error(err); });
 })();
