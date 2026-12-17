@@ -128,7 +128,8 @@ document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.datas
 let D=null,t=44,sel=-1,timer=null,layer,cellLayer,cache={};
 const map=L.map('map',{preferCanvas:false,zoomSnap:.25,minZoom:4,maxZoom:11,attributionControl:true}).fitBounds([[-11,95],[6,141]]);
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,attribution:'Esri'}).addTo(map);
-const canvas=L.canvas({padding:.3});
+map.createPane('fires');map.getPane('fires').style.zIndex=450;map.getPane('fires').style.pointerEvents='none';
+const canvas=L.canvas({padding:.3,pane:'fires'});
 
 function anomColor(v){ // v: log points*100 -> pct
  if(v==null)return null;const p=Math.exp(v/100)-1;const u=Math.max(-1,Math.min(1,p/0.6));
