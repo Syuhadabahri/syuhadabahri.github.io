@@ -590,3 +590,5 @@ a.app-card:hover { border-color: var(--sea); color: var(--ink); }
 .cv-code-btns button.btn { font: inherit; cursor: pointer; }
 .cv-pre { max-height: 560px; overflow: auto; background: #050d16; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0; }
 .cv-pre code { font: 12.5px/1.55 var(--mono); color: #cfe3ec; white-space: pre; }
+.fire-ntl iframe { height: 2360px; background: #07111c; }
+@media (max-width: 520px) { .fire-ntl iframe { height: 2500px; } }

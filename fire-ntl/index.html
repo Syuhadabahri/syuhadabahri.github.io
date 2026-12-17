@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire and night light, Indonesia 2012–2025</title>
+<meta name="claude:search" content="Interactive map of Indonesia comparing monthly night-time light with satellite fire and heat detections, 2012 to 2025, by district. Play through months, switch fire, industrial heat and volcano layers, and click a district for its time series. Also shows how fire density relates to light and how industrial heat growth tracks light growth.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07111c;--panel:#0d1f2f;--line:rgba(143,196,214,.18);--ink:#e8eef2;--soft:#b7c6d0;--muted:#7d93a2;--sun:#f4a259;--sea:#5fd4d0;--veg:#ffb347;--stat:#5fd4d0;--volc:#ff5d5d;--blue:#3d8fd1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;padding:18px}
+h1{font:700 1.7rem/1.2 'Space Grotesk',sans-serif;margin:0 0 6px}
+.lead{color:var(--soft);max-width:70ch;margin:0 0 14px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.lang button{background:transparent;color:var(--muted);border:1px solid var(--line);padding:4px 10px;border-radius:14px;cursor:pointer;font:600 .8rem Inter}
+.lang button.on{color:#1a1006;background:var(--sun);border-color:var(--sun)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:8px 0}
+.btn{background:var(--sun);color:#1a1006;border:0;border-radius:20px;padding:8px 16px;font:600 .9rem Inter;cursor:pointer}
+.chip{background:transparent;color:var(--soft);border:1px solid var(--line);border-radius:16px;padding:5px 11px;font:500 .82rem Inter;cursor:pointer}
+.chip:hover{border-color:var(--sea);color:var(--ink)}
+.chip.on{background:var(--panel);color:var(--ink);border-color:rgba(95,212,208,.6)}
+input[type=range]{accent-color:var(--sun)}
+#slider{flex:1;min-width:180px}
+#mon{font:700 1.35rem 'Space Grotesk';color:var(--sun);min-width:7.5em}
+label.ck{display:inline-flex;gap:6px;align-items:center;font-size:.86rem;color:var(--soft);cursor:pointer}
+label.ck i{width:11px;height:11px;border-radius:50%;display:inline-block}
+select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;height:34px;font:inherit;font-size:.85rem}
+#map{height:560px;border:1px solid var(--line);border-radius:12px;background:#050b12}
+.leaflet-container{background:#050b12;font:inherit}
+.leaflet-container img{max-width:none!important}
+.leaflet-tooltip{background:#0d1f2f;color:var(--ink);border:1px solid var(--line);box-shadow:none;font:13px Inter}
+.leaflet-tooltip:before{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;font-size:.8rem;color:var(--soft);margin:8px 0 2px}
+.ramp{width:180px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3d8fd1,#16324a 50%,#f4a259)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.status{font-size:.82rem;color:var(--muted);min-height:1.2em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}#map{height:440px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h2{font:600 1.02rem/1.35 Inter;margin:0 0 4px}
+.card p.sub{font-size:.84rem;color:var(--soft);margin:0 0 8px}
+svg{display:block;width:100%;height:auto}
+.ax{fill:var(--muted);font-size:11px}
+.gl{stroke:rgba(143,196,214,.12)}
+.tip{position:fixed;pointer-events:none;background:#0d1f2f;border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:12.5px;color:var(--ink);display:none;z-index:2000;max-width:260px}
+.wide{margin-top:14px}
+footer{margin-top:16px;font-size:.78rem;color:var(--muted)}
+footer a{color:var(--sea)}
+</style>
+</head>
+<body>
+<div class="top">
+  <div>
+    <h1 data-en="Fire, heat and night light in Indonesia, 2012–2025" data-id="Api, panas, dan cahaya malam di Indonesia, 2012–2025"></h1>
+    <p class="lead" data-en="Each district is coloured by how much brighter or dimmer it is than usual for that month and year. Dots are satellite heat detections: orange for vegetation fires, cyan for industrial heat (smelters, flares, plants), red for volcanoes. Press play, pick a story below, or click any district." data-id="Setiap kabupaten diwarnai menurut seberapa lebih terang atau redup dibanding biasanya untuk bulan dan tahun itu. Titik adalah deteksi panas satelit: oranye untuk kebakaran vegetasi, biru toska untuk panas industri (smelter, flare, pabrik), merah untuk gunung api. Tekan play, pilih cerita di bawah, atau klik kabupaten mana saja."></p>
+  </div>
+  <div class="lang"><button data-l="en">EN</button><button data-l="id">ID</button></div>
+</div>
+
+<div class="presets" id="presets"></div>
+
+<div class="bar">
+  <button class="btn" id="play">▶ Play</button>
+  <span id="mon">–</span>
+  <input type="range" id="slider" min="0" max="167" value="44" aria-label="Month">
+  <select id="speed" aria-label="Speed"><option value="900">Slow</option><option value="450" selected>Normal</option><option value="200">Fast</option></select>
+</div>
+<div class="bar">
+  <label class="ck"><input type="checkbox" id="L_light" checked><span data-en="Light anomaly" data-id="Anomali cahaya"></span></label>
+  <label class="ck"><input type="checkbox" id="L_veg" checked><i style="background:var(--veg)"></i><span data-en="Vegetation fire" data-id="Kebakaran vegetasi"></span></label>
+  <label class="ck"><input type="checkbox" id="L_stat" checked><i style="background:var(--stat)"></i><span data-en="Industrial heat" data-id="Panas industri"></span></label>
+  <label class="ck"><input type="checkbox" id="L_volc" checked><i style="background:var(--volc)"></i><span data-en="Volcano" data-id="Gunung api"></span></label>
+  <label class="ck"><input type="checkbox" id="L_night"><span data-en="Night detections only" data-id="Hanya deteksi malam"></span></label>
+</div>
+<div id="map"></div>
+<div class="legend">
+  <span data-en="Light vs usual:" data-id="Cahaya vs biasanya:"></span><span>−60%</span><span class="ramp"></span><span>+60%</span>
+  <span data-en="· grey = cloudy month, no clear view" data-id="· abu-abu = bulan berawan, tidak ada pengamatan jernih"></span><span data-en="· dot size = detections in a 0.1° cell (≈11 km) that month" data-id="· ukuran titik = jumlah deteksi di sel 0,1° (±11 km) bulan itu"></span>
+</div>
+<div class="status" id="status"></div>
+
+<div class="card wide">
+  <h2 id="dname" data-en="Click a district on the map" data-id="Klik satu kabupaten di peta"></h2>
+  <p class="sub" data-en="Top: light compared with what is usual for that district, month and year (%); gaps are cloudy months. Bottom: heat detections per month. Click the chart to jump to a month." data-id="Atas: cahaya dibanding yang biasa untuk kabupaten, bulan, dan tahun itu (%); bagian kosong = bulan berawan. Bawah: deteksi panas per bulan. Klik grafik untuk lompat ke bulan itu."></p>
+  <div id="series"></div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2 data-en="A little fire adds light, a lot of fire takes it away" data-id="Sedikit api menambah cahaya, banyak api justru memadamkannya"></h2>
+    <p class="sub" data-en="Light vs usual, by vegetation-fire detections per 1,000 km² in that district-month. Cloud-affected months removed. Bars: 95% interval from resampling districts." data-id="Cahaya vs biasanya, menurut jumlah deteksi kebakaran vegetasi per 1.000 km² di kabupaten-bulan itu. Bulan berawan dibuang. Garis: interval 95% dari pengambilan ulang kabupaten."></p>
+    <div id="smoke"></div>
+  </div>
+  <div class="card">
+    <h2 data-en="Where industrial heat grew, light grew" data-id="Di mana panas industri tumbuh, cahaya ikut tumbuh"></h2>
+    <p class="sub" data-en="71 districts with industrial heat. Horizontal: change in industrial heat detections, 2013–14 to 2024–25. Vertical: multiple of night light. Cyan: industrial heat that appeared after 2014. Click a dot." data-id="71 kabupaten dengan panas industri. Mendatar: perubahan deteksi panas industri, 2013–14 ke 2024–25. Tegak: kelipatan cahaya malam. Biru toska: panas industri yang baru muncul setelah 2014. Klik titik."></p>
+    <div id="scatter"></div>
+  </div>
+</div>
+
+<footer>
+  <span data-en="Data:" data-id="Data:"></span>
+  <a href="https://firms.modaps.eosdis.nasa.gov/" target="_blank" rel="noopener">NASA FIRMS VIIRS S-NPP 375 m (VNP14IMGT)</a>,
+  <a href="https://doi.org/10.25442/hku.31321315" target="_blank" rel="noopener">MVNL monthly VIIRS-like night lights (Cheng et al.)</a>.
+  <span data-en="Light anomaly = log light minus the district's mean for that year and for that calendar month. Fire data in" data-id="Anomali cahaya = log cahaya dikurangi rata-rata kabupaten itu untuk tahun tersebut dan untuk bulan kalender tersebut. Data titik api di"></span>
+  <a href="https://github.com/Syuhadabahri/Data" target="_blank" rel="noopener">github.com/Syuhadabahri/Data</a>.
+</footer>
+<div class="tip" id="tip"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+let lang=(new URLSearchParams(location.search).get('lang')||'en')==='id'?'id':'en';
+const T=(en,id)=>lang==='id'?id:en;
+const nf=(x,d=0)=>x.toLocaleString(lang==='id'?'id-ID':'en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const MON={en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],id:['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des']};
+const monLabel=ym=>{const [y,m]=ym.split('-');return MON[lang][+m-1]+' '+y};
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-en]').forEach(e=>{if(e.id==='dname'&&sel>=0)return;e.textContent=e.dataset[lang]});
+ document.querySelectorAll('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+ $('speed').options[0].text=T('Slow','Lambat');$('speed').options[2].text=T('Fast','Cepat');
+ presets();playLabel();if(D){draw();series();smoke();scatter();}}
+document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;applyLang()});
+
+let D=null,t=44,sel=-1,timer=null,layer,cellLayer,cache={};
+const map=L.map('map',{preferCanvas:false,zoomSnap:.25,minZoom:4,maxZoom:11,attributionControl:true}).fitBounds([[-11,95],[6,141]]);
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,attribution:'Esri'}).addTo(map);
+const canvas=L.canvas({padding:.3});
+
+function anomColor(v){ // v: log points*100 -> pct
+ if(v==null)return null;const p=Math.exp(v/100)-1;const u=Math.max(-1,Math.min(1,p/0.6));
+ const a=u<0?[61,143,209]:[244,162,89],m=[22,50,74],k=Math.abs(u);
+ return `rgb(${m.map((c,i)=>Math.round(c+(a[i]-c)*k)).join(',')})`}
+
+function drawDistricts(){
+ if(layer)layer.remove();
+ const feats=D.names.map((n,i)=>({type:'Feature',properties:{i},geometry:{type:'MultiPolygon',coordinates:D.geo[i].map(r=>[r])}}));
+ layer=L.geoJSON({type:'FeatureCollection',features:feats},{style:()=>({weight:.4,color:'#0a1622',fillOpacity:.85,fillColor:'#16324a'}),
+  onEachFeature:(f,l)=>{l.on('click',()=>select(f.properties.i));l.on('mouseover',e=>{l.setStyle({weight:1.6,color:'#fff'});tipDistrict(f.properties.i,e)});l.on('mouseout',()=>{l.setStyle({weight:f.properties.i===sel?2:.4,color:f.properties.i===sel?'#fff':'#0a1622'});hideTip()});l.on('mousemove',e=>moveTip(e.originalEvent))}}).addTo(map);
+}
+function draw(){
+ const on=$('L_light').checked;
+ layer.eachLayer(l=>{const i=l.feature.properties.i,c=anomColor(D.resid[i][t]);
+  l.setStyle({fillColor:on?(c||'#3b4048'):'#16324a',fillOpacity:on?.85:.25,weight:i===sel?2:.4,color:i===sel?'#fff':'#0a1622'})});
+ $('mon').textContent=monLabel(D.months[t]);$('slider').value=t;
+ drawCells();series();
+}
+async function getCells(ym){if(cache[ym])return cache[ym];try{const r=await fetch(`cells/${ym}.json`);cache[ym]=r.ok?await r.json():[]}catch(e){cache[ym]=[]}return cache[ym]}
+async function drawCells(){
+ const ym=D.months[t];$('status').textContent=T('Loading fires…','Memuat titik api…');
+ const rows=await getCells(ym);if(D.months[t]!==ym)return;
+ if(cellLayer)cellLayer.remove();cellLayer=L.layerGroup().addTo(map);
+ const sv=$('L_veg').checked,ss=$('L_stat').checked,so=$('L_volc').checked,night=$('L_night').checked;
+ let shown=0,tot={v:0,s:0,o:0};
+ for(const [x,y,n,st,vo,nt,frp] of rows){
+  const veg=n-st-vo;tot.v+=veg;tot.s+=st;tot.o+=vo;
+  let kind=st>n/2?'s':vo>n/2?'o':'v';
+  if((kind==='v'&&!sv)||(kind==='s'&&!ss)||(kind==='o'&&!so))continue;
+  const cnt=night?nt:n;if(!cnt)continue;
+  const col=kind==='s'?'#5fd4d0':kind==='o'?'#ff5d5d':'#ffb347';
+  L.circleMarker([y,x],{renderer:canvas,radius:Math.min(14,1.6+Math.sqrt(cnt)*0.9),weight:0,fillColor:col,fillOpacity:kind==='v'?.55:.9,interactive:false}).addTo(cellLayer);shown++}
+ $('status').textContent=T(`${monLabel(ym)}: ${nf(tot.v)} vegetation-fire, ${nf(tot.s)} industrial-heat and ${nf(tot.o)} volcano detections in Indonesia.`,
+  `${monLabel(ym)}: ${nf(tot.v)} deteksi kebakaran vegetasi, ${nf(tot.s)} panas industri, dan ${nf(tot.o)} gunung api di Indonesia.`);
+ // prefetch next
+ if(t+1<D.months.length)getCells(D.months[t+1]);
+}
+function sumFires(i,k){return (D.veg[i][k]||0)+(D.stat[i][k]||0)+(D.volc[i][k]||0)}
+const tip=$('tip');
+function tipDistrict(i,e){const v=D.resid[i][t];tip.innerHTML=`<b>${D.names[i]}</b><br>${D.prov[i]}<br>${T('Light vs usual','Cahaya vs biasanya')}: ${v==null?'–':(v>=0?'+':'')+nf((Math.exp(v/100)-1)*100)+'%'}<br>${T('Heat detections','Deteksi panas')}: ${nf(sumFires(i,t))}`;tip.style.display='block';moveTip(e.originalEvent)}
+function moveTip(ev){tip.style.left=Math.min(innerWidth-270,ev.clientX+14)+'px';tip.style.top=(ev.clientY+14)+'px'}
+function hideTip(){tip.style.display='none'}
+
+function select(i,zoom){sel=i;draw();$('dname').textContent=`${D.names[i]} · ${D.prov[i]}`;
+ if(zoom){const b=L.latLngBounds(D.geo[i].flat().map(([x,y])=>[y,x]));map.fitBounds(b.pad(.6))}}
+function series(){
+ const el=$('series');if(sel<0){el.innerHTML='';return}
+ const i=sel,W=900,H=260,l=46,r=12,top=10,h1=120,gap=26,h2=70,N=D.months.length;
+ const X=k=>l+(W-l-r)*k/(N-1);
+ const pv=D.resid[i].map(v=>v==null?null:(Math.exp(v/100)-1)*100),ok=pv.filter(v=>v!=null);
+ const lo=Math.max(-80,Math.min(-20,...ok)),hi=Math.min(120,Math.max(20,...ok));
+ const Y=v=>top+h1*(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo);
+ let s='';
+ [lo,0,hi].forEach(v=>{s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"${v===0?' stroke-dasharray="3 3"':''}/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${v>0?'+':''}${nf(v)}%</text>`});
+ let d='',pen=false;pv.forEach((v,k)=>{if(v==null){pen=false;return}d+=(pen?'L':'M')+X(k).toFixed(1)+' '+Y(v).toFixed(1);pen=true});
+ s+=`<path d="${d}" fill="none" stroke="#f4a259" stroke-width="1.6"/>`;
+ pv.forEach((v,k)=>{if(v!=null)s+=`<circle cx="${X(k).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="1.8" fill="#f4a259"/>`});
+ const fz=D.months.map((_,k)=>[D.veg[i][k]||0,D.stat[i][k]||0,D.volc[i][k]||0]),fmax=Math.max(1,...fz.map(a=>a[0]+a[1]+a[2]));
+ const b0=top+h1+gap,BY=v=>b0+h2-h2*Math.sqrt(v/fmax),bw=Math.max(1,(W-l-r)/N-1);
+ fz.forEach(([v,st,vo],k)=>{let acc=0;[[v,'#ffb347'],[st,'#5fd4d0'],[vo,'#ff5d5d']].forEach(([c,col])=>{if(!c)return;const y1=BY(acc+c),y0=BY(acc);s+=`<rect x="${X(k)-bw/2}" y="${y1}" width="${bw}" height="${Math.max(.8,y0-y1)}" fill="${col}"/>`;acc+=c})});
+ s+=`<text x="${l-6}" y="${b0+8}" text-anchor="end" class="ax">${nf(fmax)}</text><text x="${l-6}" y="${b0+h2}" text-anchor="end" class="ax">0</text>`;
+ D.months.forEach((m,k)=>{if(m.endsWith('-01')&&(+m.slice(0,4))%2===0)s+=`<text x="${X(k)}" y="${H-4}" text-anchor="middle" class="ax">${m.slice(0,4)}</text>`});
+ s+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${b0+h2}" stroke="#fff" stroke-opacity=".6"/>`;
+ s+=`<rect x="${l}" y="0" width="${W-l-r}" height="${H}" fill="transparent" id="hit"/>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+ const svg=el.querySelector('svg'),hit=el.querySelector('#hit');
+ const kOf=ev=>{const p=svg.getBoundingClientRect(),x=(ev.clientX-p.left)*W/p.width;return Math.max(0,Math.min(N-1,Math.round((x-l)/(W-l-r)*(N-1))))};
+ hit.addEventListener('click',ev=>{stop();t=kOf(ev);draw()});
+ hit.addEventListener('mousemove',ev=>{const k=kOf(ev),v=pv[k];tip.innerHTML=`<b>${monLabel(D.months[k])}</b><br>${T('Light vs usual','Cahaya vs biasanya')}: ${v==null?'–':(v>=0?'+':'')+nf(v)+'%'}<br><span style="color:#ffb347">■</span> ${nf(fz[k][0])} · <span style="color:#5fd4d0">■</span> ${nf(fz[k][1])} · <span style="color:#ff5d5d">■</span> ${nf(fz[k][2])}`;tip.style.display='block';moveTip(ev)});
+ hit.addEventListener('mouseleave',hideTip);
+}
+function smoke(){
+ const S=D.smoke,W=520,H=300,l=48,r=10,top=14,b=46,n=S.length;
+ const lo=-22,hi=5,X=k=>l+(W-l-r)*(k+.5)/n,Y=v=>top+(H-top-b)*(hi-v)/(hi-lo);
+ let s='';[-20,-15,-10,-5,0,5].forEach(v=>s+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"${v===0?' stroke="#7d93a2" stroke-dasharray="3 3"':''}/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" class="ax">${v>0?'+':''}${v}%</text>`);
+ S.forEach((d,k)=>{const col=d.pct>=0?'#f4a259':'#3d8fd1';
+  s+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(d.lo)}" y2="${Y(d.hi)}" stroke="${col}" stroke-width="2" opacity=".6"/><circle cx="${X(k)}" cy="${Y(d.pct)}" r="6" fill="${col}" data-k="${k}"/>`;
+  s+=`<text x="${X(k)}" y="${H-b+16}" text-anchor="middle" class="ax">${d.bin.replace('1000+','1000+').replace('–','–')}</text>`});
+ s+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" class="ax">${T('vegetation-fire detections per 1,000 km² in the month','deteksi kebakaran vegetasi per 1.000 km² dalam sebulan')}</text>`;
+ $('smoke').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+ $('smoke').querySelectorAll('circle').forEach(c=>{c.style.cursor='default';c.onmousemove=ev=>{const d=S[+c.dataset.k];tip.innerHTML=`<b>${d.bin}</b> ${T('per 1,000 km²','per 1.000 km²')}<br>${T('Light vs usual','Cahaya vs biasanya')}: ${d.pct>0?'+':''}${nf(d.pct,1)}% (95%: ${nf(d.lo,1)} … ${nf(d.hi,1)})<br>${nf(d.n)} ${T('district-months','kabupaten-bulan')}, ${nf(d.districts)} ${T('districts','kabupaten')}`;tip.style.display='block';moveTip(ev)};c.onmouseleave=hideTip})}
+function scatter(){
+ const S=D.scatter,W=520,H=300,l=48,r=12,top=12,b=40;
+ const xs=S.map(d=>Math.log10((d[2]+1)/(d[1]+1))),ys=S.map(d=>Math.log10(Math.max(.2,d[3])));
+ const x0=-3,x1=3.2,y0=-.5,y1=2.1,X=v=>l+(W-l-r)*(v-x0)/(x1-x0),Y=v=>top+(H-top-b)*(y1-v)/(y1-y0);
+ let s='';[-3,-2,-1,0,1,2,3].forEach(v=>s+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top}" y2="${H-b}" class="gl"/><text x="${X(v)}" y="${H-b+15}" text-anchor="middle" class="ax">${v===0?'×1':(v>0?'×'+nf(10**v):'÷'+nf(10**-v))}</text>`);
+ [0.5,1,2,5,10,30,100].forEach(v=>{const lv=Math.log10(v);s+=`<line x1="${l}" x2="${W-r}" y1="${Y(lv)}" y2="${Y(lv)}" class="gl"/><text x="${l-6}" y="${Y(lv)+4}" text-anchor="end" class="ax">×${nf(v,v<1?1:0)}</text>`});
+ S.forEach((d,k)=>{const on=d[0]===sel;s+=`<circle cx="${X(Math.max(x0,Math.min(x1,xs[k])))}" cy="${Y(ys[k])}" r="${on?7:4.5}" fill="${d[1]<1&&d[2]>=5?'#5fd4d0':'#b7c6d0'}" fill-opacity="${on?1:.75}" stroke="${on?'#fff':'none'}" stroke-width="2" data-k="${k}"/>`});
+ s+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" class="ax">${T('change in industrial heat detections (log)','perubahan deteksi panas industri (log)')}</text>`;
+ $('scatter').innerHTML=`<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;
+ $('scatter').querySelectorAll('circle').forEach(c=>{const d=S[+c.dataset.k];c.style.cursor='pointer';
+  c.onmousemove=ev=>{tip.innerHTML=`<b>${D.names[d[0]]}</b><br>${T('Industrial heat / year','Panas industri / tahun')}: ${nf(d[1],1)} → ${nf(d[2],1)}<br>${T('Night light','Cahaya malam')}: ×${nf(d[3],1)}`;tip.style.display='block';moveTip(ev)};
+  c.onmouseleave=hideTip;c.onclick=()=>{select(d[0],true);scatter()}})}
+
+const PRE=[
+ {en:'Haze, Sep 2015',id:'Kabut asap, Sep 2015',m:'2015-09',b:[[-5.5,98],[3,119]],d:'Ogan Komering Ilir'},
+ {en:'Central Kalimantan, Oct 2015',id:'Kalimantan Tengah, Okt 2015',m:'2015-10',b:[[-3.8,111.5],[-0.3,115.6]],d:'Pulang Pisau'},
+ {en:'Fires, Sep 2019',id:'Kebakaran, Sep 2019',m:'2019-09',b:[[-5.5,98],[3,119]],d:'Kapuas'},
+ {en:'Nickel: Morowali',id:'Nikel: Morowali',m:'2025-06',b:[[-3.6,120.8],[-1.3,123.6]],d:'Morowali',heat:true},
+ {en:'Nickel: Halmahera',id:'Nikel: Halmahera',m:'2025-06',b:[[-1.9,126.6],[1.2,129.2]],d:'Halmahera Tengah',heat:true},
+ {en:'Sinabung volcano',id:'Gunung Sinabung',m:'2015-06',b:[[2.6,97.8],[3.6,98.9]],d:'Karo'},
+ {en:'A calm month',id:'Bulan tenang',m:'2021-03',b:[[-11,95],[6,141]],d:null}];
+function presets(){$('presets').innerHTML=PRE.map((p,k)=>`<button class="chip" data-k="${k}">${p[lang]}</button>`).join('');
+ $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.k];stop();t=D.months.indexOf(p.m);
+  if(p.heat){$('L_veg').checked=false;$('L_stat').checked=true}else{$('L_veg').checked=true}
+  map.flyToBounds(p.b,{duration:.8});if(p.d){const i=D.names.indexOf(p.d);sel=i;$('dname').textContent=`${D.names[i]} · ${D.prov[i]}`}else{sel=-1}draw();scatter();
+  $('presets').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))})}
+function playLabel(){$('play').textContent=timer?T('❚❚ Pause','❚❚ Jeda'):'▶ Play'}
+function stop(){if(timer){clearInterval(timer);timer=null;playLabel()}}
+$('play').onclick=()=>{if(timer){stop();return}timer=setInterval(()=>{t=(t+1)%D.months.length;draw()},+$('speed').value);playLabel()};
+$('speed').onchange=()=>{if(timer){stop();$('play').click()}};
+$('slider').oninput=e=>{stop();t=+e.target.value;draw()};
+['L_light','L_veg','L_stat','L_volc','L_night'].forEach(id=>$(id).onchange=draw);
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;$('slider').max=D.months.length-1;drawDistricts();applyLang();draw();smoke();scatter()});
+applyLang();
+})();
+</script>
+</body>
+</html>
