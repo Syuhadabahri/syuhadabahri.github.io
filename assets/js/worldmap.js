@@ -250,6 +250,8 @@
     // bendera pengunjung
     gVis = gRoot.append('g').attr('class', 'visitors');
     var gv = gVis.selectAll('g').data(vpins).join('g').attr('class', 'vpin');
+    gv.append('line').attr('class', 'vpin-pole');
+    gv.append('circle').attr('class', 'vpin-base');
     gv.append('rect').attr('class', 'vpin-frame');
     gv.append('image').attr('href', function (d) { return flagUrl(d.country); }).attr('preserveAspectRatio', 'none')
       .on('mousemove', function (e, d) { showTip(e, esc(d.name || T('anon')), 'vp', T('from') + ' ' + esc(ccName(d.country)) + (d.at ? ' · ' + new Date(d.at).toLocaleDateString(lang() === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')); })
@@ -284,19 +286,21 @@
   function flagBox(sel, d, w) {
     var p = visible(d.lon, d.lat) ? projection([d.lon, d.lat]) : null;
     if (!p) { sel.style('display', 'none'); return; }
-    var W = px(w), H = W * 0.75, x = p[0] - W / 2, y = p[1] - H - px(3);
+    var W = px(w), H = W * 0.72, pole = W * 1.25, x = p[0] + px(0.7), y = p[1] - pole;
     sel.style('display', null);
-    sel.select('rect').attr('x', x - px(1)).attr('y', y - px(1)).attr('width', W + px(2)).attr('height', H + px(2)).attr('stroke-width', px(1));
+    sel.select('line').attr('x1', p[0]).attr('y1', p[1]).attr('x2', p[0]).attr('y2', y - px(1.5)).attr('stroke-width', px(1.3));
+    sel.select('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', px(1.9));
+    sel.select('rect').attr('x', x).attr('y', y).attr('width', W).attr('height', H).attr('stroke-width', px(0.6));
     sel.select('image').attr('x', x).attr('y', y).attr('width', W).attr('height', H);
-    sel.select('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', px(2));
   }
   function placeFlags() {
-    if (gVis) gVis.selectAll('g.vpin').each(function (d) { flagBox(d3.select(this), d, k >= CITY_ZOOM ? 18 : 14); });
+    if (gVis) gVis.selectAll('g.vpin').each(function (d) { flagBox(d3.select(this), d, k >= CITY_ZOOM ? 20 : 16); });
     if (gDraft) {
       gDraft.selectAll('*').remove();
       if (draft) {
         var g = gDraft.append('g').attr('class', 'vpin draft');
-        g.append('circle');
+        g.append('line').attr('class', 'vpin-pole');
+        g.append('circle').attr('class', 'vpin-base');
         g.append('rect').attr('class', 'vpin-frame');
         if (draft.country) g.append('image').attr('href', flagUrl(draft.country)).attr('preserveAspectRatio', 'none');
         flagBox(g, draft, 22);

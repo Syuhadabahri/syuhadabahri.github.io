@@ -741,8 +741,11 @@ ul.cv-limits li { margin: 6px 0; }
 .vp-actions { display: flex; gap: 8px; }
 .vp-msg { margin: 0; font-size: .82rem; color: var(--sea); min-height: 1em; }
 .vpin image { cursor: pointer; }
-.vpin-frame { fill: none; stroke: #fff; }
-.vpin.draft circle { fill: var(--sun, #f4a259); }
+.vpin-pole { stroke: #e8eef2; stroke-linecap: round; }
+.vpin-base { fill: #e8eef2; stroke: #07131f; stroke-width: .6; }
+.vpin-frame { fill: rgba(255,255,255,.15); stroke: rgba(7,19,31,.6); }
+.vpin image { filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.5)); }
+.vpin.draft .vpin-pole, .vpin.draft .vpin-base { stroke: var(--sun, #f4a259); fill: var(--sun, #f4a259); }
 .vpin.draft .vpin-frame { stroke: var(--sun, #f4a259); stroke-dasharray: 3 2; }
 .vp-list { margin: 22px 0; }
 .vp-list .chips img { vertical-align: -1px; border-radius: 1px; }
