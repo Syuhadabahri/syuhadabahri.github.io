@@ -9,7 +9,7 @@ intro: "Are Indonesia's dim districts catching up with the bright ones? Pick a p
 intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih provinsi atau kabupaten, dan halaman ini menjelaskannya untukmu."
 ---
 
-<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=5">
+<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=6">
 
 <section class="cv-intro cv-intro-short">
   <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025.</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025.</span></p>
@@ -22,8 +22,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <button type="button" class="cv-btn ghost" id="cv-clear"><span class="l-en">All of Indonesia</span><span class="l-id">Seluruh Indonesia</span></button>
   <p class="cv-try"><span class="l-en">Try:</span><span class="l-id">Coba:</span>
     <button type="button" class="cv-chip" data-try="Morowali — Sulawesi Tengah">Morowali <small><span class="l-en">nickel</span><span class="l-id">nikel</span></small></button>
-    <button type="button" class="cv-chip" data-try="Sorong — Papua Barat Daya">Sorong <small>KEK</small></button>
-    <button type="button" class="cv-chip" data-try="Kendal — Jawa Tengah">Kendal <small>KEK</small></button>
+    <button type="button" class="cv-chip" data-try="Sorong — Papua Barat Daya">Sorong <small><span class="l-en">slowing</span><span class="l-id">melambat</span></small></button>
+    <button type="button" class="cv-chip" data-try="Kendal — Jawa Tengah">Kendal <small><span class="l-en">Java</span><span class="l-id">Jawa</span></small></button>
     <button type="button" class="cv-chip" data-try="Kota Administrasi Jakarta Pusat — DKI Jakarta">Jakarta Pusat <small><span class="l-en">already bright</span><span class="l-id">sudah terang</span></small></button>
     <button type="button" class="cv-chip" data-try="Papua Barat Daya (provinsi)">Papua Barat Daya <small><span class="l-en">province</span><span class="l-id">provinsi</span></small></button>
   </p>
@@ -35,8 +35,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <p><span class="l-en">This page asks one question: <b>are the districts that were dim catching up with the bright ones?</b> Economists call this convergence. Every number is recalculated in your browser for 514 districts and cities, 2012–2025.</span><span class="l-id">Halaman ini mengajukan satu pertanyaan: <b>apakah kabupaten yang dulu redup mengejar kabupaten yang terang?</b> Ekonom menyebutnya konvergensi. Semua angka dihitung ulang di browser untuk 514 kabupaten/kota, 2012–2025.</span></p>
   <ol class="cv-how">
     <li><b><span class="l-en">Pick a place.</span><span class="l-id">Pilih wilayah.</span></b> <span class="l-en">Type a province or district below, choose a province from the list, or click a district on the map or a dot in the chart.</span><span class="l-id">Ketik nama provinsi atau kabupaten di bawah, pilih provinsi dari daftar, atau klik kabupaten di peta atau titik di grafik.</span></li>
-    <li><b><span class="l-en">Follow the six steps.</span><span class="l-id">Ikuti enam tahapnya.</span></b> <span class="l-en">Each step explains what it measures, then describes what it finds for your place: where light grew, whether it is catching up, whether the gap is narrowing, whether industry is involved, who leads, and what happened around Special Economic Zones (KEK).</span><span class="l-id">Setiap tahap menjelaskan apa yang diukurnya, lalu menjabarkan temuannya untuk wilayahmu: di mana cahaya tumbuh, apakah ia mengejar, apakah jaraknya menyempit, apakah industri ikut berperan, siapa yang memimpin, dan apa yang terjadi di sekitar Kawasan Ekonomi Khusus (KEK).</span></li>
-    <li><b><span class="l-en">Read the conclusion.</span><span class="l-id">Baca kesimpulannya.</span></b> <span class="l-en">The last tab puts all six steps together into one explanation.</span><span class="l-id">Tab terakhir menyatukan keenam tahap menjadi satu penjelasan utuh.</span></li>
+    <li><b><span class="l-en">Follow the five steps.</span><span class="l-id">Ikuti lima tahapnya.</span></b> <span class="l-en">Each step explains what it measures, then describes what it finds for your place: where light grew, whether it is catching up, whether the gap is narrowing, whether industry is involved, and who leads.</span><span class="l-id">Setiap tahap menjelaskan apa yang diukurnya, lalu menjabarkan temuannya untuk wilayahmu: di mana cahaya tumbuh, apakah ia mengejar, apakah jaraknya menyempit, apakah industri ikut berperan, dan siapa yang memimpin.</span></li>
+    <li><b><span class="l-en">Read the conclusion.</span><span class="l-id">Baca kesimpulannya.</span></b> <span class="l-en">The last tab puts all five steps together into one explanation.</span><span class="l-id">Tab terakhir menyatukan kelima tahap menjadi satu penjelasan utuh.</span></li>
     <li><b><span class="l-en">Change the settings.</span><span class="l-id">Ubah pengaturan.</span></b> <span class="l-en">Period, islands and data version. Every step follows.</span><span class="l-id">Periode, pulau, dan versi data. Semua tahap ikut berubah.</span></li>
   </ol>
   <details class="cv-gloss"><summary><span class="l-en">Key terms</span><span class="l-id">Istilah penting</span></summary>
@@ -71,7 +71,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b> <button type="button" class="cv-link cv-back" id="cv-back" hidden></button></p>
 <div class="cv-cmp" id="cv-cmpwrap" hidden>
-  <label><span class="l-en">Compare with</span><span class="l-id">Bandingkan dengan</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Kendal, Batang, Kota Batam…"></label>
+  <label><span class="l-en">Compare with</span><span class="l-id">Bandingkan dengan</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Kendal, Batang, Morowali…"></label>
   <datalist id="cv-dlist"></datalist>
   <button type="button" class="cv-btn ghost" id="cv-cgo"><span class="l-en">Compare</span><span class="l-id">Bandingkan</span></button>
   <button type="button" class="cv-link" id="cv-cclear" hidden><span class="l-en">× remove comparison</span><span class="l-id">× hapus pembanding</span></button>
@@ -90,7 +90,6 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <button type="button" role="tab" data-tab="gap"><span class="cv-num sm">3</span><span class="l-en">Gap</span><span class="l-id">Kesenjangan</span></button>
   <button type="button" role="tab" data-tab="ind"><span class="cv-num sm">4</span><span class="l-en">Industry</span><span class="l-id">Industri</span></button>
   <button type="button" role="tab" data-tab="who"><span class="cv-num sm">5</span><span class="l-en">Who</span><span class="l-id">Siapa</span></button>
-  <button type="button" role="tab" data-tab="kek"><span class="cv-num sm">6</span>KEK</button>
   <button type="button" role="tab" data-tab="story"><span class="cv-num sm cv-fin">✓</span><span class="l-en">Conclusion</span><span class="l-id">Kesimpulan</span></button>
 </nav>
 
@@ -114,8 +113,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
         <option value="0.01">p &lt; 0.01</option>
         <option value="fdr" data-en="FDR 5% (multiple tests)" data-id="FDR 5% (uji berganda)">FDR 5% (multiple tests)</option>
       </select></label>
-    <label class="cv-check"><input type="checkbox" id="cv-kekshow" checked> <span class="l-en">Mark KEK districts</span><span class="l-id">Tandai kabupaten KEK</span></label>
   </div>
+  <div class="cv-zoom"></div>
   <div id="cv-map" class="cv-map"></div>
   <div class="cv-legend" id="cv-maplegend"></div>
   <p class="cv-pick"></p>
@@ -126,10 +125,15 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <section class="cv-panel cv-card" data-panel="beta" role="tabpanel" hidden>
   <h3><span class="l-en">2 · Do dim districts grow faster?</span><span class="l-id">2 · Apakah yang redup tumbuh lebih cepat?</span></h3>
   <div class="cv-twocol">
-  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">This is beta convergence. Each dot is a district: how bright it was at the start (left to right) and how fast it grew (bottom to top). If the white line slopes down, districts that started dim grew faster, so the gap is closing. The steeper the slope, the faster it closes. With a province selected, the dashed line shows the national slope for comparison.</span><span class="l-id">Ini konvergensi beta. Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Kalau garis putih menurun, kabupaten yang awalnya redup tumbuh lebih cepat, jadi kesenjangan menutup. Makin curam garisnya, makin cepat menutupnya. Saat provinsi dipilih, garis putus-putus menunjukkan kemiringan nasional sebagai pembanding.</span></p></div>
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">This is beta convergence. Each dot is a district: how bright it was at the start (left to right) and how fast it grew (bottom to top). If the white line slopes down, districts that started dim grew faster, so the gap is closing. The steeper the slope, the faster it closes. With a province selected, the dashed line shows the national slope for comparison. The play button moves the dots year by year, and the chart below recomputes beta for each five-year window.</span><span class="l-id">Ini konvergensi beta. Setiap titik adalah satu kabupaten: seberapa terang di awal (kiri ke kanan) dan seberapa cepat tumbuh (bawah ke atas). Kalau garis putih menurun, kabupaten yang awalnya redup tumbuh lebih cepat, jadi kesenjangan menutup. Makin curam garisnya, makin cepat menutupnya. Saat provinsi dipilih, garis putus-putus menunjukkan kemiringan nasional sebagai pembanding. Tombol putar menggerakkan titik-titik dari tahun ke tahun, dan grafik di bawahnya menghitung ulang beta untuk tiap jendela lima tahun.</span></p></div>
   <div class="cv-find" id="cv-find-beta"></div>
   </div>
-  <div class="cv-narrow"><div id="cv-scatter"></div><div class="cv-legend" id="cv-legend"></div></div>
+  <div class="cv-narrow"><div id="cv-scatter"></div><div class="cv-legend" id="cv-legend"></div>
+  <div class="cv-time"><button type="button" class="cv-btn ghost" id="cv-play">▶</button><input type="range" id="cv-year" step="1" aria-label="Year"><b id="cv-yearlab"></b></div>
+  <p class="cv-note" id="cv-time-cap"></p>
+  <h4><span class="l-en">Beta in five-year windows</span><span class="l-id">Beta per jendela lima tahun</span></h4>
+  <div id="cv-roll"></div>
+  <p class="cv-note" id="cv-roll-cap"></p></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Beta describes the average district. Is the distance between districts actually shrinking?</span><span class="l-id">Beta menggambarkan kabupaten rata-rata. Apakah jarak antarkabupaten benar-benar menyempit?</span></p>
   <button type="button" class="cv-next" data-go="gap"><span class="l-en">Next: 3 · Is the gap narrowing? →</span><span class="l-id">Berikutnya: 3 · Apakah jaraknya menyempit? →</span></button>
@@ -138,7 +142,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <section class="cv-panel cv-card" data-panel="gap" role="tabpanel" hidden>
   <h3><span class="l-en">3 · Is the gap narrowing?</span><span class="l-id">3 · Apakah jaraknya menyempit?</span></h3>
   <div class="cv-twocol">
-  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Dim districts can grow faster and the gap can still stay wide. Here we measure the gap directly, year by year. The Gini runs from 0 (light spread equally across districts) to 1 (all light in one district). Sigma is the spread of light per km². Lines that fall mean districts are becoming more alike (sigma convergence).</span><span class="l-id">Kabupaten yang redup bisa tumbuh lebih cepat, tapi jaraknya tetap lebar. Di sini jaraknya diukur langsung, tahun demi tahun. Gini bernilai 0 (cahaya tersebar merata di semua kabupaten) sampai 1 (semua cahaya di satu kabupaten). Sigma adalah sebaran cahaya per km². Garis yang turun berarti kabupaten makin mirip (konvergensi sigma).</span></p></div>
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Dim districts can grow faster and the gap can still stay wide. Here we measure the gap directly, year by year. The Gini runs from 0 (light spread equally across districts) to 1 (all light in one district). Sigma is the spread of light per km². Lines that fall mean districts are becoming more alike (sigma convergence). The table below splits districts into four equal groups by light per km² at the start and at the end, and shows how many moved between groups.</span><span class="l-id">Kabupaten yang redup bisa tumbuh lebih cepat, tapi jaraknya tetap lebar. Di sini jaraknya diukur langsung, tahun demi tahun. Gini bernilai 0 (cahaya tersebar merata di semua kabupaten) sampai 1 (semua cahaya di satu kabupaten). Sigma adalah sebaran cahaya per km². Garis yang turun berarti kabupaten makin mirip (konvergensi sigma). Tabel di bawahnya membagi kabupaten menjadi empat kelompok sama besar menurut cahaya per km² di awal dan di akhir, lalu menunjukkan berapa yang berpindah kelompok.</span></p></div>
   <div class="cv-find" id="cv-find-gap"></div>
   </div>
   <div class="cv-grid2">
@@ -151,6 +155,9 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
       <div id="cv-sigma"></div>
     </div>
   </div>
+  <h4><span class="l-en">Who moved between groups: districts by quarter of light density</span><span class="l-id">Siapa berpindah kelompok: kabupaten menurut seperempat kepadatan cahaya</span></h4>
+  <div class="cv-scrollx"><table class="cv-table cv-trans" id="cv-trans"></table></div>
+  <p class="cv-note" id="cv-trans-cap"></p>
   <p class="cv-note"><span class="l-en">Shaded band = chosen period. Dry years can look brighter overall; see <a href="{{ '/articles/2026/fire-smoke-and-night-light/' | relative_url }}">fire, smoke and night light</a>.</span><span class="l-id">Pita terang = periode yang dipilih. Tahun kering bisa tampak lebih terang secara umum; lihat <a href="{{ '/articles/2026/api-asap-dan-cahaya-malam/' | relative_url }}">api, asap, dan cahaya malam</a>.</span></p>
   <p class="cv-bridge"><span class="l-en">If the gap is narrowing and growth clusters, what sits inside the clusters? One candidate is industry.</span><span class="l-id">Kalau jaraknya menyempit dan pertumbuhan mengelompok, apa yang ada di dalam klaster itu? Salah satu kandidatnya adalah industri.</span></p>
   <button type="button" class="cv-next" data-go="ind"><span class="l-en">Next: 4 · Does industry light up its surroundings? →</span><span class="l-id">Berikutnya: 4 · Apakah industri menerangi sekitarnya? →</span></button>
@@ -162,6 +169,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">NASA's fire satellites also see steady heat from smelters, gas flares and plants. This map compares the change in a district's industrial heat with the light growth of its neighbours (bivariate LISA). Orange: industry grew and the neighbours brightened. Pale orange: industry grew but the neighbours did not follow. Only the districts with industrial heat are tested.</span><span class="l-id">Satelit api NASA juga menangkap panas tetap dari smelter, flare gas, dan pabrik. Peta ini membandingkan perubahan panas industri suatu kabupaten dengan pertumbuhan cahaya tetangganya (LISA bivariat). Oranye: industrinya tumbuh dan tetangganya ikut terang. Oranye pucat: industrinya tumbuh tapi tetangganya tidak ikut. Hanya kabupaten yang punya panas industri yang diuji.</span></p></div>
   <div class="cv-find" id="cv-find-ind"></div>
   </div>
+  <div class="cv-zoom"></div>
   <div id="cv-map2" class="cv-map"></div>
   <div class="cv-legend" id="cv-maplegend2"></div>
   <p class="cv-note" id="cv-bi-sum"></p>
@@ -180,21 +188,6 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     <div><h4><span class="l-en">Fastest growth</span><span class="l-id">Tumbuh paling cepat</span></h4><table class="cv-table" id="cv-top"></table></div>
     <div><h4><span class="l-en">Slowest growth</span><span class="l-id">Tumbuh paling lambat</span></h4><table class="cv-table" id="cv-bot"></table></div>
   </div>
-  <p class="cv-pick"></p>
-  <button type="button" class="cv-next" data-go="kek"><span class="l-en">Next: 6 · Did light change after a KEK? →</span><span class="l-id">Berikutnya: 6 · Apakah cahaya berubah setelah KEK? →</span></button>
-</section>
-
-<section class="cv-panel cv-card" data-panel="kek" role="tabpanel" hidden>
-  <h3><span class="l-en">6 · Did light change after a KEK was set up?</span><span class="l-id">6 · Apakah cahaya berubah setelah KEK ditetapkan?</span></h3>
-  <div class="cv-twocol">
-  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Special Economic Zones (KEK) were designated by government regulation in different years, from 2012 to 2025. For each KEK district we compare yearly light growth before and after the designation year, and set that change against the change in non-KEK districts over the same years. The nearest neighbours get the same test, to see whether light spills over. This is a descriptive comparison, not proof of cause: KEKs are not placed at random.</span><span class="l-id">Kawasan Ekonomi Khusus (KEK) ditetapkan lewat Peraturan Pemerintah pada tahun yang berbeda-beda, dari 2012 sampai 2025. Untuk tiap kabupaten KEK, pertumbuhan cahaya tahunan sebelum dan sesudah tahun penetapan dibandingkan, lalu perubahannya disandingkan dengan perubahan kabupaten non-KEK pada tahun-tahun yang sama. Tetangga terdekatnya diuji dengan cara yang sama untuk melihat apakah cahayanya merembes (spillover). Ini perbandingan deskriptif, bukan bukti sebab-akibat: KEK tidak ditempatkan secara acak.</span></p></div>
-  <div class="cv-find" id="cv-find-kek"></div>
-  </div>
-  <div class="cv-controls cv-inline"><label>KEK <select id="cv-kek-sel"></select></label></div>
-  <div class="cv-narrow"><div id="cv-kek-chart"></div><p class="cv-note" id="cv-kek-cap"></p></div>
-  <h4><span class="l-en">All KEK districts: yearly light growth before and after designation</span><span class="l-id">Semua kabupaten KEK: pertumbuhan cahaya tahunan sebelum dan sesudah penetapan</span></h4>
-  <div class="cv-scrollx"><table class="cv-table cv-kek-table" id="cv-kek-tab"></table></div>
-  <p class="cv-note"><span class="l-en">Growth is the trend (least-squares slope of log light per year), so a single odd year does not decide the result. “Before” runs from 2014 to the designation year, “after” from the designation year to 2025, each with at least three years; 2012 and 2013 are left out because several districts (Sorong among them) show implausibly low values in those years. “Change vs non-KEK” is the district’s change in growth minus the median change among non-KEK districts in the selection. Neighbours are the nearest districts by map centroid (same number as in step 1). Districts with several KEKs use the first year. Years from each KEK’s government regulation (PP).</span><span class="l-id">Pertumbuhan dihitung sebagai tren (kemiringan kuadrat terkecil dari log cahaya per tahun), jadi satu tahun yang janggal tidak menentukan hasil. “Sebelum” dihitung dari 2014 sampai tahun penetapan, “sesudah” dari tahun penetapan sampai 2025, masing-masing minimal tiga tahun; 2012 dan 2013 tidak dipakai karena beberapa kabupaten (termasuk Sorong) menunjukkan nilai yang terlalu rendah untuk masuk akal di tahun-tahun itu. “Perubahan vs non-KEK” adalah perubahan pertumbuhan kabupaten itu dikurangi median perubahan kabupaten non-KEK dalam pilihan. Tetangga adalah kabupaten terdekat menurut titik tengah peta (jumlahnya sama dengan tahap 1). Kabupaten dengan beberapa KEK memakai tahun pertama. Tahun diambil dari Peraturan Pemerintah (PP) tiap KEK.</span></p>
   <p class="cv-pick"></p>
   <button type="button" class="cv-next" data-go="story"><span class="l-en">Next: the conclusion →</span><span class="l-id">Berikutnya: kesimpulan →</span></button>
 </section>
@@ -263,4 +256,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=10" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=11" defer></script>

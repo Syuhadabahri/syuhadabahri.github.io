@@ -702,3 +702,14 @@ ul.cv-limits li { margin: 6px 0; }
 .cv-scrollx { overflow-x: auto; }
 .cv-small { font-size: .8rem !important; color: #7d93a2 !important; }
 .cv-stip .cv-stip-k { color: #ffd166; font-size: .78rem; }
+.cv-zoom { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 6px 0 8px; font-size: .85rem; }
+.cv-zoom .cv-chip { padding: 4px 10px; font-size: .8rem; }
+.cv-time { display: flex; align-items: center; gap: 10px; margin: 10px 0 2px; }
+.cv-time input[type=range] { flex: 1; accent-color: #f4a259; min-height: 32px; }
+.cv-time #cv-play { min-width: 96px; }
+.cv-time b { color: var(--sun); font-variant-numeric: tabular-nums; min-width: 96px; text-align: right; }
+.cv-yearbig { font-size: 22px; font-weight: 700; fill: rgba(232,238,242,.55); }
+.cv-trans { max-width: 720px; text-align: center; }
+.cv-trans th { font-weight: 500; color: #8fa3b1; }
+.cv-trans td.cv-diag { font-weight: 700; color: var(--ink); }
+.cv-trans td.cv-me { outline: 2px solid #f4a259; outline-offset: -2px; }

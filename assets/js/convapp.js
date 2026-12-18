@@ -29,8 +29,8 @@
   const LISA_COL = { HH: '#f4a259', LL: '#3d8fd1', HL: '#f9d3ab', LH: '#9cc9ea', ns: '#18364d', none: '#0f2233' };
 
   let D, sel = new Set(ISL), provF = null, dist = -1, ctx = null, scope = null, LU = null, LB = null, lisaKey = '', BB = [];
-  let KD = new Map(), cmp = -1, KEKR = null, kekSel = -1;
-  const CMP_COL = '#e879f9', KEK_COL = '#ffd166';
+  let cmp = -1, tYear = null, playT = null, zoomK = '', lastPT = 'mouse', armed = -1, ROLL = null, TM = null;
+  const CMP_COL = '#e879f9', MARK_COL = '#ffd166';
 
   // ---------- helpers ----------
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -204,7 +204,7 @@
     const y0 = mn - pad, y1 = mx + pad;
     const X = i => l + (W - l - r) * i / (ys.length - 1), Y = x => t + (H - t - bt) * (y1 - x) / (y1 - y0);
     const a = ys.indexOf(ctx.st.y0), b = ys.indexOf(ctx.st.y1);
-    let s = opt.mark ? `<line x1="${X(ys.indexOf(opt.mark))}" x2="${X(ys.indexOf(opt.mark))}" y1="${t}" y2="${H - bt}" stroke="${KEK_COL}" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${X(ys.indexOf(opt.mark)) + 4}" y="${t + 10}" class="cv-ax" fill="${KEK_COL}">KEK ${opt.mark}</text>` : `<rect x="${X(a)}" y="${t}" width="${X(b) - X(a)}" height="${H - t - bt}" fill="rgba(95,212,208,.07)"/>`;
+    let s = opt.mark ? `<line x1="${X(ys.indexOf(opt.mark))}" x2="${X(ys.indexOf(opt.mark))}" y1="${t}" y2="${H - bt}" stroke="${MARK_COL}" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${X(ys.indexOf(opt.mark)) + 4}" y="${t + 10}" class="cv-ax" fill="${MARK_COL}">${opt.markLabel || opt.mark}</text>` : `<rect x="${X(a)}" y="${t}" width="${X(b) - X(a)}" height="${H - t - bt}" fill="rgba(95,212,208,.07)"/>`;
     if (idxMode) {
       const nice = []; for (let e = -2; e <= 6; e++) [1, 2, 5].forEach(m => nice.push(m * 10 ** e));
       let tk = nice.filter(t => Math.log10(t) >= y0 && Math.log10(t) <= y1);
@@ -237,7 +237,7 @@
     const q = best.q, mult = q.b / q.a, c = scope;
     let dev = '';
     if (isFinite(c.beta)) { const d = (q.g - (c.alpha + c.beta * q.x)) * 100; dev = `<span>${fmt(Math.abs(d), 1)} ${T('pts', 'poin')} ${d >= 0 ? T('above the line', 'di atas garis') : T('below the line', 'di bawah garis')}</span>`; }
-    tip.innerHTML = `<b>${D.names[q.i]}</b><span class="cv-stip-p">${D.prov[q.i]}</span><span>${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(mult, mult < 1 ? 2 : 1)}</span>${dev}${KD.has(q.i) ? `<span class="cv-stip-k">${kekLabel(q.i)}</span>` : ''}<em>${T('click to analyse this district', 'klik untuk menganalisis kabupaten ini')}</em>`;
+    tip.innerHTML = `<b>${D.names[q.i]}</b><span class="cv-stip-p">${D.prov[q.i]}</span><span>${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(mult, mult < 1 ? 2 : 1)}</span>${dev}<em>${hint()}</em>`;
     showTip(tip, e);
   }
   function showTip(tip, e) {
@@ -256,15 +256,22 @@
     let cls = o ? (o.none ? T('no industrial heat (not tested)', 'tanpa panas industri (tidak diuji)') : `${lisaLabels(L)[o.q]} · p = ${fmt(o.p, 4)}`) : T('not in this selection', 'tidak termasuk pilihan ini');
     let line = q ? `${T('Growth', 'Pertumbuhan')} ${pct(Math.exp(q.g) - 1)}/${T('yr', 'thn')} · ×${fmt(q.b / q.a, q.b < q.a ? 2 : 1)}` : '';
     if (bi && q && q.h0 + q.h1 > 0) line += `<br>${T('Industrial heat', 'Panas industri')} ${fmt(q.h0, 0)} → ${fmt(q.h1, 0)}`;
-    tip.innerHTML = `<b>${D.names[i]}</b><span class="cv-stip-p">${D.prov[i]}</span><span>${cls}</span>${line ? `<span>${line}</span>` : ''}${KD.has(i) ? `<span class="cv-stip-k">${kekLabel(i)}</span>` : ''}<em>${T('click to analyse this district', 'klik untuk menganalisis kabupaten ini')}</em>`;
+    tip.innerHTML = `<b>${D.names[i]}</b><span class="cv-stip-p">${D.prov[i]}</span><span>${cls}</span>${line ? `<span>${line}</span>` : ''}<em>${hint()}</em>`;
     showTip(tip, e);
   }
-  function mapLeave() { if (mHov) mHov.classList.remove('cv-hov'); mHov = null; $('cv-stip').hidden = true; }
-  function scLeave() { hov = -1; $('cv-stip').hidden = true; const g = $('cv-scatter').querySelector('.cv-hring'); if (g) g.remove(); }
+  const hint = () => lastPT === 'touch' ? T('tap again to analyse this district', 'ketuk lagi untuk menganalisis kabupaten ini') : T('click to analyse this district', 'klik untuk menganalisis kabupaten ini');
+  function mapLeave(e) { if (e && e.pointerType === 'touch') return; if (mHov) mHov.classList.remove('cv-hov'); mHov = null; $('cv-stip').hidden = true; }
+  function scLeave(e) { if (e && e.pointerType === 'touch') return; hov = -1; $('cv-stip').hidden = true; const g = $('cv-scatter').querySelector('.cv-hring'); if (g) g.remove(); }
   function scatter() {
-    const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, rows = scope.rows;
+    const W = 520, H = 400, l = 52, r = 14, t = 14, bt = 40, st = ctx.st;
+    const tm = tYear != null && tYear < st.y1, gAt = (q, y) => { const v = D[st.data][q.i][D.years.indexOf(y)]; return v > 0 ? (Math.log(v / D.area[q.i]) - q.x) / (y - (st.two ? st.y0 + 0.5 : st.y0)) : NaN; };
+    const rows = tm ? scope.rows.map(q => ({ ...q, g: gAt(q, tYear) })).filter(q => isFinite(q.g)) : scope.rows;
     if (!rows.length) { $('cv-scatter').innerHTML = ''; return; }
-    const xs = rows.map(q => q.x), gs = rows.map(q => q.g);
+    let fit = { alpha: scope.alpha, beta: scope.beta };
+    if (tm && rows.length >= 3) { const mx = mean(rows.map(q => q.x)), my = mean(rows.map(q => q.g)); let a = 0, b = 0; rows.forEach(q => { a += (q.x - mx) ** 2; b += (q.x - mx) * (q.g - my); }); fit = { beta: b / a, alpha: my - b / a * mx }; }
+    const xs = scope.rows.map(q => q.x);
+    let gs = rows.map(q => q.g);
+    if (tYear != null) { const all = []; for (let y = timeMin(); y <= st.y1; y++) scope.rows.forEach(q => { const g = y === st.y1 ? q.g : gAt(q, y); if (isFinite(g)) all.push(g); }); all.sort((a, b) => a - b); gs = [all[Math.floor(all.length * .01)], all[Math.ceil(all.length * .99) - 1]]; }
     const x0 = Math.min(...xs), x1 = Math.max(...xs), g0 = Math.min(...gs), g1 = Math.max(...gs);
     const px = (x1 - x0) * 0.06 || .5, pg = (g1 - g0) * 0.08 || .02;
     const X = v => l + (W - l - r) * (v - x0 + px) / (x1 - x0 + 2 * px), Y = v => t + (H - t - bt) * (g1 + pg - v) / (g1 - g0 + 2 * pg);
@@ -276,21 +283,123 @@
     s += `<text x="${l}" y="${H - 4}" class="cv-ax cv-ax-plain">← ${T('almost dark', 'hampir gelap')}</text><text x="${W - r}" y="${H - 4}" text-anchor="end" class="cv-ax cv-ax-plain">${T('very bright', 'sangat terang')} →</text>`;
     s += `<text transform="translate(12 ${(t + H - bt) / 2}) rotate(-90)" text-anchor="middle" class="cv-ax">${T('Growth per year', 'Pertumbuhan per tahun')}</text>`;
     s += `<defs><clipPath id="cv-clip"><rect x="${l}" y="${t}" width="${W - l - r}" height="${H - t - bt}"/></clipPath></defs><g clip-path="url(#cv-clip)">`;
-    if (provF && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
+    if (provF && !tm && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
     SP = [];
     rows.forEach(q => {
       const on = q.i === dist, cx = X(q.x), cy = Y(q.g);
       SP.push({ x: cx, y: cy, q });
-      const isC = q.i === cmp, isK = kekShow() && KD.has(q.i);
-      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${on || isC ? 7 : (provF ? 5 : isK ? 4.4 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on || isC ? .85 : .35}" stroke="${on ? '#fff' : isC ? CMP_COL : isK ? KEK_COL : 'none'}" stroke-width="${on || isC ? 2 : 1.4}" data-i="${q.i}"></circle>`;
+      const isC = q.i === cmp;
+      s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${on || isC ? 7 : (provF ? 5 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on || isC ? .85 : .35}" stroke="${on ? '#fff' : isC ? CMP_COL : 'none'}" stroke-width="2" data-i="${q.i}"></circle>`;
     });
-    if (isFinite(scope.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(scope.alpha + scope.beta * (x0 - px))}" y2="${Y(scope.alpha + scope.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
+    if (isFinite(fit.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(fit.alpha + fit.beta * (x0 - px))}" y2="${Y(fit.alpha + fit.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
     s += '</g>';
+    if (tm) s += `<text x="${W - r - 6}" y="${t + 26}" text-anchor="end" class="cv-yearbig">${st.y0} → ${tYear}</text>`;
     $('cv-scatter').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+    timeUI(fit, rows.length);
     $('cv-legend').innerHTML = (provF ? `<span><i style="background:#fff"></i>${provF}</span><span><i style="background:#7d93a2"></i>${T('national line', 'garis nasional')}</span>` :
       ISL.filter(k => sel.has(k)).map(k => `<span><i style="background:${ISL_COL[k]}"></i>${islName(k)}</span>`).join('')) +
-      (kekShow() ? `<span><i style="background:transparent;border:1.5px solid ${KEK_COL};border-radius:50%"></i>${T('KEK district', 'kabupaten KEK')}</span>` : '') +
       (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL};border-radius:50%"></i>${D.names[cmp]}</span>` : '');
+  }
+
+
+  // ---------- time slider ----------
+  function timeMin() { return ctx.st.y0 + 2; }
+  function timeUI(fit, n) {
+    const sl = $('cv-year'); if (!sl) return;
+    const st = ctx.st, y = tYear == null ? st.y1 : tYear;
+    sl.min = timeMin(); sl.max = st.y1; sl.value = y;
+    $('cv-yearlab').textContent = `${st.y0} → ${y}`;
+    $('cv-time-cap').textContent = T(`Growth from ${st.y0} to ${y}, per year. White line: beta ${fmt(fit.beta, 4)} (${n} districts).${y < st.y1 ? ` At the end of the period beta is ${fmt(scope.beta, 4)}.` : ''} Early years move more because the period is short.`,
+      `Pertumbuhan dari ${st.y0} sampai ${y}, per tahun. Garis putih: beta ${fmt(fit.beta, 4)} (${n} kabupaten).${y < st.y1 ? ` Di akhir periode beta ${fmt(scope.beta, 4)}.` : ''} Tahun-tahun awal bergerak lebih liar karena periodenya pendek.`);
+    $('cv-play').innerHTML = playT ? T('❚❚ Pause', '❚❚ Jeda') : T('▶ Play', '▶ Putar');
+  }
+  function stopPlay() { if (playT) { clearInterval(playT); playT = null; } }
+  function play() {
+    if (playT) { stopPlay(); scatter(); return; }
+    const st = ctx.st; if (tYear == null || tYear >= st.y1) tYear = timeMin();
+    playT = setInterval(() => { if (tYear >= ctx.st.y1) { stopPlay(); tYear = null; scatter(); return; } tYear++; scatter(); }, 900);
+    scatter();
+  }
+
+  // ---------- rolling beta ----------
+  function rollRun() {
+    const st = ctx.st, L = 5, out = [];
+    for (let a = st.y0; a + L <= D.years[D.years.length - 1]; a++) {
+      const r = stats(scope.idx, { ...st, y0: a, y1: a + L, span: st.two ? L - 1 : L });
+      if (isFinite(r.beta)) out.push({ a, b: a + L, beta: r.beta, lo: r.lo, hi: r.hi });
+    }
+    return out;
+  }
+  function rollDraw() {
+    const el = $('cv-roll'); if (!el) return;
+    const R = ROLL; if (!R || R.length < 2) { el.innerHTML = ''; $('cv-roll-cap').textContent = T('Too few years or districts for moving windows.', 'Tahun atau kabupaten terlalu sedikit untuk jendela bergulir.'); return; }
+    const W = 520, H = 210, l = 56, r = 24, t = 14, bt = 34;
+    const v = R.flatMap(o => [o.lo, o.hi, 0]), mn = Math.min(...v), mx = Math.max(...v), pd = (mx - mn) * .1;
+    const X = k => l + (W - l - r) * (R.length === 1 ? .5 : k / (R.length - 1)), Y = x => t + (H - t - bt) * (mx + pd - x) / (mx - mn + 2 * pd);
+    let s = '';
+    for (let k = 0; k <= 3; k++) { const val = mn - pd + (mx - mn + 2 * pd) * k / 3; s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(val, 3)}</text>`; }
+    s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
+    s += `<polygon points="${R.map((o, k) => `${X(k)},${Y(o.hi)}`).join(' ')} ${R.map((o, k) => `${X(k)},${Y(o.lo)}`).reverse().join(' ')}" fill="rgba(244,162,89,.18)"/>`;
+    s += `<polyline fill="none" stroke="#f4a259" stroke-width="2.2" points="${R.map((o, k) => `${X(k)},${Y(o.beta)}`).join(' ')}"/>`;
+    R.forEach((o, k) => { s += `<circle cx="${X(k)}" cy="${Y(o.beta)}" r="3.2" fill="#f4a259"><title>${o.a}–${o.b}: beta ${fmt(o.beta, 4)} (95% ${fmt(o.lo, 4)} … ${fmt(o.hi, 4)})</title></circle>`; if (k % (R.length > 8 ? 2 : 1) === 0) s += `<text x="${X(k)}" y="${H - 12}" text-anchor="middle" class="cv-ax">’${String(o.a).slice(2)}–${String(o.b).slice(2)}</text>`; });
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="rolling beta">${s}</svg><div class="cv-legend"><span><i style="background:#f4a259"></i>beta</span><span><i style="background:rgba(244,162,89,.35)"></i>${T('95% interval', 'interval 95%')}</span></div>`;
+    $('cv-roll-cap').textContent = rollText();
+  }
+  function rollText() {
+    const R = ROLL; if (!R || R.length < 2) return '';
+    const lo = R.reduce((a, b) => b.beta < a.beta ? b : a), hi = R.reduce((a, b) => b.beta > a.beta ? b : a), k = R.filter(o => o.hi < 0).length;
+    const f = R[0], z = R[R.length - 1];
+    return T(`Catching up was fastest in ${lo.a}–${lo.b} (beta ${fmt(lo.beta, 4)}) and slowest in ${hi.a}–${hi.b} (${fmt(hi.beta, 4)}). ${k} of ${R.length} five-year windows have a 95% interval below zero. First window ${f.a}–${f.b}: ${fmt(f.beta, 4)}; last window ${z.a}–${z.b}: ${fmt(z.beta, 4)}.`,
+      `Pengejaran paling cepat pada ${lo.a}–${lo.b} (beta ${fmt(lo.beta, 4)}) dan paling lambat pada ${hi.a}–${hi.b} (${fmt(hi.beta, 4)}). ${k} dari ${R.length} jendela lima tahun punya interval 95% di bawah nol. Jendela pertama ${f.a}–${f.b}: ${fmt(f.beta, 4)}; jendela terakhir ${z.a}–${z.b}: ${fmt(z.beta, 4)}.`);
+  }
+
+  // ---------- quartile transitions ----------
+  function transRun() {
+    const c = ctx, q = (arr, v) => v <= arr[0] ? 0 : v <= arr[1] ? 1 : v <= arr[2] ? 2 : 3;
+    const cut = a => { const s2 = a.slice().sort((x, y) => x - y), n = s2.length; return [s2[Math.floor(n * .25)], s2[Math.floor(n * .5)], s2[Math.floor(n * .75)]]; };
+    const c0 = cut(c.rows.map(r => r.x)), c1 = cut(c.rows.map(r => r.d1));
+    const M = [0, 1, 2, 3].map(() => [0, 0, 0, 0]), who = new Map();
+    scope.rows.forEach(r => { const a = q(c0, r.x), b = q(c1, r.d1); M[a][b]++; who.set(r.i, [a, b]); });
+    return { M, who, n: scope.rows.length };
+  }
+  const QN = k => [T('Q1 dimmest', 'Q1 paling redup'), 'Q2', 'Q3', T('Q4 brightest', 'Q4 paling terang')][k];
+  function transDraw() {
+    const el = $('cv-trans'); if (!el || !TM) return;
+    const { M, who } = TM, me = dist >= 0 ? who.get(dist) : null;
+    el.innerHTML = `<tr><th>${T(`${ctx.st.y0} ↓ · ${ctx.st.y1} →`, `${ctx.st.y0} ↓ · ${ctx.st.y1} →`)}</th>${[0, 1, 2, 3].map(k => `<th>${QN(k)}</th>`).join('')}<th>n</th></tr>` +
+      M.map((row, a) => { const n = row.reduce((x, y) => x + y, 0); return `<tr><th>${QN(a)}</th>${row.map((v, b) => { const p = n ? v / n : 0; return `<td class="${a === b ? 'cv-diag' : ''}${me && me[0] === a && me[1] === b ? ' cv-me' : ''}" style="background:rgba(95,212,208,${(p * .55).toFixed(2)})">${n ? fmt(p * 100, 0) + '%' : '–'}</td>`; }).join('')}<td class="cv-dim">${n}</td></tr>`; }).join('');
+    $('cv-trans-cap').textContent = transText();
+  }
+  function transText() {
+    if (!TM || !TM.n) return '';
+    const { M, who } = TM, rs = M.map(r => r.reduce((x, y) => x + y, 0)), stay = k => rs[k] ? M[k][k] / rs[k] : NaN;
+    const up1 = rs[0] ? (rs[0] - M[0][0]) / rs[0] : NaN, moved = 1 - M.reduce((s2, r, k) => s2 + r[k], 0) / TM.n;
+    let t = T(`${fmt(stay(0) * 100, 0)}% of the districts in the dimmest quarter in ${ctx.st.y0} were still there in ${ctx.st.y1}; ${fmt(up1 * 100, 0)}% climbed at least one quarter. In the brightest quarter ${fmt(stay(3) * 100, 0)}% stayed. Overall ${fmt(moved * 100, 0)}% of districts changed quarter.`,
+      `${fmt(stay(0) * 100, 0)}% kabupaten di seperempat paling redup pada ${ctx.st.y0} masih di sana pada ${ctx.st.y1}; ${fmt(up1 * 100, 0)}% naik paling tidak satu kelompok. Di seperempat paling terang, ${fmt(stay(3) * 100, 0)}% bertahan. Secara keseluruhan ${fmt(moved * 100, 0)}% kabupaten berpindah kelompok.`);
+    if (dist >= 0 && who.has(dist)) { const [a, b] = who.get(dist); t += ' ' + (a === b ? T(`${D.names[dist]} stayed in ${QN(a)}.`, `${D.names[dist]} tetap di ${QN(a)}.`) : T(`${D.names[dist]} moved from ${QN(a)} to ${QN(b)}.`, `${D.names[dist]} pindah dari ${QN(a)} ke ${QN(b)}.`)); }
+    return t;
+  }
+
+  // ---------- map zoom ----------
+  function bbFit(test) {
+    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
+    D.names.forEach((n, i) => { if (test(i)) { a = Math.min(a, BB[i][0]); b = Math.min(b, BB[i][1]); c = Math.max(c, BB[i][2]); d = Math.max(d, BB[i][3]); } });
+    if (a > c) return `0 0 ${D.W} ${D.H}`;
+    let w = c - a, h = d - b; const pad = Math.max(w, h) * 0.12 + 6;
+    a -= pad; b -= pad; w += 2 * pad; h += 2 * pad;
+    const ar = D.W / D.H; if (w / h < ar) { const nw = h * ar; a -= (nw - w) / 2; w = nw; } else { const nh = w / ar; b -= (nh - h) / 2; h = nh; }
+    return `${a.toFixed(1)} ${b.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+  }
+  function zoomTarget() {
+    if (zoomK === 'all') return null;
+    if (zoomK && zoomK !== 'prov') return { isl: zoomK };
+    const pv = provF || (dist >= 0 && (zoomK === 'prov' || innerWidth < 700) ? D.prov[dist] : null);
+    return pv ? { prov: pv } : null;
+  }
+  function zoomUI() {
+    const z = zoomTarget(), pv = provF || (dist >= 0 ? D.prov[dist] : null);
+    const chips = [['all', 'Indonesia', !z]].concat(pv ? [['prov', pv, !!(z && z.prov)]] : []).concat(ISL.filter(k => sel.has(k)).map(k => [k, islName(k), !!(z && z.isl === k)]));
+    root.querySelectorAll('.cv-zoom').forEach(el => el.innerHTML = `<span class="cv-dim">${T('Zoom:', 'Perbesar:')}</span>` + chips.map(([k, lab, on]) => `<button type="button" class="cv-chip${on ? ' on' : ''}" data-zoom="${k}">${lab}</button>`).join(''));
   }
 
   // ---------- maps ----------
@@ -302,14 +411,10 @@
     });
   }
   function viewBox() {
-    if (!provF) return `0 0 ${D.W} ${D.H}`;
-    let a = 1e9, b = 1e9, c = -1e9, d = -1e9;
-    D.names.forEach((n, i) => { if (D.prov[i] === provF) { a = Math.min(a, BB[i][0]); b = Math.min(b, BB[i][1]); c = Math.max(c, BB[i][2]); d = Math.max(d, BB[i][3]); } });
-    let w = c - a, h = d - b; const pad = Math.max(w, h) * 0.25 + 6;
-    a -= pad; b -= pad; w += 2 * pad; h += 2 * pad;
-    const ar = D.W / D.H; if (w / h < ar) { const nw = h * ar; a -= (nw - w) / 2; w = nw; } else { const nh = w / ar; b -= (nh - h) / 2; h = nh; }
-    return `${a.toFixed(1)} ${b.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`;
+    const z = zoomTarget();
+    return !z ? `0 0 ${D.W} ${D.H}` : z.isl ? bbFit(i => D.island[i] === z.isl) : bbFit(i => D.prov[i] === z.prov);
   }
+
   function lisaLabels(L) {
     return L.bi ? { HH: T('More heat, neighbours brightening', 'Panas naik, tetangga makin terang'), LL: T('Less heat, neighbours dimming', 'Panas turun, tetangga meredup'), HL: T('More heat, neighbours not brightening', 'Panas naik, tetangga tidak ikut terang'), LH: T('Less heat, neighbours brightening', 'Panas turun, tetangga makin terang'), ns: T('Not significant', 'Tidak signifikan'), none: T('No industrial heat (not tested)', 'Tanpa panas industri (tidak diuji)') }
       : L.mode === 'level' ? { HH: T('Bright among bright', 'Terang di antara yang terang'), LL: T('Dim among dim', 'Redup di antara yang redup'), HL: T('Bright among dim', 'Terang di antara yang redup'), LH: T('Dim among bright', 'Redup di antara yang terang'), ns: T('Not significant', 'Tidak signifikan') }
@@ -326,14 +431,12 @@
       if (on || isNb) front += path; else back += path;
     });
     let over = '';
-    if (kekShow()) KD.forEach((o, i) => { over += `<path d="${D.paths[i]}" fill="none" stroke="${KEK_COL}" stroke-width="1.6" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
     if (cmp >= 0) over += `<path d="${D.paths[cmp]}" fill="none" stroke="${CMP_COL}" stroke-width="2.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
     el.innerHTML = `<svg viewBox="${viewBox()}" role="img">${back}${front}${over}</svg>`;
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
     const lab = lisaLabels(L);
     legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
       (dist >= 0 ? `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T('neighbours of', 'tetangga')} ${D.names[dist]}</span>` : '') +
-      (kekShow() ? `<span><i style="background:transparent;border:1.5px dashed ${KEK_COL}"></i>${T('KEK district', 'kabupaten KEK')}</span>` : '') +
       (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : '');
   }
 
@@ -346,85 +449,15 @@
   }
 
 
-  // ---------- KEK ----------
-  const kekShow = () => { const c = $('cv-kekshow'); return !c || c.checked; };
-  function kekLabel(i) { const o = KD.get(i); return o ? o.list.map(k => `KEK ${k.name} (${k.year})`).join(', ') : ''; }
-  function kekRun() {
-    const S = D[ctx.st.data], ys = D.years, yi = y => ys.indexOf(y), B0 = 2014, E = ys[ys.length - 1], K = +$('cv-k').value || 5;
-    const pool = ctx.idx.filter(i => !KD.has(i));
-    const gr = (arr, a, b) => { let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0; for (let y = a; y <= b; y++) { const v = arr[yi(y)]; if (!(v > 0)) continue; const l = Math.log(v); n++; sx += y; sy += l; sxx += y * y; sxy += y * l; } return n >= 3 ? (n * sxy - sx * sy) / (n * sxx - sx * sx) : NaN; };
-    const memo = {}, medG = (a, b) => memo[a + '-' + b] ?? (memo[a + '-' + b] = median(pool.map(i => gr(S[i], a, b)).filter(isFinite)));
-    const near = i => { const c = D.cent[i]; return D.names.map((n, j) => j).filter(j => j !== i).sort((p, q) => ((D.cent[p][0] - c[0]) ** 2 + (D.cent[p][1] - c[1]) ** 2) - ((D.cent[q][0] - c[0]) ** 2 + (D.cent[q][1] - c[1]) ** 2)).slice(0, K); };
-    const rows = [];
-    [...KD.entries()].filter(([i]) => ctx.idx.includes(i)).sort((a, b) => a[1].y - b[1].y || D.names[a[0]].localeCompare(D.names[b[0]])).forEach(([i, o]) => {
-      const Y = o.y, nb = near(i), nS = ys.map((y, t) => nb.reduce((s2, j) => s2 + S[j][t], 0));
-      const preOk = Y - B0 >= 2, postOk = E - Y >= 2;
-      const r = { i, o, Y, nb, nS, preOk, postOk, B0, E };
-      if (postOk) { r.gPost = gr(S[i], Y, E); r.nPost = gr(nS, Y, E); r.bPost = medG(Y, E); r.dPost = r.gPost - r.bPost; r.ndPost = r.nPost - r.bPost; }
-      if (preOk) { r.gPre = gr(S[i], B0, Y); r.nPre = gr(nS, B0, Y); r.bPre = medG(B0, Y); }
-      if (preOk && postOk) { r.d = (r.gPost - r.gPre) - (r.bPost - r.bPre); r.nd = (r.nPost - r.nPre) - (r.bPost - r.bPre); }
-      rows.push(r);
-    });
-    const both = rows.filter(r => isFinite(r.d));
-    return { rows, both, up: both.filter(r => r.d > 0).length, nup: both.filter(r => r.nd > 0).length, med: both.length ? median(both.map(r => r.d)) : NaN, nmed: both.length ? median(both.map(r => r.nd)) : NaN, K, B0, E, by: new Map(rows.map(r => [r.i, r])) };
-  }
   const pts = x => `${x >= 0 ? '+' : '−'}${fmt(Math.abs(x) * 100, 1)} ${T('pts', 'poin')}`;
   const gp = x => isFinite(x) ? pct(Math.exp(x) - 1) : '–';
-  function kekOne(r) {
-    const nm = D.names[r.i], ks = r.o.list.map(k => `KEK ${k.name} (${k.pp})`).join(T(' and ', ' dan '));
-    if (!r.postOk) return P(T(`${ks} is too new.`, `${ks} terlalu baru.`), T(`It was designated in ${r.Y}, so there are fewer than three years of light after it. Check again in a few years.`, `Ditetapkan tahun ${r.Y}, jadi data cahaya sesudahnya belum sampai tiga tahun. Cek lagi beberapa tahun ke depan.`));
-    if (!r.preOk) return P(T(`${ks}: only the years after can be read.`, `${ks}: hanya tahun sesudahnya yang bisa dibaca.`),
-      T(`It was designated in ${r.Y}, so there are not yet three years of usable data (from 2014) before it. From ${r.Y} to ${r.E}, ${nm}'s light grew ${gp(r.gPost)} a year against ${gp(r.bPost)} for the typical non-KEK district (${pts(r.dPost)}); its ${r.nb.length} nearest neighbours grew ${gp(r.nPost)} (${pts(r.ndPost)}).`,
-        `Ditetapkan tahun ${r.Y}, sehingga belum ada tiga tahun data yang bisa dipakai (mulai 2014) sebelumnya. Dari ${r.Y} sampai ${r.E}, cahaya ${nm} tumbuh ${gp(r.gPost)} per tahun, dibanding ${gp(r.bPost)} untuk kabupaten non-KEK tipikal (${pts(r.dPost)}); ${r.nb.length} tetangga terdekatnya tumbuh ${gp(r.nPost)} (${pts(r.ndPost)}).`));
-    const up = r.d > 0;
-    return P(up ? T(`After ${ks}, growth improved relative to non-KEK districts.`, `Setelah ${ks}, pertumbuhannya membaik dibanding kabupaten non-KEK.`) : T(`After ${ks}, growth worsened relative to non-KEK districts.`, `Setelah ${ks}, pertumbuhannya memburuk dibanding kabupaten non-KEK.`),
-      T(`${nm}'s light grew ${gp(r.gPre)} a year before (${r.B0}–${r.Y}) and ${gp(r.gPost)} after (${r.Y}–${r.E}). Over the same years the typical non-KEK district went from ${gp(r.bPre)} to ${gp(r.bPost)}, so ${nm} changed ${pts(r.d)} a year relative to it. Its ${r.nb.length} nearest neighbours changed ${pts(r.nd)}${r.nd > 0 ? ', a pattern consistent with spillover' : ', so there is no sign of light spreading to them'}.`,
-        `Cahaya ${nm} tumbuh ${gp(r.gPre)} per tahun sebelum (${r.B0}–${r.Y}) dan ${gp(r.gPost)} sesudah (${r.Y}–${r.E}). Pada tahun-tahun yang sama kabupaten non-KEK tipikal bergerak dari ${gp(r.bPre)} ke ${gp(r.bPost)}, jadi ${nm} berubah ${pts(r.d)} per tahun dibanding kabupaten tipikal. ${r.nb.length} tetangga terdekatnya berubah ${pts(r.nd)}${r.nd > 0 ? ', pola yang sejalan dengan efek limpahan (spillover)' : ', jadi belum terlihat cahaya yang merembes ke tetangga'}.`));
-  }
-  function kekFind() {
-    const R = KEKR; if (!R) return '';
-    const note = `<p class="cv-small">${T('Descriptive only: KEKs are not placed at random, designation is not the same as operation, and 2020 (COVID) falls inside most windows.', 'Hanya deskriptif: KEK tidak ditempatkan secara acak, penetapan tidak sama dengan beroperasi, dan tahun 2020 (COVID) masuk di sebagian besar periode.')}</p>`;
-    if (dist >= 0) {
-      const r = R.by.get(dist);
-      if (r) return kekOne(r) + note;
-      const nbK = (LU.nb.get(dist) || []).filter(j => KD.has(j));
-      return P(T('No KEK here.', 'Tidak ada KEK di sini.'), nbK.length ? T(`But a neighbour has one: ${nbK.map(j => `${D.names[j]} (${kekLabel(j)})`).join(', ')}. Open it to see whether its light spread.`, `Tapi tetangganya punya: ${nbK.map(j => `${D.names[j]} (${kekLabel(j)})`).join(', ')}. Buka kabupaten itu untuk melihat apakah cahayanya merembes.`) : T(`None of its ${LU.k} nearest neighbours has one either.`, `${LU.k} tetangga terdekatnya juga tidak punya.`));
-    }
-    if (provF) {
-      const rs = R.rows.filter(r => D.prov[r.i] === provF);
-      if (!rs.length) return P(T(`No KEK in ${provF}.`, `Tidak ada KEK di ${provF}.`), T('The table below lists all KEK districts in Indonesia.', 'Tabel di bawah memuat semua kabupaten KEK di Indonesia.'));
-      return rs.map(kekOne).join('') + note;
-    }
-    const nB = R.both.length, hd = !nB ? T('Too few KEKs to compare.', 'KEK terlalu sedikit untuk dibandingkan.') : R.up * 2 === nB ? T('The record is split: half the KEK districts improved after designation, half did not.', 'Hasilnya terbelah: separuh kabupaten KEK membaik setelah penetapan, separuh tidak.') : R.up * 2 > nB ? T('Most KEK districts improved after designation, relative to non-KEK districts.', 'Sebagian besar kabupaten KEK membaik setelah penetapan, dibanding kabupaten non-KEK.') : T('Most KEK districts did not improve after designation, relative to non-KEK districts.', 'Sebagian besar kabupaten KEK tidak membaik setelah penetapan, dibanding kabupaten non-KEK.');
-    return P(hd,
-      T(`${R.rows.length} districts host a KEK. ${R.both.length} have at least three years of light before and after designation. In ${R.up} of them growth improved relative to non-KEK districts over the same years (median of all ${nB}: ${pts(R.med)} a year); for their ${R.K} nearest neighbours the count is ${R.nup} (median ${pts(R.nmed)}). KEKs from 2012–2015 can only be compared after designation; those from 2024–2025 are too new.`,
-        `${R.rows.length} kabupaten punya KEK. ${R.both.length} di antaranya punya data cahaya minimal tiga tahun sebelum dan sesudah penetapan. Di ${R.up} kabupaten, pertumbuhannya membaik dibanding kabupaten non-KEK pada tahun-tahun yang sama (median dari ${nB} kabupaten: ${pts(R.med)} per tahun); untuk ${R.K} tetangga terdekatnya jumlahnya ${R.nup} (median ${pts(R.nmed)}). KEK 2012–2015 hanya bisa dibandingkan sesudah penetapan; KEK 2024–2025 masih terlalu baru.`)) + note;
-  }
-  function kekRender() {
-    const R = KEKR; if (!R || !$('cv-kek-sel')) return;
-    const list = R.rows;
-    if (!R.by.has(kekSel)) kekSel = R.by.has(dist) ? dist : (provF && list.find(r => D.prov[r.i] === provF) || list.find(r => D.names[r.i] === 'Sorong') || list[0] || {}).i ?? -1;
-    if (R.by.has(dist)) kekSel = dist;
-    $('cv-kek-sel').innerHTML = list.map(r => `<option value="${r.i}"${r.i === kekSel ? ' selected' : ''}>${D.names[r.i]} · ${r.o.list.map(k => k.name).join(', ')} (${r.Y})</option>`).join('');
-    const r = R.by.get(kekSel);
-    if (r) {
-      const S = D[ctx.st.data], ys = D.years, t0 = ys.indexOf(r.Y), pool = ctx.idx.filter(i => !KD.has(i));
-      const ix = arr => arr.map(v => arr[t0] > 0 && v > 0 ? 100 * v / arr[t0] : NaN);
-      const med = ys.map((y, t) => median(pool.map(i => S[i][t0] > 0 && S[i][t] > 0 ? S[i][t] / S[i][t0] : NaN).filter(isFinite)) * 100);
-      lineChart($('cv-kek-chart'), [{ vals: med, color: '#7d93a2', label: T('typical non-KEK district', 'kabupaten non-KEK tipikal'), w: 2 }, { vals: ix(r.nS), color: '#5fd4d0', label: T(`${r.nb.length} nearest neighbours`, `${r.nb.length} tetangga terdekat`) }, { vals: ix(S[r.i]), color: '#f4a259', label: D.names[r.i] }], 'KEK', true, { mark: r.Y });
-      $('cv-kek-cap').textContent = T(`Light, ${r.Y} = 100 (log scale). Dashed line: ${r.o.list.map(k => k.pp).join(', ')}. 2012–2013 are shown but not used in the calculation.`, `Cahaya, ${r.Y} = 100 (skala log). Garis putus-putus: ${r.o.list.map(k => k.pp).join(', ')}. Tahun 2012–2013 ditampilkan tapi tidak dipakai dalam perhitungan.`);
-    } else { $('cv-kek-chart').innerHTML = ''; $('cv-kek-cap').textContent = ''; }
-    const c = (x, f) => isFinite(x) ? `<td class="${x > 0 ? 'cv-up' : 'cv-dn'}">${f(x)}</td>` : '<td>–</td>';
-    $('cv-kek-tab').innerHTML = `<tr><th>${T('District', 'Kabupaten/kota')}</th><th>KEK</th><th>${T('Before', 'Sebelum')}</th><th>${T('After', 'Sesudah')}</th><th>${T('Change vs non-KEK', 'Perubahan vs non-KEK')}</th><th>${T('Neighbours', 'Tetangga')}</th></tr>` +
-      list.map(r => `<tr data-i="${r.i}"${r.i === dist ? ' class="on"' : ''}${provF && D.prov[r.i] === provF ? ' class="cv-inprov"' : ''}><td>${D.names[r.i]}</td><td>${r.o.list.map(k => `${k.name} <small>${k.year}</small>`).join('<br>')}</td><td>${r.preOk ? gp(r.gPre) : '–'}</td><td>${r.postOk ? gp(r.gPost) : '–'}</td>${isFinite(r.d) ? c(r.d, pts) : (r.postOk ? `<td class="cv-dim">${T('after only', 'sesudah saja')}: ${pts(r.dPost)}</td>` : `<td class="cv-dim">${T('too new', 'terlalu baru')}</td>`)}${isFinite(r.nd) ? c(r.nd, pts) : (r.postOk ? `<td class="cv-dim">${pts(r.ndPost)}</td>` : '<td>–</td>')}</tr>`).join('');
-  }
 
   // ---------- compare ----------
   function dm(i) {
     const c = ctx, q = c.rows.find(z => z.i === i); if (!q) return null;
     const rank = c.byGrowth.findIndex(z => z.i === i) + 1, pctl = Math.round(100 * c.rows.filter(z => z.x < q.x).length / c.n);
-    const gh = c.alpha + c.beta * q.x, ou = LU.by.get(i), kr = KEKR && KEKR.by.get(i);
-    return { q, mult: q.b / q.a, rank, pctl, dl: q.g - gh, ou, kr };
+    const gh = c.alpha + c.beta * q.x, ou = LU.by.get(i);
+    return { q, mult: q.b / q.a, rank, pctl, dl: q.g - gh, ou };
   }
   function cmpRender() {
     const wrap = $('cv-cmpwrap'), box = $('cv-cmpbox'); if (!wrap) return;
@@ -435,7 +468,6 @@
     const A = dm(dist), B = dm(cmp), c = ctx;
     if (!A || !B) { box.innerHTML = `<p class="cv-note">${T('One of the two districts is not in the current selection.', 'Salah satu kabupaten tidak termasuk pilihan saat ini.')}</p>`; return; }
     const cl = o => o.ou ? ({ HH: 'Hot spot', LL: 'Cold spot', HL: T('Fast, slow nbrs', 'Cepat, tetangga lambat'), LH: T('Slow, fast nbrs', 'Lambat, tetangga cepat'), ns: T('none', 'tidak ada') })[o.ou.q] : '–';
-    const kk = (o, i) => KD.has(i) ? kekLabel(i) : '–', kd = o => o.kr ? (isFinite(o.kr.d) ? pts(o.kr.d) : o.kr.postOk ? `${T('after only', 'sesudah saja')} ${pts(o.kr.dPost)}` : T('too new', 'terlalu baru')) : '–';
     const mg = median(c.rows.map(z => z.g));
     const rows = [
       [T('Province', 'Provinsi'), D.prov[dist], D.prov[cmp], '–'],
@@ -445,9 +477,7 @@
       [T('Starting brightness', 'Terang awal'), T(`percentile ${A.pctl}`, `persentil ${A.pctl}`), T(`percentile ${B.pctl}`, `persentil ${B.pctl}`), T('percentile 50', 'persentil 50')],
       [T('Versus the convergence line', 'Dibanding garis konvergensi'), pts(A.dl), pts(B.dl), '0'],
       [T('Growth cluster', 'Klaster pertumbuhan'), cl(A), cl(B), '–'],
-      [T('Industrial heat', 'Panas industri'), A.q.h0 + A.q.h1 > 0 ? `${fmt(A.q.h0, 0)} → ${fmt(A.q.h1, 0)}` : '–', B.q.h0 + B.q.h1 > 0 ? `${fmt(B.q.h0, 0)} → ${fmt(B.q.h1, 0)}` : '–', '–'],
-      ['KEK', kk(A, dist), kk(B, cmp), `${D.kek.length} KEK`],
-      [T('KEK: change vs non-KEK', 'KEK: perubahan vs non-KEK'), kd(A), kd(B), '–']
+      [T('Industrial heat', 'Panas industri'), A.q.h0 + A.q.h1 > 0 ? `${fmt(A.q.h0, 0)} → ${fmt(A.q.h1, 0)}` : '–', B.q.h0 + B.q.h1 > 0 ? `${fmt(B.q.h0, 0)} → ${fmt(B.q.h1, 0)}` : '–', '–']
     ];
     const fa = A.q.g >= B.q.g, gap = Math.abs(A.q.g - B.q.g);
     box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${D.names[cmp]}</th><th>Indonesia</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
@@ -466,9 +496,9 @@
   function fileBase() { const st = ctx.st; return `konvergensi_${slug(dist >= 0 ? D.names[dist] : scopeName())}_${st.y0}-${st.y1}`; }
   function csv() {
     const st = ctx.st, rows = scope.rows.slice().sort((a, b) => b.g - a.g), rk = new Map(ctx.byGrowth.map((z, k) => [z.i, k + 1]));
-    const head = ['district', 'province', 'island', `light_${st.y0}`, `light_${st.y1}`, 'multiple', 'growth_pct_per_year', 'growth_rank_of_' + ctx.n, 'initial_log_density', 'lisa_growth', 'lisa_p', 'lisa_industry', 'heat_start', 'heat_end', 'kek', 'kek_first_year'];
+    const head = ['district', 'province', 'island', `light_${st.y0}`, `light_${st.y1}`, 'multiple', 'growth_pct_per_year', 'growth_rank_of_' + ctx.n, 'initial_log_density', 'lisa_growth', 'lisa_p', 'lisa_industry', 'heat_start', 'heat_end'];
     const e = v => { v = v == null ? '' : String(v); return /[",\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-    const lines = [head.join(',')].concat(rows.map(q => { const o = LU.by.get(q.i), b = LB.by.get(q.i), k = KD.get(q.i); return [D.names[q.i], D.prov[q.i], D.island[q.i], q.a.toFixed(2), q.b.toFixed(2), (q.b / q.a).toFixed(3), ((Math.exp(q.g) - 1) * 100).toFixed(2), rk.get(q.i), q.x.toFixed(3), o ? o.q : '', o ? o.p.toFixed(4) : '', b ? (b.none ? 'not_tested' : b.q) : '', q.h0, q.h1, k ? k.list.map(x => x.name).join(' | ') : '', k ? k.y : ''].map(e).join(','); }));
+    const lines = [head.join(',')].concat(rows.map(q => { const o = LU.by.get(q.i), b = LB.by.get(q.i); return [D.names[q.i], D.prov[q.i], D.island[q.i], q.a.toFixed(2), q.b.toFixed(2), (q.b / q.a).toFixed(3), ((Math.exp(q.g) - 1) * 100).toFixed(2), rk.get(q.i), q.x.toFixed(3), o ? o.q : '', o ? o.p.toFixed(4) : '', b ? (b.none ? 'not_tested' : b.q) : '', q.h0, q.h1].map(e).join(','); }));
     download(new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }), fileBase() + '.csv');
     toolMsg(T(`CSV downloaded: ${rows.length} districts.`, `CSV terunduh: ${rows.length} kabupaten.`));
   }
@@ -506,10 +536,9 @@
     const leg = el => el && el.querySelector('.cv-legend');
     const jobs = {
       map: [[$('cv-map'), $('cv-maplegend'), T('Where light grew: growth clusters', 'Di mana cahaya tumbuh: klaster pertumbuhan')]],
-      beta: [[$('cv-scatter'), $('cv-legend'), T('Do dim districts grow faster? (beta convergence)', 'Apakah yang redup tumbuh lebih cepat? (konvergensi beta)')]],
+      beta: [[$('cv-scatter'), $('cv-legend'), T('Do dim districts grow faster? (beta convergence)', 'Apakah yang redup tumbuh lebih cepat? (konvergensi beta)')], [$('cv-roll'), leg($('cv-roll')), T('Beta in five-year windows', 'Beta per jendela lima tahun')]],
       gap: [[$('cv-gini'), leg($('cv-gini')), T('Gini of total light', 'Gini total cahaya')], [$('cv-sigma'), leg($('cv-sigma')), T('Sigma: spread of log light density', 'Sigma: sebaran log kepadatan cahaya')]],
       ind: [[$('cv-map2'), $('cv-maplegend2'), T('Industrial heat and neighbours\u2019 light', 'Panas industri dan cahaya tetangga')]],
-      kek: [[$('cv-kek-chart'), leg($('cv-kek-chart')), T('Light before and after KEK designation', 'Cahaya sebelum dan sesudah penetapan KEK')]],
       story: [[$('cv-story-chart'), leg($('cv-story-chart')), T('Total light over time', 'Total cahaya dari waktu ke waktu')]]
     }[name];
     if (!jobs) { toolMsg(T('This step is a table: use “Download CSV”.', 'Tahap ini berupa tabel: pakai “Unduh CSV”.')); return; }
@@ -667,10 +696,11 @@
   function story() {
     const o = dist >= 0 ? storyDistrict() : provF ? storyProvince() : storyNational();
     const where = dist >= 0 ? `${D.names[dist]}, ${D.prov[dist]}` : scopeName();
-    o.kek = kekFind();
-    ['map', 'beta', 'gap', 'ind', 'who', 'kek'].forEach(k => { const el = $('cv-find-' + k); if (el) el.innerHTML = `<h4>${T('Findings for', 'Temuan untuk')} ${where}</h4>${o[k] || ''}`; });
+    if (dist < 0) { const rt = rollText(); if (rt) o.beta += P(T('Over time.', 'Dari waktu ke waktu.'), rt); }
+    { const tt = transText(); if (tt) o.gap += P(T('Who moved between groups.', 'Siapa berpindah kelompok.'), tt); }
+    ['map', 'beta', 'gap', 'ind', 'who'].forEach(k => { const el = $('cv-find-' + k); if (el) el.innerHTML = `<h4>${T('Findings for', 'Temuan untuk')} ${where}</h4>${o[k] || ''}`; });
     $('cv-story-title').textContent = o.title;
-    const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', T('5 · Who', '5 · Siapa')], ['kek', T('6 · KEK', '6 · KEK')]];
+    const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', T('5 · Who', '5 · Siapa')]];
     $('cv-story-body').innerHTML = `<p class="cv-synth"><b>${T('In short:', 'Singkatnya:')}</b> ${o.synth}</p>` +
       sec.map(([k, l]) => `<div class="cv-sec"><span class="cv-sec-l">${l}</span>${o[k] || ''}</div>`).join('') + (o.extra || '');
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
@@ -718,6 +748,7 @@
       if ($('cv-nickel').checked && D.nickel.includes(D.names[f.i])) { $('cv-nickel').checked = false; lisaKey = ''; }
     }
     if (!f || f.t !== 'd' || f.i === cmp) cmp = -1;
+    zoomK = '';
     $('cv-qmsg').textContent = '';
     try { const u = new URL(location.href); if (dist >= 0) u.searchParams.set('w', D.names[dist]); else if (provF) u.searchParams.set('w', provF); else u.searchParams.delete('w'); if (cmp < 0) u.searchParams.delete('c'); history.replaceState(null, '', u); } catch (e) { }
     if (!lisaKey) run(); else { scopeUpdate(); render(); }
@@ -742,8 +773,8 @@
   function opts() { root.querySelectorAll('option[data-en]').forEach(o => o.textContent = o.dataset[lang()]); }
   function render() {
     opts(); fillFocus();
-    KEKR = kekRun();
-    kpis(); story(); scatter(); kekRender(); cmpRender();
+    ROLL = rollRun(); TM = transRun();
+    kpis(); story(); scatter(); cmpRender(); rollDraw(); transDraw(); zoomUI();
     drawMap($('cv-map'), $('cv-maplegend'), LU);
     drawMap($('cv-map2'), $('cv-maplegend2'), LB);
     table();
@@ -761,6 +792,7 @@
     }
     $('cv-warn').textContent = '';
     $('cv-busy').hidden = false;
+    stopPlay(); tYear = null;
     setTimeout(() => { compute(); render(); $('cv-busy').hidden = true; }, 20);
   }
 
@@ -777,7 +809,6 @@
 
   fetch(root.dataset.src).then(r => r.json()).then(data => {
     D = data; parseBB();
-    (D.kek || []).forEach(k => k.d.forEach(i => { const o = KD.get(i) || { y: 9999, list: [] }; o.y = Math.min(o.y, k.year); o.list.push(k); KD.set(i, o); }));
     const ys = D.years;
     $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === 2013 ? ' selected' : ''}>${y}</option>`).join('');
     $('cv-end').innerHTML = ys.slice(1).map(y => `<option${y === 2025 ? ' selected' : ''}>${y}</option>`).join('');
@@ -791,9 +822,8 @@
       islands(); run();
     };
     ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
-    ['cv-map', 'cv-map2', 'cv-top', 'cv-bot', 'cv-kek-tab'].forEach(id => $(id).addEventListener('click', pick));
-    $('cv-kekshow').onchange = render;
-    $('cv-kek-sel').onchange = e => { kekSel = +e.target.value; kekRender(); };
+    ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
     const doCmp = () => { const f = resolve($('cv-cq').value); if (f && f.t === 'd' && f.i !== dist) { $('cv-cmsg').textContent = ''; setCmp(f.i); } else $('cv-cmsg').textContent = f && f.t === 'p' ? T('Pick a district, not a province.', 'Pilih kabupaten, bukan provinsi.') : f && f.i === dist ? T('That is the same district.', 'Itu kabupaten yang sama.') : T('District not found.', 'Kabupaten tidak ditemukan.'); };
     $('cv-cgo').onclick = doCmp;
     $('cv-cq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doCmp(); } });
@@ -802,11 +832,17 @@
     $('cv-csv').onclick = csv;
     $('cv-png').onclick = png;
     $('cv-scatter').addEventListener('pointermove', scHover);
-    ['cv-map', 'cv-map2'].forEach(id => { $(id).addEventListener('pointermove', mapHover); $(id).addEventListener('pointerleave', mapLeave); $(id).addEventListener('click', mapLeave); });
+    ['cv-map', 'cv-map2'].forEach(id => { $(id).addEventListener('pointermove', mapHover); $(id).addEventListener('pointerleave', mapLeave); });
+    root.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);
+    addEventListener('scroll', () => { if (lastPT === 'touch' && !$('cv-stip').hidden) { $('cv-stip').hidden = true; armed = -1; } }, { passive: true });
+    const tapGate = (i, e, show) => { if (lastPT !== 'touch') return true; show(e); if (i < 0) { armed = -1; return false; } if (armed !== i) { armed = i; return false; } armed = -1; return true; };
+    root.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (!z) return; zoomK = z.dataset.zoom; drawMap($('cv-map'), $('cv-maplegend'), LU); drawMap($('cv-map2'), $('cv-maplegend2'), LB); zoomUI(); });
+    $('cv-year').addEventListener('input', e => { stopPlay(); tYear = +e.target.value; scatter(); });
+    $('cv-play').onclick = play;
     root.addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; const f = resolve(b.dataset.try); if (f && f.t !== 'many') setFocus(f); });
     $('cv-back').onclick = () => { fromChart = true; setFocus(dist >= 0 && provF ? { t: 'p', p: provF } : null); fromChart = false; };
     $('cv-scatter').addEventListener('pointerleave', scLeave);
-    $('cv-scatter').addEventListener('click', e => { scHover(e); if (hov < 0) return; const i = hov; scLeave(); fromChart = true; setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i }); fromChart = false; });
+    $('cv-scatter').addEventListener('click', e => { scHover(e); if (!tapGate(hov, e, scHover)) return; if (hov < 0) return; const i = hov; scLeave(); fromChart = true; setFocus(i === dist ? (provF ? { t: 'p', p: provF } : null) : { t: 'd', i }); fromChart = false; });
     $('cv-q').addEventListener('change', onSearch);
     $('cv-q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); onSearch(); } });
     $('cv-go').onclick = onSearch;
