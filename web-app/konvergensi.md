@@ -9,6 +9,17 @@ intro: "Are Indonesia's dim districts catching up with the bright ones? Pick a p
 intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih provinsi atau kabupaten, dan halaman ini menjelaskannya untukmu."
 ---
 
+<figure class="cv-hero">
+  <div class="cv-hero-box" id="cv-hero" style="--cut:50%">
+    <img src="{{ '/assets/img/konvergensi/ntl-2025.webp' | relative_url }}" alt="Indonesia at night in 2025, annual average of satellite night lights with district boundaries" width="2000" height="770" class="cv-hero-b">
+    <img src="{{ '/assets/img/konvergensi/ntl-2013.webp' | relative_url }}" alt="Indonesia at night in 2013, annual average of satellite night lights with district boundaries" width="2000" height="770" class="cv-hero-a">
+    <span class="cv-hero-tag cv-hero-l">2013</span><span class="cv-hero-tag cv-hero-r">2025</span>
+    <span class="cv-hero-line" aria-hidden="true"></span>
+    <input type="range" min="0" max="100" value="50" id="cv-hero-range" aria-label="Compare 2013 and 2025">
+  </div>
+  <figcaption><span class="l-en">Indonesia at night, yearly average of VIIRS-like night lights: 2013 left of the line, 2025 right of it. Drag the line to compare. Thin lines are district boundaries.</span><span class="l-id">Indonesia di malam hari, rata-rata tahunan cahaya malam VIIRS-like: 2013 di kiri garis, 2025 di kanannya. Geser garisnya untuk membandingkan. Garis tipis adalah batas kabupaten.</span></figcaption>
+</figure>
+
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=6">
 
 <section class="cv-intro cv-intro-short">
@@ -256,4 +267,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=11" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=12" defer></script>

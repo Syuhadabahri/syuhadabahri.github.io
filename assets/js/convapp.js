@@ -16,6 +16,7 @@
   const root = document.getElementById('conv-app');
   if (!root) return;
   const $ = id => document.getElementById(id);
+  { const hb = document.getElementById('cv-hero'), hr = document.getElementById('cv-hero-range'); if (hb && hr) hr.addEventListener('input', () => hb.style.setProperty('--cut', hr.value + '%')); }
   const lang = () => document.documentElement.getAttribute('data-lang') === 'id' ? 'id' : 'en';
   const T = (en, id) => lang() === 'id' ? id : en;
   const fmt = (x, d = 2) => (x == null || !isFinite(x)) ? '–' :
