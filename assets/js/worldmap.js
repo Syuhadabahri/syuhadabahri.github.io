@@ -72,7 +72,7 @@
   }
   function flagUrl(c) { return 'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/' + String(c).toLowerCase() + '.svg'; }
   function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
-  function vpHeaders(extra) { var h = { apikey: VP.key, Authorization: 'Bearer ' + VP.key }; for (var x in extra) h[x] = extra[x]; return h; }
+  function vpHeaders(extra) { var h = { apikey: VP.key }; if (/^eyJ/.test(VP.key)) h.Authorization = 'Bearer ' + VP.key; for (var x in extra) h[x] = extra[x]; return h; }
   function vpLoad() {
     return fetch(VP.url.replace(/\/$/, '') + '/rest/v1/visitor_pins?select=id,created_at,name,country,lat,lon&order=created_at.desc&limit=3000', { headers: vpHeaders({}) })
       .then(function (r) { if (!r.ok) throw new Error('load ' + r.status); return r.json(); })

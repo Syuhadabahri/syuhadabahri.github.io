@@ -30,8 +30,8 @@ links:
 # Penanda pengunjung di World Map (Supabase). Isi setelah menjalankan supabase/visitor_pins.sql.
 # Anon key memang aman untuk publik: izinnya dibatasi oleh aturan di database.
 visitor_pins:
-  url: ""        # contoh: https://abcdefgh.supabase.co
-  anon_key: ""   # Project Settings → API → anon public key
+  url: "https://brsbmuvckutmxwzhxoga.supabase.co"
+  anon_key: "sb_publishable_BLoLU1ufj74ooJofS7xD1Q_2iDtvYPS"   # publishable key (aman untuk publik)
 
 # Menu di bagian atas
 # title = bahasa Inggris, title_id = bahasa Indonesia
