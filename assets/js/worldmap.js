@@ -18,10 +18,14 @@
   var TXT = {
     en: { visited: 'Visited', wishlist: 'Planned next', home: 'Home base', none: 'Not yet',
           place: ' place', places: ' places', zoom: ' · click to zoom in', empty: 'Nothing yet.',
-          photo: ' photo', photos: ' photos', open: ' · click to open the album' },
+          photo: ' photo', photos: ' photos', open: ' · click to open the album',
+          anon: 'A visitor', from: 'from', vpSaved: 'Thank you! Your flag is on the map.', vpErr: 'Could not save. Please try again in a minute.',
+          vpLimit: 'You have already placed 3 flags from this browser.', vpPick: 'Choose your country', vpOff: 'Click on land or sea inside the globe.', vpCount: ' countries' },
     id: { visited: 'Sudah dikunjungi', wishlist: 'Rencana dekat', home: 'Tempat tinggal', none: 'Belum',
           place: ' tempat', places: ' tempat', zoom: ' · klik untuk memperbesar', empty: 'Belum ada.',
-          photo: ' foto', photos: ' foto', open: ' · klik untuk membuka album' }
+          photo: ' foto', photos: ' foto', open: ' · klik untuk membuka album',
+          anon: 'Seorang pengunjung', from: 'dari', vpSaved: 'Terima kasih! Benderamu sudah ada di peta.', vpErr: 'Gagal menyimpan. Coba lagi semenit lagi.',
+          vpLimit: 'Kamu sudah memasang 3 bendera dari browser ini.', vpPick: 'Pilih negaramu', vpOff: 'Klik di dalam lingkaran globe.', vpCount: ' negara' }
   };
   // Nama negara versi Indonesia (yang tidak ada di sini tetap tampil dalam bahasa Inggris)
   var NAMA = {
@@ -52,6 +56,32 @@
   var pins = (places.pins || []).filter(function (p) { return p && isFinite(p.lat) && isFinite(p.lon); })
     .map(function (p) { return { name: p.name, lat: +p.lat, lon: +p.lon, status: p.status || 'visited', note: p.note || '', note_id: p.note_id || '', country: p.country }; });
   var groups = [];
+
+  /* ---------- Penanda pengunjung (Supabase) ---------- */
+  var VP = window.VISITOR_PINS || {}, VP_ON = !!(VP.url && VP.key);
+  var VP_CODES = ('AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ ' +
+    'DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP ' +
+    'KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ ' +
+    'OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ ' +
+    'UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW').split(' ');
+  var vpins = [], pinMode = false, draft = null, gVis, gDraft, worldReady = false;
+  var dn = {};
+  function ccName(c) {
+    var l = lang();
+    try { dn[l] = dn[l] || new Intl.DisplayNames([l], { type: 'region' }); return dn[l].of(c) || c; } catch (e) { return c; }
+  }
+  function flagUrl(c) { return 'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/' + String(c).toLowerCase() + '.svg'; }
+  function esc(x) { return String(x == null ? '' : x).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  function vpHeaders(extra) { var h = { apikey: VP.key, Authorization: 'Bearer ' + VP.key }; for (var x in extra) h[x] = extra[x]; return h; }
+  function vpLoad() {
+    return fetch(VP.url.replace(/\/$/, '') + '/rest/v1/visitor_pins?select=id,created_at,name,country,lat,lon&order=created_at.desc&limit=3000', { headers: vpHeaders({}) })
+      .then(function (r) { if (!r.ok) throw new Error('load ' + r.status); return r.json(); })
+      .then(function (rows) { vpins = rows.filter(function (r) { return /^[A-Z]{2}$/.test(r.country) && isFinite(r.lat) && isFinite(r.lon); }).map(function (r) { return { id: r.id, name: r.name, country: r.country, lat: +r.lat, lon: +r.lon, at: r.created_at }; }); });
+  }
+  function vpSave(row) {
+    return fetch(VP.url.replace(/\/$/, '') + '/rest/v1/visitor_pins', { method: 'POST', headers: vpHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) })
+      .then(function (r) { if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('save ' + r.status)); }); });
+  }
 
   /* Album foto: folder assets/photos/<nama-kota>/ */
   var albumCount = {};
@@ -217,6 +247,16 @@
       });
     gc.append('text').attr('class', 'city-label').text(function (d) { return d.name; });
 
+    // bendera pengunjung
+    gVis = gRoot.append('g').attr('class', 'visitors');
+    var gv = gVis.selectAll('g').data(vpins).join('g').attr('class', 'vpin');
+    gv.append('rect').attr('class', 'vpin-frame');
+    gv.append('image').attr('href', function (d) { return flagUrl(d.country); }).attr('preserveAspectRatio', 'none')
+      .on('mousemove', function (e, d) { showTip(e, esc(d.name || T('anon')), 'vp', T('from') + ' ' + esc(ccName(d.country)) + (d.at ? ' · ' + new Date(d.at).toLocaleDateString(lang() === 'id' ? 'id-ID' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '')); })
+      .on('mouseleave', hideTip)
+      .on('click', function (e, d) { e.stopPropagation(); showTip(e, esc(d.name || T('anon')), 'vp', T('from') + ' ' + esc(ccName(d.country))); });
+    gDraft = gRoot.append('g').attr('class', 'vp-draft');
+
     updatePoints();
   }
 
@@ -238,6 +278,29 @@
         .attr('x', function (d) { var p = projection([d.lon, d.lat]); return p ? p[0] + px(6) : -999; })
         .attr('y', function (d) { var p = projection([d.lon, d.lat]); return p ? p[1] + px(4) : -999; });
       hideOverlaps();
+    }
+    placeFlags();
+  }
+  function flagBox(sel, d, w) {
+    var p = visible(d.lon, d.lat) ? projection([d.lon, d.lat]) : null;
+    if (!p) { sel.style('display', 'none'); return; }
+    var W = px(w), H = W * 0.75, x = p[0] - W / 2, y = p[1] - H - px(3);
+    sel.style('display', null);
+    sel.select('rect').attr('x', x - px(1)).attr('y', y - px(1)).attr('width', W + px(2)).attr('height', H + px(2)).attr('stroke-width', px(1));
+    sel.select('image').attr('x', x).attr('y', y).attr('width', W).attr('height', H);
+    sel.select('circle').attr('cx', p[0]).attr('cy', p[1]).attr('r', px(2));
+  }
+  function placeFlags() {
+    if (gVis) gVis.selectAll('g.vpin').each(function (d) { flagBox(d3.select(this), d, k >= CITY_ZOOM ? 18 : 14); });
+    if (gDraft) {
+      gDraft.selectAll('*').remove();
+      if (draft) {
+        var g = gDraft.append('g').attr('class', 'vpin draft');
+        g.append('circle');
+        g.append('rect').attr('class', 'vpin-frame');
+        if (draft.country) g.append('image').attr('href', flagUrl(draft.country)).attr('preserveAspectRatio', 'none');
+        flagBox(g, draft, 22);
+      }
     }
   }
 
@@ -325,7 +388,7 @@
   });
 
   /* ---------- Tooltip ---------- */
-  function label(st) { return T(st === 'visited' || st === 'wishlist' || st === 'home' ? st : 'none'); }
+  function label(st) { return st === 'vp' ? '' : T(st === 'visited' || st === 'wishlist' || st === 'home' ? st : 'none'); }
   function noteOf(d) { return lang() === 'id' && d.note_id ? d.note_id : d.note; }
   function showTip(e, name, st, note) {
     var b = stage.getBoundingClientRect();
@@ -388,7 +451,78 @@
     });
   }
 
-  document.addEventListener('langchange', function () { hideTip(); refreshLists(); });
+  document.addEventListener('langchange', function () { hideTip(); refreshLists(); vpRefresh(); });
+
+  /* ---------- Alur menandai ---------- */
+  var vpForm = document.getElementById('vp-form'), vpHint = document.getElementById('vp-hint'), vpSel = document.getElementById('vp-country');
+  function mine() { try { return +(localStorage.getItem('vp-count') || 0); } catch (e) { return 0; } }
+  function fillCountries() {
+    var cur = vpSel.value || (draft && draft.country) || ((navigator.language || '').split('-')[1] || '').toUpperCase();
+    var list = VP_CODES.map(function (c) { return [c, ccName(c)]; }).sort(function (a, b) { return a[1].localeCompare(b[1]); });
+    vpSel.innerHTML = '<option value="">' + T('vpPick') + '</option>' + list.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === cur ? ' selected' : '') + '>' + esc(x[1]) + '</option>'; }).join('');
+  }
+  function setMode(on) {
+    pinMode = on; stage.classList.toggle('vp-picking', on);
+    vpHint.hidden = !on; if (on) { autoSpin = false; vpForm.hidden = true; }
+  }
+  function closeForm() { draft = null; vpForm.hidden = true; setMode(false); placeFlags(); }
+  function pointToLonLat(e) {
+    var pt = d3.pointer(e, svg.node());
+    if (view === 'flat') pt = lastT.invert(pt);
+    var ll = projection.invert(pt);
+    if (!ll || !isFinite(ll[0]) || !isFinite(ll[1])) return null;
+    if (view === 'globe') { var r = projection.rotate(); if (d3.geoDistance(ll, [-r[0], -r[1]]) > Math.PI / 2) return null; }
+    return ll;
+  }
+  function round1(x) { return Math.round(x * 10) / 10; }
+  if (VP_ON) {
+    document.getElementById('vp-start').hidden = false;
+    document.querySelectorAll('.vp-leg, .vp-stat').forEach(function (x) { x.hidden = false; });
+    document.getElementById('vp-start').addEventListener('click', function () {
+      if (mine() >= 3) { setMode(false); vpForm.hidden = false; vpMsg(T('vpLimit')); return; }
+      setMode(!pinMode); if (!pinMode) closeForm();
+    });
+    ['vp-cancel1', 'vp-cancel2'].forEach(function (id) { document.getElementById(id).addEventListener('click', closeForm); });
+    svg.node().addEventListener('click', function (e) {
+      if (!pinMode) return;
+      e.stopPropagation(); e.preventDefault();
+      var ll = pointToLonLat(e);
+      if (!ll) { vpHint.querySelector('span.l-' + lang()).textContent = T('vpOff'); return; }
+      draft = { lon: round1(ll[0]), lat: round1(ll[1]), country: vpSel.value || null };
+      setMode(false); fillCountries(); draft.country = vpSel.value || null;
+      document.getElementById('vp-where').textContent = '(' + Math.abs(draft.lat).toFixed(1) + '°' + (draft.lat >= 0 ? 'N' : 'S') + ', ' + Math.abs(draft.lon).toFixed(1) + '°' + (draft.lon >= 0 ? 'E' : 'W') + ')';
+      vpMsg(''); vpForm.hidden = false; placeFlags();
+      document.getElementById('vp-name').focus({ preventScroll: true });
+    }, true);
+    vpSel.addEventListener('change', function () { if (draft) { draft.country = vpSel.value || null; placeFlags(); } });
+    vpForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!draft || !vpSel.value) { vpMsg(T('vpPick')); return; }
+      var nm = document.getElementById('vp-name').value.replace(/\s+/g, ' ').trim().slice(0, 40);
+      var row = { name: nm || null, country: vpSel.value, lat: draft.lat, lon: draft.lon };
+      var btn = document.getElementById('vp-save'); btn.disabled = true;
+      vpSave(row).then(function () {
+        try { localStorage.setItem('vp-count', String(mine() + 1)); } catch (x) { }
+        vpins.unshift({ name: row.name, country: row.country, lat: row.lat, lon: row.lon, at: new Date().toISOString() });
+        draft = null; vpMsg(T('vpSaved')); setTimeout(function () { vpForm.hidden = true; }, 2200);
+        document.getElementById('vp-name').value = '';
+        draw(); vpRefresh();
+      }).catch(function (err) { if (window.console) console.error(err); vpMsg(/too many|full/i.test(err.message) ? err.message : T('vpErr')); })
+        .then(function () { btn.disabled = false; });
+    });
+    vpLoad().then(function () { if (worldReady) draw(); vpRefresh(); }).catch(function (err) { if (window.console) console.error(err); });
+  }
+  function vpMsg(t) { document.getElementById('vp-msg').textContent = t; }
+  function vpRefresh() {
+    if (!VP_ON) return;
+    var by = {};
+    vpins.forEach(function (p) { by[p.country] = (by[p.country] || 0) + 1; });
+    var cs = Object.keys(by).sort(function (a, b) { return by[b] - by[a] || ccName(a).localeCompare(ccName(b)); });
+    document.getElementById('n-vp').textContent = vpins.length;
+    var box = document.getElementById('vp-list'); box.hidden = !vpins.length;
+    document.getElementById('vp-chips').innerHTML = cs.map(function (c) { return '<li><img src="' + flagUrl(c) + '" alt="" width="16" height="12" loading="lazy"> ' + esc(ccName(c)) + ' · ' + by[c] + '</li>'; }).join('');
+    if (!vpForm.hidden) fillCountries();
+  }
 
   var resizeT;
   window.addEventListener('resize', function () { clearTimeout(resizeT); resizeT = setTimeout(function () { setZoomBounds(); draw(); }, 150); });
@@ -399,7 +533,7 @@
   load().then(function (f) {
     features = f;
     features.forEach(function (x) { if (!names[key(x.properties.name)]) names[key(x.properties.name)] = x.properties.name; });
-    buildGroups();
+    buildGroups(); worldReady = true;
     document.getElementById('map-loading').remove();
     setZoomBounds(); draw(); refreshLists(); startSpin();
   }).catch(function (err) {

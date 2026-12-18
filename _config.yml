@@ -27,6 +27,12 @@ links:
   orcid: ""
   researchgate: ""
 
+# Penanda pengunjung di World Map (Supabase). Isi setelah menjalankan supabase/visitor_pins.sql.
+# Anon key memang aman untuk publik: izinnya dibatasi oleh aturan di database.
+visitor_pins:
+  url: ""        # contoh: https://abcdefgh.supabase.co
+  anon_key: ""   # Project Settings → API → anon public key
+
 # Menu di bagian atas
 # title = bahasa Inggris, title_id = bahasa Indonesia
 nav:
@@ -81,6 +87,7 @@ defaults:
       layout: post
 
 exclude:
+  - supabase
   - README.md
   - PANDUAN.md
   - assets/img/profile-original.jpg
