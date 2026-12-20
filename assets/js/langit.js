@@ -112,8 +112,10 @@
           return;
         }
         pesan.textContent = o.s === 429
-          ? (id() ? 'Terlalu banyak percobaan. Tunggu 15 menit.' : 'Too many attempts. Wait 15 minutes.')
-          : (id() ? 'Kode salah.' : 'Wrong code.');
+          ? (id() ? 'Gerbang dikunci sementara. Coba lagi nanti.' : 'Gate locked for now. Try again later.')
+          : o.s === 401
+            ? (id() ? 'Kode salah atau sudah dipakai.' : 'Wrong or already used code.')
+            : (id() ? 'Gerbang sedang tidak tersedia.' : 'Gate unavailable.');
         input.value = ''; input.focus();
       })
       .catch(function () { pesan.textContent = id() ? 'Gerbang tidak bisa dihubungi.' : 'Gate unreachable.'; })
