@@ -57,7 +57,11 @@
 
   <footer class="site-footer">
     <div class="thanks">
-      <img class="thanks-photo" src="{{ '/assets/img/footer-view.jpg' | relative_url }}" alt="Rooftops, palm trees and a mosque dome above the sea">
+      <canvas class="thanks-sky" aria-hidden="true"></canvas>
+      <div class="moon" aria-hidden="true"></div>
+      <button type="button" class="star-gold" aria-label="✦"
+              data-fn="{{ site.visitor_pins.url }}/functions/v1/gerbang"
+              data-key="{{ site.visitor_pins.anon_key }}"></button>
       <div class="thanks-shade" aria-hidden="true"></div>
       <div class="wrap thanks-inner">
         <p class="coord"><span class="l-en">END OF ROUTE · YOU ARE HERE</span><span class="l-id">AKHIR RUTE · ANDA DI SINI</span></p>
@@ -83,6 +87,18 @@
       </div>
     </div>
   </footer>
+
+  <dialog id="gerbang" class="gerbang">
+    <form method="dialog">
+      <button type="button" class="gerbang-x" aria-label="Close">×</button>
+      <p class="coord">✦</p>
+      <label for="gerbang-kode"><span class="l-en">Code</span><span class="l-id">Kode</span></label>
+      <input id="gerbang-kode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <button type="submit"><span class="l-en">Enter</span><span class="l-id">Masuk</span></button>
+      <p class="gerbang-msg" role="status"></p>
+    </form>
+  </dialog>
+  <script src="{{ '/assets/js/langit.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
 
   <a class="mascot" href="{{ '/' | relative_url }}" aria-label="Back to home page" title="Back to home page">
     <span class="mascot-bubble"><span class="l-en">Hi! Back to home?</span><span class="l-id">Halo! Kembali ke beranda?</span></span>
