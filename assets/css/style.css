@@ -428,11 +428,11 @@ figcaption { color: var(--muted); font-size: 0.85rem; margin-top: 8px; }
 .star-gold:focus-visible { outline: none; }
 @keyframes emas { 0%, 100% { opacity: .9; } 50% { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) { .star-gold::after { animation: none; } }
-.gerbang { border: 1px solid rgba(255,210,122,.35); border-radius: 14px; padding: 0; background: #0b1b2c; color: var(--ink); width: min(320px, 90vw); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
+.gerbang { border: 1px solid rgba(255,210,122,.35); border-radius: 14px; padding: 0; background: #0b1b2c; color: var(--ink); width: min(360px, 90vw); box-shadow: 0 20px 60px rgba(0,0,0,.6); }
 .gerbang::backdrop { background: rgba(3,8,15,.72); backdrop-filter: blur(3px); }
 .gerbang form { position: relative; display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; padding: 26px 22px 18px; text-align: center; }
 .gerbang .coord { color: #ffd27a; font-size: 1.4rem; margin: 0; }
-.gerbang label { font: 500 .8rem/1 var(--mono); color: var(--soft); letter-spacing: .12em; text-transform: uppercase; }
+.gerbang-note { margin: 0 0 4px; font-size: .92rem; line-height: 1.5; color: var(--ink); }
 .gerbang input { font: 500 1.6rem/1 var(--mono); letter-spacing: .3em; text-align: center; width: 100%; min-width: 0; padding: 10px 6px 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: #06111d; color: #fff; }
 .gerbang input:focus { outline: 2px solid rgba(255,210,122,.6); outline-offset: 1px; }
 .gerbang button[type=submit] { padding: 10px; border: 0; border-radius: 10px; background: #ffd27a; color: #1a1305; font: 600 .95rem/1 var(--sans); cursor: pointer; }
