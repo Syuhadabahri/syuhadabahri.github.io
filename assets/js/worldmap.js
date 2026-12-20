@@ -76,7 +76,7 @@
   function vpLoad() {
     return fetch(VP.url.replace(/\/$/, '') + '/rest/v1/visitor_pins?select=id,created_at,name,country,lat,lon&order=created_at.desc&limit=3000', { headers: vpHeaders({}) })
       .then(function (r) { if (!r.ok) throw new Error('load ' + r.status); return r.json(); })
-      .then(function (rows) { vpins = rows.filter(function (r) { return /^[A-Z]{2}$/.test(r.country) && isFinite(r.lat) && isFinite(r.lon); }).map(function (r) { return { id: r.id, name: r.name, country: r.country, lat: +r.lat, lon: +r.lon, at: r.created_at }; }); });
+      .then(function (rows) { vpins = rows.filter(function (r) { return /^[A-Z]{2}$/.test(r.country) && VP_CODES.indexOf(r.country) >= 0 && isFinite(r.lat) && isFinite(r.lon); }).map(function (r) { return { id: r.id, name: r.name, country: r.country, lat: +r.lat, lon: +r.lon, at: r.created_at }; }); });
   }
   function vpSave(row) {
     return fetch(VP.url.replace(/\/$/, '') + '/rest/v1/visitor_pins', { method: 'POST', headers: vpHeaders({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }), body: JSON.stringify(row) })

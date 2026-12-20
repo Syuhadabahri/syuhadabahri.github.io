@@ -28,14 +28,14 @@ revoke all on public.visitor_pins from anon, authenticated;
 grant insert (name, country, lat, lon) on public.visitor_pins to anon, authenticated;
 grant select (id, created_at, name, country, lat, lon) on public.visitor_pins to anon, authenticated;
 
--- Simple brakes against spam: at most 20 new pins a minute and 5,000 in total.
+-- Simple brakes against spam: at most 10 new pins a minute and 2,000 in total.
 create or replace function public.visitor_pins_limit() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if (select count(*) from public.visitor_pins where created_at > now() - interval '1 minute') >= 20 then
+  if (select count(*) from public.visitor_pins where created_at > now() - interval '1 minute') >= 10 then
     raise exception 'Too many pins right now, try again in a minute';
   end if;
-  if (select count(*) from public.visitor_pins) >= 5000 then
+  if (select count(*) from public.visitor_pins) >= 2000 then
     raise exception 'The map is full';
   end if;
   return new;
