@@ -33,8 +33,8 @@ brighter across the whole country, including the 2023 jump.
 5.5% below. September 2015 examples: Kapuas −40%, Pulang Pisau −20%, Ogan Komering Ilir −14%. The likeliest
 explanation is thick smoke hiding town lights from the satellite.
 
-**A little fire adds a little light,** about +2% at 3–30 detections per 1,000 km². District-months where more of the
-fire was detected at night are slightly brighter (+1.9% vs +1.0%). This suggests the flames themselves are picked up as
+**A little fire adds a little light,** about +2% at 3–30 detections per 1,000 km². In that range, district-months where the share
+of detections made at night is above the median are slightly brighter (+2.3% vs +1.5%). This suggests the flames themselves are picked up as
 light, but the effect is small.
 
 **These numbers only became honest after cloudy months were removed.** My first version, with cloudy months still in,
@@ -122,3 +122,5 @@ the cause.
 Python on Colab and on my machine: fire detections were matched to districts with a point-in-polygon test, summed per
 district-month and joined to the night-light panel. Confidence intervals come from resampling districts (200 times).
 The interactive map uses Leaflet; fires are shown per 0.1° cell (about 11 km) per month.
+
+{% include research-code.html nb="api_asap_cahaya_malam_colab.ipynb" code="fire_ntl.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Titik api FIRMS juga ada di github.com/Syuhadabahri/Data." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The FIRMS fire points are also in github.com/Syuhadabahri/Data." %}

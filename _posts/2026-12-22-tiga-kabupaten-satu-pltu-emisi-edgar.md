@@ -103,3 +103,5 @@ gas rumah kaca 2026 sudah.
 Python. Kepadatan emisi bulanan dijumlahkan per tahun, lalu dijadikan indeks 2016 = 100 dan dibandingkan dengan rata-rata
 2012–2016. Variasi per sektor diukur dari sisa variasi log emisi setelah efek kabupaten dan efek tahun dibuang. Tanggal
 operasi PLTU Batang dari Bhimasena Power Indonesia dan pemberitaan PLN (Agustus 2022).
+
+{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 10 minutes." %}

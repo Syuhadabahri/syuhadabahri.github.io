@@ -45,7 +45,7 @@ VIIRS, 1.6 times in GNLD-LACC, while real GDP rose 1.5 times. The darkest places
 growth with initial brightness −0.63), which looks more like rural electrification than economic growth.
 
 **As a result, night light is too noisy for an effect the size of a KEK.** In the Kendal synthetic control, the spread of
-placebo effects is 16–25% for night light and 3–4% for real GDP.
+placebo effects is 15–23% for night light and 1–3% for real GDP.
 
 ## 2. District-level effect: positive, small, not yet significant
 
@@ -67,13 +67,28 @@ province-by-year fixed effects the full-KEK phase is +2.7%. The comparison group
 other KEKs, and oil, gas and refinery regencies (Cilacap, Bojonegoro, Indramayu, Bangkalan, Tuban). Because only one
 regency is treated, p comes from giving Kendal's dummies to each comparison regency in turn.
 
-**Synthetic control tells the same story, and shows one trap.** With a 2009–2016 pre-period, Kendal's real GDP effect is
-+7% (p = 0.08). But once Cilacap (weight 0.20; home of a Pertamina refinery) is dropped from the donors, it falls to +2.5%
-(p = 0.14). Allowing negative weights does not change the conclusion: the negative weights that appear are small (−0.05
-in total) and the effect is +4.7% (p = 0.11).
+**Synthetic control tells the same story: about +2%, not yet significant.** The donors are 59 Java regencies, without
+oil, gas and refinery regencies (Cilacap, Bojonegoro, Indramayu, Bangkalan, Tuban, Blora) and without Ciamis, whose GDP
+fell 27% in 2012 when Pangandaran was split off.
+
+| Synthetic control, real GDP 2017–2025 | Effect | Placebo p |
+|---|---|---|
+| Standard (weights ≥ 0, summing to 1), 2009–2016 pre-period | +2.2% | 0.08 |
+| Negative weights (ridge) | +2.0% | 0.15 |
+| Ridge, weights forced to sum to 1 | +1.6% | 0.17 |
+| Equal weights on all donors (plain DiD) | +1.8% | 0.22 |
+| 2013–2016 pre-period only | +1.6 to +2.0% | 0.13–0.18 |
+| Without 2025 (still preliminary) | +1.8% | 0.12 |
+
+*Correction, 22 December 2026:* the first version of this note reported +7% (p = 0.08). That figure came from oil and gas
+donors and from 2009–2012 GDP spliced on from the base-2000 series. I have also changed how I read the negative weights.
+With 59 donors and only 8 pre-period years, standard SCM already fits almost perfectly, and many weight combinations fit
+equally well. Ridge then spreads the weight almost evenly over all donors (the negative weights sum to −0.18, and all
+weights sum to 0.98, not 1). So negative weights do not solve the real problem: too many donors for too few years.
 
 **Across all industrial KEKs in Indonesia, the average effect is small too.** A Callaway–Sant'Anna event study with about
-390 never-designated districts as comparisons gives +1.1% outside oil and gas districts (p = 0.64). The
+390 never-designated districts as comparisons gives +1.1% outside oil and gas districts (p = 0.64). Dating Kendal from
+2017 (KIK has operated since November 2016) instead of the 2019 regulation gives +1.2% (p = 0.58). The
 de Chaisemartin–D'Haultfœuille diagnostic finds zero negatively weighted cells. With that many comparisons, the
 negative-weights problem of two-way fixed effects does not arise. In my earlier runs it showed up only when the
 never-designated districts were dropped from the comparison group (15–18 negatively weighted cells, all of them late
@@ -107,8 +122,8 @@ emissions are booked in Semarang; see my [note on emissions in the three distric
 ## For my research
 
 - **Main district-level outcome: real GDP.** Night light stays, but at the scale of the zone (rings), not the district.
-- **Synthetic control needs a clean donor pool,** without oil, gas and refinery regencies, whose GDP follows oil and gas
-  prices and output.
+- **Synthetic control needs a clean donor pool,** without oil, gas, refinery and newly split regencies, whose GDP follows
+  oil and gas prices and output or boundary changes. The pre-period also has to be long relative to the number of donors.
 - **Next steps:** a grid-cell synthetic control for the park core; testing Semarang City against comparable cities; and
   built-up area and Sentinel-5P NO₂ as other local outcomes.
 
@@ -127,7 +142,10 @@ emissions are booked in Semarang; see my [note on emissions in the three distric
 ## How it was made
 
 Python. GDP was read from BPS PDFs with pdfplumber and pdftotext. Synthetic control with an intercept (weights ≥ 0,
-summing to 1) and a ridge version that allows negative weights. Fixed-effects regressions with placebo inference across
+summing to 1), a ridge version that allows negative weights (λ chosen by cross-validation), a ridge version summing to 1,
+and equal weights. Fixed-effects regressions with placebo inference across
 regencies. A Callaway–Sant'Anna event study with randomisation inference (999 draws) and the
 de Chaisemartin–D'Haultfœuille weight diagnostic. The ring analysis compares the change in log light with grid cells whose
 2012–2016 brightness is half to twice that of KIK.
+
+{% include research-code.html nb="kek_kendal_ntl_colab.ipynb" code="kek_kendal_scm.py" n="19" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 15 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 15 minutes." %}

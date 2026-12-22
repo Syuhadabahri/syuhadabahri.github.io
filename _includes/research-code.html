@@ -1,0 +1,41 @@
+{%- comment -%}
+Bagian kode di akhir setiap research note. Parameter: nb (file notebook di assets/notebooks), code (file di _includes/research-code),
+n (jumlah skrip di notebook), note_id / note_en (keterangan data, opsional).
+{%- endcomment -%}
+{%- assign colab = "https://colab.research.google.com/github/Syuhadabahri/syuhadabahri.github.io/blob/main/assets/notebooks/" | append: include.nb -%}
+{%- assign gh = "https://github.com/Syuhadabahri/syuhadabahri.github.io/blob/main/assets/notebooks/" | append: include.nb -%}
+<section class="cv-code rn-code" id="kode">
+{%- if page.lang == "en" %}
+<h2>Code in Google Colab</h2>
+<p>Every number in this note comes from the code below. The notebook runs it end to end, so you can check each step,
+change it and run it again. {{ include.note_en }}</p>
+<div class="cv-code-btns">
+  <a class="btn" href="{{ colab }}" target="_blank" rel="noopener">Open in Google Colab ↗</a>
+  <a class="btn ghost" href="{{ gh }}" target="_blank" rel="noopener">View on GitHub</a>
+  <a class="btn ghost" href="{{ '/assets/notebooks/' | append: include.nb | relative_url }}" download>Download .ipynb</a>
+  <button type="button" class="btn ghost rn-copy">Copy code</button>
+</div>
+{%- if include.n %}<p class="rn-code-sub">Main script shown below; the notebook holds all {{ include.n }} scripts.</p>{% endif %}
+{%- else %}
+<h2>Kode di Google Colab</h2>
+<p>Semua angka di catatan ini berasal dari kode di bawah. Notebook-nya menjalankan kode itu dari awal sampai akhir, jadi
+setiap langkah bisa diperiksa, diubah, dan dijalankan ulang. {{ include.note_id }}</p>
+<div class="cv-code-btns">
+  <a class="btn" href="{{ colab }}" target="_blank" rel="noopener">Buka di Google Colab ↗</a>
+  <a class="btn ghost" href="{{ gh }}" target="_blank" rel="noopener">Lihat di GitHub</a>
+  <a class="btn ghost" href="{{ '/assets/notebooks/' | append: include.nb | relative_url }}" download>Unduh .ipynb</a>
+  <button type="button" class="btn ghost rn-copy">Salin kode</button>
+</div>
+{%- if include.n %}<p class="rn-code-sub">Di bawah ini skrip utamanya; notebook berisi semua {{ include.n }} skrip.</p>{% endif %}
+{%- endif %}
+{% capture rncode %}{% include research-code/{{ include.code }} %}{% endcapture %}
+<pre class="cv-pre"><code>{{ rncode | escape }}</code></pre>
+</section>
+<script>
+document.querySelectorAll('.rn-copy').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var t = b.closest('section').querySelector('pre code').textContent;
+    navigator.clipboard.writeText(t).then(function () { var o = b.textContent; b.textContent = '✓'; setTimeout(function () { b.textContent = o; }, 1500); });
+  });
+});
+</script>

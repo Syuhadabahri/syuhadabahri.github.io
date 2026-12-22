@@ -37,7 +37,7 @@ tujuh kelompok pulau. Sulawesi naik 3,4 kali, Bali–Nusa Tenggara 3,3 kali, dan
 ![Kelipatan total cahaya per kelompok pulau, 2012–13 ke 2024–25](/assets/img/ntl/ntl-pulau-id.png)
 
 **Hasil ini tidak bergantung pada cara mengisi bulan berawan.** Kalau hanya memakai bulan kemarau (Mei–September) dengan data
-mentah, porsi Jawa justru turun lebih banyak, dari 63% ke 56%.
+mentah, porsi Jawa justru turun lebih banyak, dari 63% ke 57%.
 
 ## Ketimpangan antarkabupaten turun hampir setiap tahun
 
@@ -48,13 +48,13 @@ mentah, porsi Jawa justru turun lebih banyak, dari 63% ke 56%.
 ![Koefisien Gini cahaya malam antarkabupaten, 2012–2025](/assets/img/ntl/ntl-ketimpangan-id.png)
 
 **Kabupaten yang awalnya redup cenderung tumbuh lebih cepat.** Korelasi antara kepadatan cahaya awal (cahaya per km², dalam
-log) dan laju pertumbuhannya adalah −0,46 untuk 514 kabupaten, dan −0,68 kalau hanya memakai bulan kemarau. Dalam ekonomi
+log) dan laju pertumbuhannya adalah −0,45 untuk 514 kabupaten, dan −0,68 kalau hanya memakai bulan kemarau. Dalam ekonomi
 regional, pola ini mirip dengan *konvergensi beta*. Bedanya, yang diukur di sini cahaya, bukan PDRB.
 
 ## Lonjakan terbesar ada di kabupaten nikel
 
 **Tiga kabupaten dengan pertumbuhan tertinggi semuanya kabupaten nikel:** Morowali naik 46 kali, Halmahera Selatan 32 kali,
-dan Konawe 20 kali. Halmahera Tengah bahkan naik sekitar 100 kali, tapi dari titik awal yang sangat redup, sehingga tidak masuk
+dan Konawe 20 kali. Halmahera Tengah bahkan naik sekitar 90 kali, tapi dari titik awal yang sangat redup, sehingga tidak masuk
 grafik di bawah. Di kabupaten-kabupaten ini ada kawasan pengolahan nikel: IMIP di Morowali, Pulau Obi di Halmahera Selatan,
 Weda Bay di Halmahera Tengah, dan Morosi di Konawe.
 
@@ -113,3 +113,5 @@ Ada dua peta di catatan ini. **Peta piksel** (paling atas) dibuat dengan menguba
 piksel (sekitar 1,3 km per piksel di khatulistiwa) dalam proyeksi peta web, dengan skala kecerahan logaritmik yang sama untuk
 semua bulan. Gambar-gambar itu ditampilkan di atas garis pantai dengan Leaflet. **Peta kabupaten** adalah satu halaman HTML
 mandiri: batas kabupaten disederhanakan menjadi SVG, dan data bulanannya disimpan di dalam halaman itu sendiri.
+
+{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama)." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell)." %}

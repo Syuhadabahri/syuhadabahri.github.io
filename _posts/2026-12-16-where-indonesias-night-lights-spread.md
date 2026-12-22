@@ -37,7 +37,7 @@ groups. Sulawesi grew 3.4 times, Bali–Nusa Tenggara 3.3 times, and Maluku 5.9 
 ![Growth in total light by island group, 2012–13 to 2024–25](/assets/img/ntl/ntl-pulau-en.png)
 
 **The result does not depend on how cloudy months are filled.** Using only dry-season months (May–September) with raw data,
-Java's share falls even more, from 63% to 56%.
+Java's share falls even more, from 63% to 57%.
 
 ## Inequality across districts fell almost every year
 
@@ -48,13 +48,13 @@ it rose only in 2012→2013 and 2023→2024.
 ![Gini coefficient of night-time light across districts, 2012–2025](/assets/img/ntl/ntl-ketimpangan-en.png)
 
 **Districts that started dim tended to grow faster.** The correlation between initial light density (light per km², in logs)
-and its growth rate is −0.46 across 514 districts, and −0.68 using dry-season months only. In regional economics this looks
+and its growth rate is −0.45 across 514 districts, and −0.68 using dry-season months only. In regional economics this looks
 like *beta convergence*. The difference is that what is measured here is light, not GDP.
 
 ## The biggest jumps are in nickel districts
 
 **The three fastest-growing districts are all nickel districts:** Morowali grew 46 times, South Halmahera 32 times, and Konawe
-20 times. Central Halmahera grew about 100 times, but from a very dim start, so it falls outside the chart below. These
+20 times. Central Halmahera grew about 90 times, but from a very dim start, so it falls outside the chart below. These
 districts host nickel-processing estates: IMIP in Morowali, Obi Island in South Halmahera, Weda Bay in Central Halmahera, and
 Morosi in Konawe.
 
@@ -112,3 +112,5 @@ There are two maps in this note. The **pixel map** (at the top) turns each month
 1.3 km per pixel at the equator) in web-map projection, with the same logarithmic brightness scale for every month. The images
 are shown over a coastline layer with Leaflet. The **district map** is a single standalone HTML page: district boundaries are
 simplified into SVG, and the monthly data is stored inside the page itself.
+
+{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama)." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell)." %}

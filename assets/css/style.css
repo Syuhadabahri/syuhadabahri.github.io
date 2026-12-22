@@ -789,3 +789,4 @@ ul.cv-limits li { margin: 6px 0; }
 .vp-list { margin: 22px 0; }
 .vp-list .chips img { vertical-align: -1px; border-radius: 1px; }
 .map-stats:has(.vp-stat:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.rn-code-sub { font-size: .85rem; color: var(--soft); margin: 0 0 10px; }

@@ -45,7 +45,7 @@ Kendal hanya peringkat 30 dari 74. PDRB riilnya naik 42%, peringkat 9.
 pertumbuhan cahaya dengan kecerahan awal −0,63), yang lebih mirip elektrifikasi desa daripada pertumbuhan ekonomi.
 
 **Akibatnya, cahaya malam terlalu bising untuk efek sebesar KEK.** Dalam synthetic control Kendal, sebaran efek placebo
-untuk cahaya malam 16–25%, sedangkan untuk PDRB riil 3–4%.
+untuk cahaya malam 15–23%, sedangkan untuk PDRB riil 1–3%.
 
 ## 2. Efek di tingkat kabupaten: positif, kecil, belum signifikan
 
@@ -67,13 +67,28 @@ tetap provinsi × tahun, fase KEK penuh menjadi +2,7%. Pembandingnya tidak memua
 kabupaten migas atau kilang (Cilacap, Bojonegoro, Indramayu, Bangkalan, Tuban). Karena hanya ada satu kabupaten yang
 "diperlakukan", p dihitung dengan memberi dummy Kendal ke setiap kabupaten pembanding secara bergantian.
 
-**Synthetic control memberi gambaran yang sama, dan menunjukkan satu jebakan.** Dengan pra-periode 2009–2016, efek PDRB
-riil Kendal +7% (p = 0,08). Tapi setelah Cilacap (bobot 0,20; kabupaten kilang Pertamina) dibuang dari donor, efeknya turun
-menjadi +2,5% (p = 0,14). Membolehkan bobot negatif tidak mengubah kesimpulan: bobot negatif yang muncul kecil (total
-−0,05) dan efeknya +4,7% (p = 0,11).
+**Synthetic control memberi gambaran yang sama: sekitar +2%, belum signifikan.** Donornya 59 kabupaten Jawa, tanpa
+kabupaten migas dan kilang (Cilacap, Bojonegoro, Indramayu, Bangkalan, Tuban, Blora) dan tanpa Ciamis, yang PDRB-nya turun
+27% di 2012 karena Pangandaran dimekarkan.
+
+| Synthetic control, PDRB riil 2017–2025 | Efek | p placebo |
+|---|---|---|
+| Standar (bobot ≥ 0, jumlah 1), pra-periode 2009–2016 | +2,2% | 0,08 |
+| Bobot negatif (ridge) | +2,0% | 0,15 |
+| Ridge, bobot dipaksa berjumlah 1 | +1,6% | 0,17 |
+| Bobot rata ke semua donor (DiD biasa) | +1,8% | 0,22 |
+| Pra-periode 2013–2016 saja | +1,6 sampai +2,0% | 0,13–0,18 |
+| Tanpa 2025 (data masih sementara) | +1,8% | 0,12 |
+
+*Koreksi 22 Desember 2026:* versi pertama catatan ini menulis +7% (p = 0,08). Angka itu datang dari donor migas dan dari
+PDRB 2009–2012 yang disambung dari seri tahun dasar 2000. Tafsiran bobot negatif juga saya ubah. Dengan 59 donor dan hanya
+8 tahun pra-periode, SCM standar sudah pas hampir sempurna, dan banyak kombinasi bobot sama-sama pas. Ridge lalu menyebar
+bobot hampir rata ke semua donor (bobot negatifnya berjumlah −0,18, dan total bobotnya 0,98, bukan 1). Jadi bobot negatif
+tidak menyelesaikan masalah utamanya: terlalu banyak donor untuk terlalu sedikit tahun.
 
 **Untuk semua KEK industri di Indonesia, efek rata-ratanya juga kecil.** Event study Callaway–Sant'Anna dengan sekitar 390
-kabupaten/kota yang tidak pernah menjadi KEK sebagai pembanding: +1,1% tanpa daerah migas (p = 0,64). Diagnostik
+kabupaten/kota yang tidak pernah menjadi KEK sebagai pembanding: +1,1% tanpa daerah migas (p = 0,64). Kalau Kendal
+dihitung mulai 2017 (KIK beroperasi sejak November 2016), bukan dari tahun PP 2019, hasilnya +1,2% (p = 0,58). Diagnostik
 de Chaisemartin–D'Haultfœuille menemukan nol sel berbobot negatif. Dengan pembanding sebanyak itu, masalah bobot negatif
 pada two-way fixed effects tidak muncul. Di analisis saya sebelumnya, masalah itu baru terlihat ketika kabupaten yang tidak
 pernah menjadi KEK dikeluarkan dari pembanding (15–18 sel berbobot negatif, semuanya tahun-tahun akhir Sei Mangkei, MBTK,
@@ -108,8 +123,8 @@ Semarang; lihat [catatan riset soal emisi tiga kabupaten](/articles/2026/tiga-ka
 
 - **Outcome utama di tingkat kabupaten: PDRB riil.** Cahaya malam tetap dipakai, tapi pada skala kawasan (ring), bukan
   kabupaten.
-- **Synthetic control perlu donor yang bersih** dari kabupaten migas dan kilang, karena PDRB mereka mengikuti harga dan
-  produksi migas.
+- **Synthetic control perlu donor yang bersih** dari kabupaten migas, kilang, dan pemekaran, karena PDRB mereka mengikuti
+  harga dan produksi migas atau perubahan batas wilayah. Pra-periode juga perlu cukup panjang dibanding jumlah donor.
 - **Langkah berikutnya:** synthetic control pada tingkat sel grid untuk KIK inti; menguji Kota Semarang dengan kota-kota
   sebanding; dan built-up area serta NO₂ Sentinel-5P sebagai outcome lokal lain.
 
@@ -126,7 +141,9 @@ Semarang; lihat [catatan riset soal emisi tiga kabupaten](/articles/2026/tiga-ka
 
 ## Cara dibuat
 
-Python. PDRB diambil dari PDF BPS dengan pdfplumber dan pdftotext. Synthetic control dengan intersep (bobot ≥ 0, jumlah 1)
-dan versi ridge yang membolehkan bobot negatif. Regresi efek tetap dengan inferensi placebo antar-kabupaten. Event study
+Python. PDRB diambil dari PDF BPS dengan pdfplumber dan pdftotext. Synthetic control dengan intersep (bobot ≥ 0, jumlah 1),
+versi ridge yang membolehkan bobot negatif (λ dipilih dengan validasi silang), versi ridge berjumlah 1, dan bobot rata. Regresi efek tetap dengan inferensi placebo antar-kabupaten. Event study
 Callaway–Sant'Anna dengan inferensi acak (999 undian) dan diagnostik bobot de Chaisemartin–D'Haultfœuille. Analisis ring
 membandingkan perubahan log cahaya dengan sel grid yang kecerahan 2012–2016-nya setengah sampai dua kali KIK.
+
+{% include research-code.html nb="kek_kendal_ntl_colab.ipynb" code="kek_kendal_scm.py" n="19" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 15 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 15 minutes." %}

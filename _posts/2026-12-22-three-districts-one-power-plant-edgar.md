@@ -104,3 +104,5 @@ method change in the last year of v8.1 than real activity. Stranger still, Batan
 Python. Monthly emission densities summed by year, turned into an index with 2016 = 100, and compared with the
 2012–2016 mean. Sector variation is the share of variation in log emissions left after removing district and year
 effects. The Batang plant's operation dates come from Bhimasena Power Indonesia and PLN reporting (August 2022).
+
+{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 10 minutes." %}

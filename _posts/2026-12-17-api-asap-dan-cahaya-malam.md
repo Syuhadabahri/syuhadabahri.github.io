@@ -33,8 +33,8 @@ cahaya. Dan tahun yang kering dan jarang berawan tampak lebih terang di seluruh 
 turunnya 5,5%. Contoh September 2015: Kapuas −40%, Pulang Pisau −20%, Ogan Komering Ilir −14%. Penjelasan yang paling
 masuk akal adalah asap tebal yang menghalangi cahaya kota dari pandangan satelit.
 
-**Api yang sedikit justru sedikit menambah cahaya,** sekitar +2% pada 3–30 titik per 1.000 km². Kabupaten-bulan yang
-lebih banyak apinya terdeteksi malam hari sedikit lebih terang (+1,9% vs +1,0%). Ini mengindikasikan nyala api ikut
+**Api yang sedikit justru sedikit menambah cahaya,** sekitar +2% pada 3–30 titik per 1.000 km². Di rentang itu, kabupaten-bulan
+yang porsi titik apinya terdeteksi malam hari di atas median sedikit lebih terang (+2,3% vs +1,5%). Ini mengindikasikan nyala api ikut
 tertangkap sebagai cahaya, tapi efeknya kecil.
 
 **Angka ini baru jujur setelah bulan berawan dibuang.** Versi pertama saya, yang masih memuat bulan berawan,
@@ -124,3 +124,5 @@ Penyebabnya belum saya ketahui.
 Python di Colab dan di komputer saya: titik api ditempelkan ke kabupaten dengan uji titik-dalam-poligon, lalu dijumlahkan
 per kabupaten-bulan dan digabung dengan panel cahaya malam. Interval kepercayaan dihitung dengan mengambil ulang
 kabupaten (200 kali). Peta interaktifnya memakai Leaflet; titik api ditampilkan per sel 0,1° (±11 km) per bulan.
+
+{% include research-code.html nb="api_asap_cahaya_malam_colab.ipynb" code="fire_ntl.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Titik api FIRMS juga ada di github.com/Syuhadabahri/Data." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The FIRMS fire points are also in github.com/Syuhadabahri/Data." %}
