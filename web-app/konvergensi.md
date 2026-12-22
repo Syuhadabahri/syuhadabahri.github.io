@@ -20,7 +20,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <figcaption><span class="l-en">Indonesia at night, yearly average of VIIRS-like night lights: 2013 left of the line, 2025 right of it. Drag the line to compare. Thin lines are district boundaries.</span><span class="l-id">Indonesia di malam hari, rata-rata tahunan cahaya malam VIIRS-like: 2013 di kiri garis, 2025 di kanannya. Geser garisnya untuk membandingkan. Garis tipis adalah batas kabupaten.</span></figcaption>
 </figure>
 
-<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=6">
+<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
 
 <section class="cv-intro cv-intro-short">
   <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025.</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025.</span></p>
@@ -116,7 +116,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
         <option value="growth" data-en="Growth" data-id="Pertumbuhan">Growth</option>
         <option value="level" data-en="Final light density" data-id="Kepadatan cahaya akhir">Final light density</option>
       </select></label>
-    <label><span class="l-en">Neighbours</span><span class="l-id">Tetangga</span>
+    <label><span class="l-en">Neighbours for clusters</span><span class="l-id">Tetangga untuk klaster</span>
       <select id="cv-k"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
     <label><span class="l-en">Significance</span><span class="l-id">Signifikansi</span>
       <select id="cv-p">
@@ -128,6 +128,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-zoom"></div>
   <div id="cv-map" class="cv-map"></div>
   <div class="cv-legend" id="cv-maplegend"></div>
+  <div class="cv-nbtab" id="cv-nbtab"></div>
   <p class="cv-pick"></p>
   <p class="cv-bridge"><span class="l-en">Growth bunches together in places. But are the districts that started dim the ones growing fastest?</span><span class="l-id">Pertumbuhan mengumpul di tempat tertentu. Tapi apakah kabupaten yang awalnya redup yang tumbuh paling cepat?</span></p>
   <button type="button" class="cv-next" data-go="beta"><span class="l-en">Next: 2 · Do dim districts grow faster? →</span><span class="l-id">Berikutnya: 2 · Apakah yang redup tumbuh lebih cepat? →</span></button>
@@ -267,4 +268,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=12" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=13" defer></script>

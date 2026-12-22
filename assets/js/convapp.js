@@ -423,12 +423,13 @@
   }
   function cutTxt(L) { return L.pmode === 'fdr' ? (L.cut > 0 ? `FDR 5%: p ≤ ${fmt(L.cut, 4)}` : T('FDR 5%: nothing passes', 'FDR 5%: tidak ada yang lolos')) : `p < ${fmt(L.cut, 2)}`; }
   function drawMap(el, legEl, L) {
-    const nb = dist >= 0 ? new Set(L.nb.get(dist) || []) : new Set();
+    const land = dist >= 0 ? (D.adj[dist] || []) : [], bySea = dist >= 0 && !land.length;
+    const nb = new Set(land.length ? land : bySea ? (D.sea[dist] || []).map(a => a[0]) : []);
     let back = '', front = '';
     D.paths.forEach((p, i) => {
       const o = L.by.get(i), on = i === dist, isNb = nb.has(i), out = provF && D.prov[i] !== provF;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}" vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
+      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}"${isNb && bySea ? ' stroke-dasharray="3 2"' : ''} vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
       if (on || isNb) front += path; else back += path;
     });
     let over = '';
@@ -437,8 +438,29 @@
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
     const lab = lisaLabels(L);
     legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
-      (dist >= 0 ? `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T('neighbours of', 'tetangga')} ${D.names[dist]}</span>` : '') +
+      (dist >= 0 ? (bySea ? `<span><i style="background:transparent;border:1.5px dashed #5fd4d0"></i>${T(`${D.names[dist]} has no land border: nearest districts across the sea`, `${D.names[dist]} tidak berbatasan darat: kabupaten terdekat lewat laut`)}</span>`
+        : `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T(`bordering ${D.names[dist]}`, `berbatasan langsung dengan ${D.names[dist]}`)} (${land.length})</span>`) : '') +
       (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : '');
+  }
+
+  // ---------- districts that share a border with the selected one ----------
+  function nbTable() {
+    const box = $('cv-nbtab'); if (!box) return;
+    if (dist < 0) { box.innerHTML = ''; return; }
+    const land = D.adj[dist] || [], sea = land.length ? [] : (D.sea[dist] || []);
+    const ids = land.length ? land : sea.map(a => a[0]), km = new Map(sea);
+    const g = new Map(ctx.rows.map(r => [r.i, r.g])), g0 = g.get(dist), nm = D.names[dist];
+    const rows = ids.map(i => ({ i, g: g.get(i) })).sort((a, b) => (b.g ?? -9) - (a.g ?? -9));
+    const yr = x => x === undefined ? '–' : pct(Math.exp(x) - 1, 1);
+    const known = rows.filter(r => r.g !== undefined), faster = g0 === undefined ? 0 : known.filter(r => r.g < g0).length;
+    const head = land.length
+      ? T(`${nm} shares a border with ${land.length} district${land.length > 1 ? 's' : ''}.`, `${nm} berbatasan langsung dengan ${land.length} kabupaten/kota.`)
+      : T(`${nm} has no land border with another district. Shown instead: the three nearest districts across the sea.`, `${nm} tidak berbatasan darat dengan kabupaten lain. Yang ditampilkan: tiga kabupaten terdekat lewat laut.`);
+    const sum = g0 === undefined || !known.length ? '' : ' ' + T(`It grew faster than ${faster} of ${known.length} (${yr(g0)} a year).`, `Ia tumbuh lebih cepat dari ${faster} dari ${known.length} di antaranya (${yr(g0)} per tahun).`);
+    box.innerHTML = `<p class="cv-note">${head}${sum}</p><table class="cv-table cv-nbt"><thead><tr><th>${T('District', 'Kabupaten/kota')}</th><th>${T('Province', 'Provinsi')}</th>${sea.length ? `<th>${T('Distance', 'Jarak')}</th>` : ''}<th>${T('Light growth a year', 'Pertumbuhan cahaya per tahun')}</th><th>${T('vs', 'vs')} ${nm}</th></tr></thead><tbody>` +
+      `<tr class="cv-nbself"><td><b>${nm}</b></td><td>${D.prov[dist]}</td>${sea.length ? '<td></td>' : ''}<td>${yr(g0)}</td><td></td></tr>` +
+      rows.map(r => `<tr data-i="${r.i}"><td>${D.names[r.i]}</td><td>${D.prov[r.i]}</td>${sea.length ? `<td>±${km.get(r.i)} km</td>` : ''}<td>${yr(r.g)}</td><td>${r.g === undefined || g0 === undefined ? '–' : (r.g > g0 ? '+' : '') + fmt((Math.exp(r.g) - Math.exp(g0)) * 100, 1) + T(' pts', ' poin')}</td></tr>`).join('') +
+      `</tbody></table>` + (rows.some(r => r.g === undefined) ? `<p class="cv-note">${T('– : not in the current island selection, or no light in the start or end year.', '– : tidak termasuk pilihan pulau saat ini, atau tidak ada cahaya di tahun awal atau akhir.')}</p>` : '');
   }
 
   function table() {
@@ -679,7 +701,7 @@
           `Garis konvergensi nasional memperkirakan ${fmt(gh * 100, 1)}% per tahun (log) untuk kabupaten yang mulai di titik yang sama dengan ${nm}; ${nm} tumbuh ${fmt(r.g * 100, 1)}%, ${fmt(Math.abs(dlt), 1)} poin ${dlt >= 0 ? 'di atas' : 'di bawah'} garis. Titiknya disorot di grafik.`));
     }
     const ou = LU.by.get(i), nb = (LU.nb.get(i) || []).map(j => { const q = c.rows.find(z => z.i === j); return `${D.names[j]} (${q ? pct(Math.exp(q.g) - 1, 0) : '–'})`; });
-    if (ou) o.map = P(ou.q === 'ns' ? T('No significant cluster.', 'Bukan bagian klaster signifikan.') : lisaLabels(LU)[ou.q] + '.', T(`${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; threshold ${cutTxt(LU)}). Its ${LU.k} nearest neighbours, outlined on the map, and their yearly growth: ${all(nb)}.`, `${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; ambang ${cutTxt(LU)}). ${LU.k} tetangga terdekatnya, yang diberi garis tepi di peta, dan pertumbuhan tahunannya: ${all(nb)}.`).replace(/^./, ch => ch.toUpperCase()));
+    if (ou) o.map = P(ou.q === 'ns' ? T('No significant cluster.', 'Bukan bagian klaster signifikan.') : lisaLabels(LU)[ou.q] + '.', T(`${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; threshold ${cutTxt(LU)}). The cluster compares it with its ${LU.k} nearest districts by distance, which need not all share a border: ${all(nb)}, with their yearly growth.`, `${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; ambang ${cutTxt(LU)}). Klaster ini membandingkannya dengan ${LU.k} kabupaten terdekat menurut jarak, yang tidak selalu berbatasan langsung: ${all(nb)}, beserta pertumbuhan tahunannya.`).replace(/^./, ch => ch.toUpperCase()));
     const ob = LB.by.get(i), hasHeat = r.h0 + r.h1 > 0;
     if (hasHeat) o.ind = P(T('Industrial heat.', 'Panas industri.'), T(`Satellites recorded ${fmt(r.h0, 0)} industrial heat detections a year at the start and ${fmt(r.h1, 0)} at the end. ${ob && !ob.none ? 'On this map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
       `Satelit mencatat ${fmt(r.h0, 0)} deteksi panas industri per tahun di awal dan ${fmt(r.h1, 0)} di akhir. ${ob && !ob.none ? 'Di peta ini, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`));
@@ -778,6 +800,7 @@
     kpis(); story(); scatter(); cmpRender(); rollDraw(); transDraw(); zoomUI();
     drawMap($('cv-map'), $('cv-maplegend'), LU);
     drawMap($('cv-map2'), $('cv-maplegend2'), LB);
+    nbTable();
     table();
     const nat = provF ? [{ vals: ctx.gin, color: '#7d93a2', label: T('national', 'nasional'), dash: true }] : [];
     lineChart($('cv-gini'), [{ vals: scope.gin, color: '#f4a259', label: scopeName() }, ...nat], 'Gini');
@@ -824,6 +847,7 @@
     };
     ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
     ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
     const doCmp = () => { const f = resolve($('cv-cq').value); if (f && f.t === 'd' && f.i !== dist) { $('cv-cmsg').textContent = ''; setCmp(f.i); } else $('cv-cmsg').textContent = f && f.t === 'p' ? T('Pick a district, not a province.', 'Pilih kabupaten, bukan provinsi.') : f && f.i === dist ? T('That is the same district.', 'Itu kabupaten yang sama.') : T('District not found.', 'Kabupaten tidak ditemukan.'); };
     $('cv-cgo').onclick = doCmp;
