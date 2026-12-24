@@ -22,6 +22,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
 
+<section class="cv-quiz" id="cv-quiz" aria-live="polite"></section>
+
 <section class="cv-intro cv-intro-short">
   <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025.</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025.</span></p>
 <div class="cv-focus">
@@ -78,7 +80,10 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <p class="cv-warn" id="cv-warn" role="status"></p>
 
 <p class="cv-scope"><b id="cv-scope"></b> <span id="cv-busy" class="cv-busy" hidden>· <span class="l-en">computing…</span><span class="l-id">menghitung…</span></span></p>
+<div class="cv-plain" id="cv-plain"></div>
+<details class="cv-tech"><summary><span class="l-en">Technical numbers (beta, sigma, Gini, Moran's I)</span><span class="l-id">Angka teknis (beta, sigma, Gini, Moran's I)</span></summary>
 <div class="cv-kpis" id="cv-kpis"></div>
+</details>
 
 <p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b> <button type="button" class="cv-link cv-back" id="cv-back" hidden></button></p>
 <div class="cv-cmp" id="cv-cmpwrap" hidden>
@@ -268,4 +273,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=13" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=14" defer></script>
