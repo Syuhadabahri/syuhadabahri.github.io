@@ -13,13 +13,7 @@ visited:
 
 # Negara yang direncanakan untuk dikunjungi dalam waktu dekat (bukan satu-satunya yang ingin dikunjungi)
 wishlist: 
-  - Saudi Arabia
-  - France
-  - United Kingdom
-  - China
-  - South Korea
-  - New Zealand
-  - United States of America
+
 
 # Titik kota.
 #   country : negara tempat kota itu (untuk mengelompokkan titik saat peta belum di-zoom)
