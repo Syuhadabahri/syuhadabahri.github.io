@@ -188,109 +188,11 @@
         ];
         $('cv-scope').textContent = `${D.names[dist]}, ${D.prov[dist]} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
         $('cv-kpis').innerHTML = ct.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
-        plainDistrict(q, mult, rank, mN, pctl, dl);
         return;
       }
     }
     $('cv-scope').textContent = `${scopeName()} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
     $('cv-kpis').innerHTML = cards.map(c => `<div class="cv-kpi"><span class="cv-kpi-l">${c[0]}</span><b>${c[1]}</b><span class="cv-kpi-s">${c[2]}</span></div>`).join('');
-    plainScope(r, a, b);
-  }
-
-  // ---------- the same results in plain words ----------
-  const plain = items => { $('cv-plain').innerHTML = items.map(([h, p]) => `<div class="cv-plain-i"><b>${h}</b><p>${p}</p></div>`).join(''); };
-  const yrPct = g => pct(Math.exp(g) - 1, 1);
-  function quart(rows) {   // mean yearly growth of the dimmest and brightest quarter at the start
-    const s = rows.slice().sort((x, y) => x.x - y.x), q = Math.max(1, Math.floor(s.length / 4));
-    return { lo: mean(s.slice(0, q).map(z => z.g)), hi: mean(s.slice(-q).map(z => z.g)) };
-  }
-  function topShare(idx, t) {   // share of all light held by the brightest tenth of districts in year t
-    const v = idx.map(i => D[scope.st.data][i][t]).filter(x => x > 0).sort((x, y) => y - x), k = Math.max(1, Math.round(v.length / 10));
-    return v.slice(0, k).reduce((s, x) => s + x, 0) / v.reduce((s, x) => s + x, 0);
-  }
-  function plainScope(r, a, b) {
-    if (r.n < 4) { $('cv-plain').innerHTML = ''; return; }
-    const Q = quart(r.rows), conv = r.hi < 0, div = r.lo > 0;
-    const h1 = conv ? T('The dim are catching up', 'Yang redup mengejar') : div ? T('The bright are pulling away', 'Yang terang makin menjauh') : T('No clear catching up', 'Belum jelas mengejar');
-    const p1 = T(`The quarter of districts that started dimmest grew ${yrPct(Q.lo)} a year; the brightest quarter grew ${yrPct(Q.hi)}.`, `Seperempat kabupaten yang awalnya paling redup tumbuh ${yrPct(Q.lo)} per tahun; seperempat yang paling terang ${yrPct(Q.hi)}.`) +
-      (conv && isFinite(r.half) ? T(` At this pace, half of the gap closes in about ${fmt(r.half, 0)} years.`, ` Dengan laju ini, separuh jaraknya tertutup dalam sekitar ${fmt(r.half, 0)} tahun.`) : '');
-    const s0 = topShare(r.idx, a), s1 = topShare(r.idx, b), more = s1 < s0 - 0.01, less = s1 > s0 + 0.01;
-    const h2 = more ? T('Light is spreading out', 'Cahaya makin merata') : less ? T('Light is concentrating', 'Cahaya makin terpusat') : T('Spread hardly changed', 'Sebaran hampir tidak berubah');
-    const p2 = T(`The brightest tenth of districts held ${fmt(s0 * 100, 0)}% of all light in ${r.st.y0} and ${fmt(s1 * 100, 0)}% in ${r.st.y1}.`, `Sepersepuluh kabupaten paling terang memegang ${fmt(s0 * 100, 0)}% dari seluruh cahaya pada ${r.st.y0} dan ${fmt(s1 * 100, 0)}% pada ${r.st.y1}.`);
-    const hh = LU.list.filter(o => o.q === 'HH'), ll = LU.list.filter(o => o.q === 'LL');
-    const cnt = {}; hh.forEach(o => { cnt[D.prov[o.i]] = (cnt[D.prov[o.i]] || 0) + 1; });
-    const topP = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0];
-    const sig = LU.pI < 0.05 && LU.I > 0;
-    const h3 = sig ? T('Fast growers sit together', 'Yang tumbuh cepat bergerombol') : T('No clear neighbourhood pattern', 'Tidak ada pola bertetangga yang jelas');
-    const p3 = sig ? T(`Fast-growing districts tend to border other fast growers: ${hh.length} sit in fast clusters${topP ? `, most of them in ${topP[0]}` : ''}, and ${ll.length} in slow clusters. See them on the map in step 1.`, `Kabupaten yang tumbuh cepat cenderung bertetangga dengan yang juga cepat: ${hh.length} ada di kumpulan cepat${topP ? `, terbanyak di ${topP[0]}` : ''}, dan ${ll.length} di kumpulan lambat. Lihat petanya di tahap 1.`)
-      : T('Growth here does not depend much on how fast the neighbours grew.', 'Pertumbuhan di sini tidak banyak bergantung pada seberapa cepat tetangganya tumbuh.');
-    plain([[h1, p1], [h2, p2], [h3, p3]]);
-  }
-  function plainDistrict(q, mult, rank, mN, pctl, dl) {
-    const nm = D.names[dist];
-    const h1 = mult >= 1 ? T(`${nm} is ${fmt(mult, mult < 10 ? 1 : 0)}× brighter`, `${nm} ${fmt(mult, mult < 10 ? 1 : 0)}× lebih terang`) : T(`${nm} got dimmer`, `${nm} makin redup`);
-    const p1 = T(`Its light grew ${yrPct(q.g)} a year, rank ${rank} of ${ctx.n} districts. Indonesia as a whole: ×${fmt(mN, 1)}.`, `Cahayanya tumbuh ${yrPct(q.g)} per tahun, peringkat ${rank} dari ${ctx.n} kabupaten. Indonesia secara keseluruhan: ×${fmt(mN, 1)}.`);
-    const h2 = Math.abs(dl) < 1 ? T('Growing as expected', 'Tumbuh sesuai perkiraan') : dl > 0 ? T('Faster than expected', 'Lebih cepat dari perkiraan') : T('Slower than expected', 'Lebih lambat dari perkiraan');
-    const p2 = T(`At the start it was brighter than ${pctl}% of districts. Districts that started that bright usually grow ${yrPct(q.g - dl / 100)} a year; ${nm} grew ${yrPct(q.g)}.`, `Di awal ia lebih terang dari ${pctl}% kabupaten. Kabupaten yang mulai seterang itu biasanya tumbuh ${yrPct(q.g - dl / 100)} per tahun; ${nm} tumbuh ${yrPct(q.g)}.`);
-    const land = D.adj[dist] || [], ids = land.length ? land : (D.sea[dist] || []).map(z => z[0]);
-    const g = new Map(ctx.rows.map(z => [z.i, z.g])), known = ids.filter(i => g.has(i)), slower = known.filter(i => g.get(i) < q.g);
-    const h3 = !known.length ? T('Neighbours', 'Tetangga') : slower.length * 2 > known.length ? T('Ahead of its neighbours', 'Unggul dari tetangganya') : slower.length * 2 < known.length ? T('Behind its neighbours', 'Tertinggal dari tetangganya') : T('Level with its neighbours', 'Seimbang dengan tetangganya');
-    const p3 = !known.length ? T('No neighbour in the current selection.', 'Tidak ada tetangga dalam pilihan saat ini.')
-      : T(`It grew faster than ${slower.length} of the ${known.length} districts ${land.length ? 'it borders' : 'nearest across the sea'}. The table under the map in step 1 lists them.`, `Ia tumbuh lebih cepat dari ${slower.length} dari ${known.length} kabupaten ${land.length ? 'yang berbatasan dengannya' : 'terdekat lewat laut'}. Daftarnya ada di tabel di bawah peta tahap 1.`);
-    plain([[h1, p1], [h2, p2], [h3, p3]]);
-  }
-
-  // ---------- "Guess first" quiz, answered from the data at the default settings ----------
-  let QZ = null, qzStep = 0, qzPick = [];
-  function quizBuild() {
-    const st = settings(), c = stats(D.names.map((n, i) => i), st), Q = quart(c.rows);
-    const isl = {}; c.rows.forEach(r => { const k = D.island[r.i]; (isl[k] = isl[k] || [0, 0]); isl[k][0] += r.a; isl[k][1] += r.b; });
-    const im = Object.entries(isl).map(([k, v]) => [k, v[1] / v[0]]).sort((x, y) => y[1] - x[1]);
-    const top = c.ranked[0];
-    const decoy = ['Kendal', 'Kota Surabaya', 'Badung', 'Kota Administrasi Jakarta Selatan', 'Kota Batam', 'Sorong'].map(n => D.names.indexOf(n)).filter(i => i >= 0 && i !== top.i).slice(0, 3);
-    const opts3 = [top.i, ...decoy].sort((x, y) => D.names[x].localeCompare(D.names[y]));
-    const d = Q.lo - Q.hi;
-    QZ = { st, Q, im, top, opts3, a1: d > 0.005 ? 0 : d < -0.005 ? 2 : 1 };
-  }
-  function quizRender() {
-    const el = $('cv-quiz'); if (!el || !QZ) return;
-    const { st, Q, im, top, opts3, a1 } = QZ, y = `${st.y0}–${st.y1}`;
-    const qs = [
-      { q: T(`Between ${st.y0} and ${st.y1}, did the districts that started dimmest grow faster or slower than the brightest ones?`, `Antara ${st.y0} dan ${st.y1}, apakah kabupaten yang awalnya paling redup tumbuh lebih cepat atau lebih lambat dari yang paling terang?`),
-        o: [T('Faster', 'Lebih cepat'), T('About the same', 'Kira-kira sama'), T('Slower', 'Lebih lambat')], a: a1,
-        r: T(`The dimmest quarter grew ${yrPct(Q.lo)} a year, the brightest quarter ${yrPct(Q.hi)}. Economists call this catching up convergence.`, `Seperempat yang paling redup tumbuh ${yrPct(Q.lo)} per tahun, seperempat yang paling terang ${yrPct(Q.hi)}. Ekonom menyebut proses mengejar ini konvergensi.`) },
-      { q: T(`Which island group's night light grew the most over ${y}?`, `Kelompok pulau mana yang cahaya malamnya tumbuh paling besar selama ${y}?`),
-        o: im.map(z => z[0]).sort(), a: im.map(z => z[0]).sort().indexOf(im[0][0]),
-        r: T(`${im[0][0]}: ×${fmt(im[0][1], 1)}. Slowest: ${im[im.length - 1][0]}, ×${fmt(im[im.length - 1][1], 1)}.`, `${im[0][0]}: ×${fmt(im[0][1], 1)}. Paling lambat: ${im[im.length - 1][0]}, ×${fmt(im[im.length - 1][1], 1)}.`) },
-      { q: T('Of the districts that were not dark to begin with, one grew far brighter than any other. Which one?', 'Di antara kabupaten yang sejak awal tidak gelap, ada satu yang menyala jauh melebihi yang lain. Yang mana?'),
-        o: opts3.map(i => D.names[i]), a: opts3.indexOf(top.i),
-        r: T(`${D.names[top.i]} (${D.prov[top.i]}): ×${fmt(top.mult, 0)} brighter.`, `${D.names[top.i]} (${D.prov[top.i]}): ×${fmt(top.mult, 0)} lebih terang.`) + (D.nickel.includes(D.names[top.i]) ? T(' It hosts a nickel-processing park.', ' Di sana ada kawasan pengolahan nikel.') : ''), go: top.i }
-    ];
-    const head = `<p class="cv-quiz-k">${T('Guess first', 'Tebak dulu')} · ${Math.min(qzStep + 1, 3)}/3</p>`;
-    if (qzStep >= 3) {
-      const ok = qzPick.filter((p, k) => p === qs[k].a).length;
-      el.innerHTML = head.replace(/· \d\/3/, '') + `<h2>${T(`You got ${ok} of 3 right.`, `Kamu benar ${ok} dari 3.`)}</h2><p>${ok === 3 ? T('Impressive. Now check your own district.', 'Hebat. Sekarang cek kabupatenmu sendiri.') : T('Most people are surprised too. Now check your own district.', 'Banyak orang juga terkejut. Sekarang cek kabupatenmu sendiri.')}</p>` +
-        `<div class="cv-quiz-act"><button type="button" class="cv-btn" data-qz="find">${T('Find my district ↓', 'Cari kabupatenku ↓')}</button><button type="button" class="cv-btn ghost" data-qz="again">${T('Play again', 'Ulangi')}</button></div>`;
-      return;
-    }
-    const q = qs[qzStep], p = qzPick[qzStep], done = p !== undefined;
-    el.innerHTML = head + `<h2>${q.q}</h2><div class="cv-quiz-o">` +
-      q.o.map((o, k) => `<button type="button" class="cv-qo${done ? (k === q.a ? ' ok' : k === p ? ' no' : '') : ''}" data-qo="${k}"${done ? ' disabled' : ''}>${o}</button>`).join('') + '</div>' +
-      (done ? `<p class="cv-quiz-r"><b>${p === q.a ? T('Right.', 'Benar.') : T('Not quite.', 'Belum tepat.')}</b> ${q.r}</p><div class="cv-quiz-act">` +
-        (q.go !== undefined ? `<button type="button" class="cv-btn ghost" data-qz="show" data-i="${q.go}">${T(`Show ${D.names[q.go]}`, `Lihat ${D.names[q.go]}`)}</button>` : '') +
-        `<button type="button" class="cv-btn" data-qz="next">${qzStep < 2 ? T('Next question →', 'Pertanyaan berikutnya →') : T('See my score →', 'Lihat skorku →')}</button></div>` : '') +
-      (qzStep === 0 && !done ? `<button type="button" class="cv-link cv-quiz-skip" data-qz="skip">${T('Skip the quiz', 'Lewati kuis')}</button>` : '');
-  }
-  function quizClick(e) {
-    const o = e.target.closest('[data-qo]'), b = e.target.closest('[data-qz]');
-    if (o) { qzPick[qzStep] = +o.dataset.qo; quizRender(); return; }
-    if (!b) return;
-    const k = b.dataset.qz;
-    if (k === 'next') { qzStep++; quizRender(); }
-    else if (k === 'again') { qzStep = 0; qzPick = []; quizRender(); }
-    else if (k === 'skip') { qzStep = 3; qzPick = []; quizRender(); }
-    else if (k === 'show') { setFocus({ t: 'd', i: +b.dataset.i }); $('cv-scope').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-    else if (k === 'find') { const q = $('cv-q'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => q.focus(), 400); }
   }
 
   // ---------- charts ----------
@@ -895,7 +797,6 @@
   function render() {
     opts(); fillFocus();
     ROLL = rollRun(); TM = transRun();
-    if (!QZ) quizBuild(); quizRender();
     kpis(); story(); scatter(); cmpRender(); rollDraw(); transDraw(); zoomUI();
     drawMap($('cv-map'), $('cv-maplegend'), LU);
     drawMap($('cv-map2'), $('cv-maplegend2'), LB);
@@ -974,7 +875,6 @@
     $('cv-clear').onclick = () => setFocus(null);
     $('cv-pick-new').onclick = () => { const q = $('cv-q'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => q.focus(), 400); };
     document.addEventListener('langchange', () => { islands(); if (ctx) render(); });
-    if ($('cv-quiz')) $('cv-quiz').addEventListener('click', quizClick);
     try { const w = new URL(location.href).searchParams.get('w'); const f = w && resolve(w); if (f && f.t !== 'many') { if (f.t === 'p') provF = f.p; else dist = f.i; } const c = new URL(location.href).searchParams.get('c'), g = dist >= 0 && c && resolve(c); if (g && g.t === 'd' && g.i !== dist) cmp = g.i; } catch (e) { }
     run();
   }).catch(err => { $('cv-warn').textContent = 'Could not load data.'; console.error(err); });
