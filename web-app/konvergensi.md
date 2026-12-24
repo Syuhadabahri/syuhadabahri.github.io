@@ -9,16 +9,23 @@ intro: "Are Indonesia's dim districts catching up with the bright ones? Pick a p
 intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih provinsi atau kabupaten, dan halaman ini menjelaskannya untukmu."
 ---
 
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
 <figure class="cv-hero">
-  <div class="cv-hero-box" id="cv-hero" style="--cut:50%">
-    <img src="{{ '/assets/img/konvergensi/ntl-2025.webp' | relative_url }}" alt="Indonesia at night in 2025, annual average of satellite night lights with district boundaries" width="2000" height="770" class="cv-hero-b">
-    <img src="{{ '/assets/img/konvergensi/ntl-2013.webp' | relative_url }}" alt="Indonesia at night in 2013, annual average of satellite night lights with district boundaries" width="2000" height="770" class="cv-hero-a">
-    <span class="cv-hero-tag cv-hero-l">2013</span><span class="cv-hero-tag cv-hero-r">2025</span>
-    <span class="cv-hero-line" aria-hidden="true"></span>
-    <input type="range" min="0" max="100" value="50" id="cv-hero-range" aria-label="Compare 2013 and 2025">
+  <div class="cv-hl-bar" role="group" aria-label="Map layers">
+    <button type="button" class="cv-chip on" data-hl="dark"><span class="l-en">Night lights only</span><span class="l-id">Cahaya malam saja</span></button>
+    <button type="button" class="cv-chip" data-hl="street"><span class="l-en">Street map + night lights</span><span class="l-id">Peta biasa + cahaya malam</span></button>
+    <button type="button" class="cv-chip" data-hl="sat"><span class="l-en">Satellite photo + night lights</span><span class="l-id">Citra satelit + cahaya malam</span></button>
+    <label class="cv-hl-opt"><input type="checkbox" id="cv-hl-lines" checked> <span class="l-en">District borders</span><span class="l-id">Batas kabupaten</span></label>
+    <label class="cv-hl-opt" hidden><span class="l-en">Light strength</span><span class="l-id">Kekuatan cahaya</span> <input type="range" id="cv-hl-op" min="0.2" max="1" step="0.05" value="0.9"></label>
   </div>
-  <figcaption><span class="l-en">Indonesia at night, yearly average of VIIRS-like night lights: 2013 left of the line, 2025 right of it. Drag the line to compare. Thin lines are district boundaries.</span><span class="l-id">Indonesia di malam hari, rata-rata tahunan cahaya malam VIIRS-like: 2013 di kiri garis, 2025 di kanannya. Geser garisnya untuk membandingkan. Garis tipis adalah batas kabupaten.</span></figcaption>
+  <div class="cv-hero-box cv-heromap is-dark" id="cv-heromap" data-base="{{ '/assets/tiles/ntl/' | relative_url }}" data-lines="{{ '/assets/data/kabupaten-batas.geojson' | relative_url }}">
+    <span class="cv-hero-tag cv-hero-l">2013</span><span class="cv-hero-tag cv-hero-r">2025</span>
+    <div class="cv-swipe" id="cv-swipe" tabindex="0" role="slider" aria-label="Compare 2013 and 2025" aria-valuemin="0" aria-valuemax="100"></div>
+  </div>
+  <figcaption><span class="l-en">Yearly night lights at full resolution (about 460 m): 2013 left of the line, 2025 right of it. Drag the orange handle to compare, zoom in to see towns and industrial parks, and click a district to analyse it below. Yearly value = median of the 12 monthly images, so cloudy months do not dim it.</span><span class="l-id">Cahaya malam tahunan dalam resolusi penuh (sekitar 460 m): 2013 di kiri garis, 2025 di kanannya. Geser tombol oranye untuk membandingkan, perbesar peta untuk melihat kota dan kawasan industri, dan klik kabupaten untuk menganalisisnya di bawah. Nilai tahunan = nilai tengah dari 12 citra bulanan, jadi bulan berawan tidak membuatnya redup.</span></figcaption>
 </figure>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=1" defer></script>
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
 
@@ -41,7 +48,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <p class="cv-qmsg" id="cv-qmsg" role="status"></p>
 </div>
 
-  <details class="cv-more"><summary><span class="l-en">How it works and key terms</span><span class="l-id">Cara kerja dan istilah penting</span></summary>
+  <details class="cv-more"><summary><span class="l-en">How it works</span><span class="l-id">Cara kerja</span></summary>
   <p><span class="l-en">Satellites photograph Indonesia every night. The more homes, roads, shops and factories that are lit, the brighter a district looks from space. Economists use this light as a rough measure of economic activity, especially where other statistics are thin.</span><span class="l-id">Satelit memotret Indonesia setiap malam. Makin banyak rumah, jalan, toko, dan pabrik yang menyala, makin terang sebuah kabupaten terlihat dari angkasa. Para ekonom memakai cahaya ini sebagai ukuran kasar aktivitas ekonomi, terutama di daerah yang datanya minim.</span></p>
   <p><span class="l-en">This page asks one question: <b>are the districts that were dim catching up with the bright ones?</b> Economists call this convergence. Every number is recalculated in your browser for 514 districts and cities, 2012–2025.</span><span class="l-id">Halaman ini mengajukan satu pertanyaan: <b>apakah kabupaten yang dulu redup mengejar kabupaten yang terang?</b> Ekonom menyebutnya konvergensi. Semua angka dihitung ulang di browser untuk 514 kabupaten/kota, 2012–2025.</span></p>
   <ol class="cv-how">
@@ -50,14 +57,6 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     <li><b><span class="l-en">Read the conclusion.</span><span class="l-id">Baca kesimpulannya.</span></b> <span class="l-en">The last tab puts all five steps together into one explanation.</span><span class="l-id">Tab terakhir menyatukan kelima tahap menjadi satu penjelasan utuh.</span></li>
     <li><b><span class="l-en">Change the settings.</span><span class="l-id">Ubah pengaturan.</span></b> <span class="l-en">Period, islands and data version. Every step follows.</span><span class="l-id">Periode, pulau, dan versi data. Semua tahap ikut berubah.</span></li>
   </ol>
-  <details class="cv-gloss"><summary><span class="l-en">Key terms</span><span class="l-id">Istilah penting</span></summary>
-  <dl>
-    <dt>Beta</dt><dd><span class="l-en">Do districts that start dim grow faster? A negative beta means yes.</span><span class="l-id">Apakah kabupaten yang awalnya redup tumbuh lebih cepat? Beta negatif berarti ya.</span></dd>
-    <dt><span class="l-en">Half-life</span><span class="l-id">Waktu paruh</span></dt><dd><span class="l-en">Years needed, at the current pace, to close half of the gap.</span><span class="l-id">Berapa tahun, dengan laju sekarang, untuk menutup separuh kesenjangan.</span></dd>
-    <dt>Sigma &amp; Gini</dt><dd><span class="l-en">How unequal light is across districts in a given year. Falling means districts are becoming more alike.</span><span class="l-id">Seberapa timpang cahaya antarkabupaten pada satu tahun. Kalau turun, kabupaten makin mirip.</span></dd>
-    <dt>LISA / Moran's I</dt><dd><span class="l-en">Whether fast-growing districts sit next to other fast-growing districts (hot spots) or slow ones next to slow ones (cold spots).</span><span class="l-id">Apakah kabupaten yang tumbuh cepat bertetangga dengan yang juga cepat (hot spot), atau yang lambat dengan yang lambat (cold spot).</span></dd>
-    <dt><span class="l-en">Industrial heat</span><span class="l-id">Panas industri</span></dt><dd><span class="l-en">Steady hot spots seen by NASA's fire satellites: smelters, gas flares, plants.</span><span class="l-id">Titik panas tetap yang tertangkap satelit api NASA: smelter, flare gas, pabrik.</span></dd>
-  </dl></details>
   </details>
 </section>
 
@@ -268,4 +267,4 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=13" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=15" defer></script>

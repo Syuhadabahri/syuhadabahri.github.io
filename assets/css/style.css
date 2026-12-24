@@ -791,3 +791,20 @@ ul.cv-limits li { margin: 6px 0; }
 .map-stats:has(.vp-stat:not([hidden])) { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
 .rn-code-sub { font-size: .85rem; color: var(--soft); margin: 0 0 10px; }
 .cv-nbtab { margin-top: 12px; } .cv-nbt .cv-nbself td { color: var(--ink); border-bottom: 1px solid var(--line); }
+/* convergence app: info buttons on the number boxes */
+.cv-kpi { position: relative; padding-right: 38px; }
+.cv-i { position: absolute; top: 8px; right: 8px; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--sea); font: italic 600 .8rem/1 var(--serif); cursor: pointer; display: grid; place-items: center; padding: 0; }
+.cv-i:hover, .cv-i[aria-expanded="true"] { background: var(--sea); color: #04121c; border-color: var(--sea); }
+.cv-kpi-info { margin: 8px -24px 0 0; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--soft); font-size: .84rem; line-height: 1.5; }
+/* convergence app: layered opening map */
+.cv-hl-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.cv-hl-bar .cv-chip.on { background: var(--sea); color: #04121c; border-color: var(--sea); }
+.cv-hl-opt { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--soft); margin-left: 6px; }
+.cv-hl-opt[hidden] { display: none; }
+.cv-heromap { aspect-ratio: auto; height: min(62vh, 520px); min-height: 320px; background: #e8e6e1; }
+.cv-heromap.is-dark { background: #02070d; }
+.cv-heromap .cv-hero-tag { z-index: 650; }
+.cv-swipe { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: #f4a259; box-shadow: 0 0 10px rgba(244,162,89,.6); z-index: 640; cursor: ew-resize; touch-action: none; }
+.cv-swipe::after { content: "⇆"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; background: #f4a259; color: #07131f; font: 700 18px/36px system-ui, sans-serif; text-align: center; }
+.cv-swipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 30px; }
+.cv-heromap .leaflet-tooltip { font: .82rem/1.35 Inter, system-ui, sans-serif; }
