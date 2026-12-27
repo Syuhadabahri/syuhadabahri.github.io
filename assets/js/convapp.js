@@ -30,6 +30,7 @@
   const LISA_COL = { HH: '#f4a259', LL: '#3d8fd1', HL: '#f9d3ab', LH: '#9cc9ea', ns: '#18364d', none: '#0f2233' };
 
   let D, sel = new Set(ISL), provF = null, dist = -1, ctx = null, scope = null, LU = null, LB = null, lisaKey = '', BB = [];
+  let cmpP = null; // comparison province (its total light), as an alternative to a comparison district
   let cmp = -1, tYear = null, playT = null, zoomK = '', lastPT = 'mouse', armed = -1, ROLL = null, TM = null;
   const CMP_COL = '#e879f9', MARK_COL = '#ffd166';
 
@@ -520,10 +521,25 @@
   function cmpRender() {
     const wrap = $('cv-cmpwrap'), box = $('cv-cmpbox'); if (!wrap) return;
     wrap.hidden = dist < 0;
-    if (dist < 0) cmp = -1;
-    $('cv-cclear').hidden = cmp < 0;
-    if (dist < 0 || cmp < 0) { box.innerHTML = ''; return; }
-    const A = dm(dist), B = dm(cmp), c = ctx;
+    if (dist < 0) { cmp = -1; cmpP = null; }
+    $('cv-cclear').hidden = cmp < 0 && !cmpP;
+    if (dist < 0 || (cmp < 0 && !cmpP)) { box.innerHTML = ''; return; }
+    const c = ctx, A = dm(dist);
+    const chart = () => { const el = document.createElement('div'); el.className = 'cv-chart cv-cmpchart';
+      const h = document.createElement('h4'); h.textContent = T(`Total light, ${c.st.y0} = 100 (log scale)`, `Total cahaya, ${c.st.y0} = 100 (skala log)`);
+      box.appendChild(h); box.appendChild(el); lineChart(el, cmpSeries(), 'index', true); };
+    if (cmpP) {
+      const P = provAgg(cmpP); if (!A) { box.innerHTML = `<p class="cv-note">${T('The selected district is not in the current selection.', 'Kabupaten pilihan tidak termasuk pilihan saat ini.')}</p>`; return; }
+      const mgP = median(c.rows.map(z => z.g)), faP = A.q.g >= P.g;
+      const rowsP = [
+        [T('Light growth', 'Pertumbuhan cahaya'), `×${fmt(A.mult, A.mult < 1 ? 2 : 1)}`, `×${fmt(P.mult, 2)}`, `×${fmt(c.totB / c.totA, 2)}`],
+        [T('Per year', 'Per tahun'), gp(A.q.g), gp(P.g), `${gp(mgP)} ${T('(median)', '(median)')}`]
+      ];
+      box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${cmpP} <small>(${T('province total', 'total provinsi')})</small></th><th>Indonesia</th></tr>${rowsP.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
+        `<p class="cv-note">${T(`${faP ? D.names[dist] : cmpP} grew faster, by ${fmt(Math.abs(A.q.g - P.g) * 100, 1)} log points a year. The province is counted as one unit: all its districts' light added together.`, `${faP ? D.names[dist] : cmpP} tumbuh lebih cepat, selisih ${fmt(Math.abs(A.q.g - P.g) * 100, 1)} poin log per tahun. Provinsi dihitung sebagai satu kesatuan: cahaya semua kabupatennya dijumlahkan.`)}</p>`;
+      chart(); return;
+    }
+    const B = dm(cmp);
     if (!A || !B) { box.innerHTML = `<p class="cv-note">${T('One of the two districts is not in the current selection.', 'Salah satu kabupaten tidak termasuk pilihan saat ini.')}</p>`; return; }
     const cl = o => o.ou ? ({ HH: 'Hot spot', LL: 'Cold spot', HL: T('Fast, slow nbrs', 'Cepat, tetangga lambat'), LH: T('Slow, fast nbrs', 'Lambat, tetangga cepat'), ns: T('none', 'tidak ada') })[o.ou.q] : '–';
     const mg = median(c.rows.map(z => z.g));
@@ -540,10 +556,11 @@
     const fa = A.q.g >= B.q.g, gap = Math.abs(A.q.g - B.q.g);
     box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${D.names[cmp]}</th><th>Indonesia</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
       `<p class="cv-note">${T(`${fa ? D.names[dist] : D.names[cmp]} grew faster, by ${fmt(gap * 100, 1)} log points a year.`, `${fa ? D.names[dist] : D.names[cmp]} tumbuh lebih cepat, selisih ${fmt(gap * 100, 1)} poin log per tahun.`)} ${T('The comparison district is outlined in pink on the maps and the chart.', 'Kabupaten pembanding diberi garis merah muda di peta dan grafik.')}</p>`;
+    chart();
   }
-  function setCmp(i) {
-    cmp = i;
-    try { const u = new URL(location.href); if (cmp >= 0) u.searchParams.set('c', D.names[cmp]); else u.searchParams.delete('c'); history.replaceState(null, '', u); } catch (e) { }
+  function setCmp(i, p) {
+    cmp = i; cmpP = p || null;
+    try { const u = new URL(location.href); if (cmp >= 0) u.searchParams.set('c', D.names[cmp]); else if (cmpP) u.searchParams.set('c', cmpP); else u.searchParams.delete('c'); history.replaceState(null, '', u); } catch (e) { }
     render();
   }
 
@@ -624,12 +641,28 @@
     };
     return m[q];
   }
+  function cmpSeries() {
+    const a = D.years.indexOf(ctx.st.y0), idx = arr => arr.map(v => arr[a] > 0 ? 100 * v / arr[a] : NaN);
+    const s = [{ vals: idx(ctx.series), color: '#7d93a2', label: 'Indonesia', w: 2 }];
+    if (!cmpP || cmpP !== D.prov[dist]) s.push({ vals: idx(provSeries(D.prov[dist])), color: '#5fd4d0', label: T(`${D.prov[dist]} (province)`, `${D.prov[dist]} (provinsi)`) });
+    s.push({ vals: idx(D[ctx.st.data][dist]), color: '#f4a259', label: D.names[dist] });
+    if (cmp >= 0) s.push({ vals: idx(D[ctx.st.data][cmp]), color: CMP_COL, label: D.names[cmp] });
+    if (cmpP) s.push({ vals: idx(provSeries(cmpP)), color: CMP_COL, label: T(`${cmpP} (province)`, `${cmpP} (provinsi)`) });
+    return s;
+  }
+  function provSeries(p) { const S = D[ctx.st.data], ids = D.names.map((n, i) => i).filter(i => D.prov[i] === p); return D.years.map((y, t) => ids.reduce((s, i) => s + S[i][t], 0)); }
+  function provAgg(p) {
+    const st = ctx.st, ser = provSeries(p), yi = y => D.years.indexOf(y), per = (y, d) => st.two ? (ser[yi(y)] + ser[yi(y + d)]) / 2 : ser[yi(y)];
+    const a = per(st.y0, +1), b = per(st.y1, -1); return { ser, a, b, mult: b / a, g: Math.log(b / a) / st.span };
+  }
   function chartSeries() {
     const ys = D.years, a = ys.indexOf(ctx.st.y0);
     const idx = arr => arr.map(v => arr[a] > 0 ? 100 * v / arr[a] : NaN);
     const s = [{ vals: idx(ctx.series), color: '#7d93a2', label: scopeName() === provF ? 'Indonesia' : (sel.size === ISL.length ? 'Indonesia' : T('Selected islands', 'Pulau terpilih')), w: 2 }];
     if (provF) s.push({ vals: idx(scope.series), color: '#5fd4d0', label: provF });
     if (dist >= 0) s.push({ vals: idx(D[ctx.st.data][dist]), color: '#f4a259', label: D.names[dist] });
+    if (dist >= 0 && cmp >= 0) s.push({ vals: idx(D[ctx.st.data][cmp]), color: CMP_COL, label: D.names[cmp] });
+    if (dist >= 0 && cmpP) s.push({ vals: idx(provSeries(cmpP)), color: CMP_COL, label: T(`${cmpP} (province)`, `${cmpP} (provinsi)`) });
     return s;
   }
   function storyNational() {
@@ -751,6 +784,70 @@
       `Cahaya ${nm} ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)} (peringkat ${rank} dari ${c.n}), ${Math.abs(dlt) < 1 ? 'kira-kira sesuai' : dlt > 0 ? 'lebih cepat dari' : 'lebih lambat dari'} perkiraan tingkat awalnya. Ia ${posS}${noInd() ? ' dan' : ','} ${clu}${noInd() ? '' : `, dan ${hasHeat ? `panas industrinya bergerak dari ${fmt(r.h0, 0)} ke ${fmt(r.h1, 0)} deteksi per tahun` : 'tidak punya panas industri'}`}.`);
     return o;
   }
+
+  // ---------- conclusion: one plain-language summary (not a copy of the step findings) ----------
+  function summary() {
+    const c = ctx, st = c.st, ys = D.years, a = ys.indexOf(st.y0), b = ys.indexOf(st.y1), per = `${st.y0}–${st.y1}`;
+    const P2 = (en, id) => `<p>${T(en, id)}</p>`, N = x => fmt(x, x < 1 ? 2 : 1), out = [];
+    const isLong = noInd(), whole = sel.size === ISL.length ? 'Indonesia' : T('the selected islands', 'pulau terpilih');
+    const yrs = Math.round(st.span);
+    const conv = c.hi < 0 ? 'c' : c.lo > 0 ? 'd' : 'u';
+    const quart = rows => { const s = rows.slice().sort((x, y) => x.x - y.x), k = Math.max(1, Math.floor(s.length / 4)); return [median(s.slice(0, k).map(r => r.g)), median(s.slice(-k).map(r => r.g))]; };
+    const hh = LU.list.filter(q => q.q === 'HH'), ll = LU.list.filter(q => q.q === 'LL');
+    const topProv = list => { const m = {}; list.forEach(q => m[D.prov[q.i]] = (m[D.prov[q.i]] || 0) + 1); return Object.entries(m).sort((x, y) => y[1] - x[1]).slice(0, 2).map(e => e[0]); };
+    const srcLine = isLong ? P2(`This uses the long series: until 2011 the light comes from the older DMSP satellites, converted to look like VIIRS, so the early years are less precise than the recent ones.`, `Ini memakai seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua dan diubah agar mirip VIIRS, jadi tahun-tahun awal kurang presisi dibanding tahun terakhir.`) : '';
+    if (dist < 0 && !provF) {
+      const [qLo, qHi] = quart(c.rows), gNar = c.gin[b] < c.gin[a];
+      out.push(P2(`Between ${st.y0} and ${st.y1}, the night lights of ${whole} grew ×${N(c.totB / c.totA)}. The dimmest quarter of districts grew about ${pct(Math.exp(qLo) - 1, 1)} a year, the brightest quarter about ${pct(Math.exp(qHi) - 1, 1)} a year.`,
+        `Antara ${st.y0} dan ${st.y1}, cahaya malam ${whole} bertambah ×${N(c.totB / c.totA)}. Seperempat kabupaten paling redup tumbuh sekitar ${pct(Math.exp(qLo) - 1, 1)} per tahun, seperempat paling terang sekitar ${pct(Math.exp(qHi) - 1, 1)} per tahun.`));
+      out.push(conv === 'c' ? P2(`So the dim districts are catching up, but slowly: at this pace it would take about ${fmt(c.half, 0)} years to close half of the gap. Light is also ${gNar ? 'more evenly shared than before' : 'not more evenly shared than before'} (inequality ${fmt(c.gin[a])} → ${fmt(c.gin[b])}, where 0 means equal).`,
+        `Artinya kabupaten yang redup memang mengejar, tapi pelan: dengan laju ini perlu sekitar ${fmt(c.half, 0)} tahun untuk menutup separuh kesenjangan. Cahaya juga ${gNar ? 'makin merata dibanding dulu' : 'tidak makin merata dibanding dulu'} (ketimpangan ${fmt(c.gin[a])} → ${fmt(c.gin[b])}, 0 berarti merata).`)
+        : conv === 'd' ? P2(`So the bright districts are pulling further ahead, and the gap is widening (inequality ${fmt(c.gin[a])} → ${fmt(c.gin[b])}).`, `Artinya kabupaten yang terang makin menjauh, dan kesenjangannya melebar (ketimpangan ${fmt(c.gin[a])} → ${fmt(c.gin[b])}).`)
+        : P2(`There is no clear sign that the dim districts are catching up in this period (inequality ${fmt(c.gin[a])} → ${fmt(c.gin[b])}).`, `Belum ada tanda jelas bahwa kabupaten yang redup mengejar dalam periode ini (ketimpangan ${fmt(c.gin[a])} → ${fmt(c.gin[b])}).`));
+      const hp = topProv(hh), cp = topProv(ll);
+      out.push(LU.pI < 0.05 ? P2(`Growth is not spread evenly. Fast-growing districts tend to sit next to each other${hp.length ? `, most of all in ${names(hp)}` : ''}, and slow ones cluster too${cp.length ? `, for example in ${names(cp)}` : ''}.`,
+        `Pertumbuhannya tidak merata. Kabupaten yang tumbuh cepat cenderung bertetangga${hp.length ? `, paling banyak di ${names(hp)}` : ''}, dan yang lambat juga bergerombol${cp.length ? `, misalnya di ${names(cp)}` : ''}.`)
+        : P2(`Fast and slow districts are scattered rather than grouped.`, `Kabupaten yang cepat dan lambat tersebar, tidak bergerombol.`));
+      const f = c.ranked.slice(0, 3).map(q => D.names[q.i]);
+      if (!isLong) { const bHH = LB.list.filter(q => q.q === 'HH').map(q => D.names[q.i]);
+        out.push(P2(`The very fastest growth (${names(f)}) is largely industrial: smelters and plants are extremely bright. ${bHH.length ? `In ${names(bHH.slice(0, 4))}, industry grew and the neighbouring districts brightened with it.` : 'Industry did not clearly brighten the neighbouring districts.'}`,
+          `Pertumbuhan paling cepat (${names(f)}) sebagian besar karena industri: smelter dan pabrik sangat terang. ${bHH.length ? `Di ${names(bHH.slice(0, 4))}, industri tumbuh dan kabupaten tetangganya ikut terang.` : 'Industri tidak jelas ikut menerangi kabupaten tetangganya.'}`)); }
+      else out.push(P2(`The fastest growers over these ${st.y1 - st.y0} years were ${names(f)}.`, `Yang tumbuh paling cepat selama ${st.y1 - st.y0} tahun ini adalah ${names(f)}.`));
+      out.push(P2(conv === 'c' ? `In short: Indonesia's lights are slowly becoming more even, but through a few growing clusters rather than everyone rising together, so the gap will last for decades at today's pace.` : `In short: the lights are not becoming more even in this period; growth is concentrated in a few places.`,
+        conv === 'c' ? `Singkatnya: cahaya Indonesia pelan-pelan makin merata, tapi lewat beberapa kantong pertumbuhan, bukan karena semua daerah naik bersama, sehingga dengan laju sekarang kesenjangannya masih akan bertahan puluhan tahun.` : `Singkatnya: cahaya tidak makin merata dalam periode ini; pertumbuhan terpusat di beberapa tempat.`));
+    } else if (dist < 0) {
+      const p = scope, mP = p.totB / p.totA, mN = c.totB / c.totA, gNar = p.gin[b] < p.gin[a];
+      out.push(P2(`Between ${st.y0} and ${st.y1}, the night lights of ${provF} grew ×${N(mP)}, ${mP > mN ? 'faster' : 'slower'} than ${whole} (×${N(mN)}).`, `Antara ${st.y0} dan ${st.y1}, cahaya malam ${provF} bertambah ×${N(mP)}, ${mP > mN ? 'lebih cepat' : 'lebih lambat'} dari ${whole} (×${N(mN)}).`));
+      const pc = p.n >= 8 && isFinite(p.beta) ? (p.hi < 0 ? 'c' : p.lo > 0 ? 'd' : 'u') : 'few';
+      out.push(P2(({ c: `Inside the province, the dim districts are catching up with the bright ones`, d: `Inside the province, the bright districts are pulling further ahead`, u: `Inside the province, there is no clear catching up`, few: `The province has too few districts to say whether the dim ones are catching up` })[pc] + `, and its districts are ${gNar ? 'becoming more alike' : 'not becoming more alike'}.`,
+        ({ c: `Di dalam provinsi, kabupaten yang redup mengejar yang terang`, d: `Di dalam provinsi, kabupaten yang terang makin menjauh`, u: `Di dalam provinsi, belum terlihat pengejaran yang jelas`, few: `Kabupaten di provinsi ini terlalu sedikit untuk menilai apakah yang redup mengejar` })[pc] + `, dan kabupatennya ${gNar ? 'makin mirip' : 'tidak makin mirip'}.`));
+      const f = p.ranked.slice(0, 2).map(q => D.names[q.i]), sl = p.ranked.slice(-2).reverse().map(q => D.names[q.i]);
+      out.push(P2(`${names(f)} grew fastest, ${names(sl)} slowest.`, `${names(f)} tumbuh paling cepat, ${names(sl)} paling lambat.`));
+      if (!isLong) { const heat = p.rows.filter(r => r.h0 + r.h1 > 0).length; out.push(P2(heat ? `${heat} of its districts have heavy industry visible from space, which explains part of the bright growth.` : `No heavy industry is visible from space here, so the growth comes from towns, roads and homes.`, heat ? `${heat} kabupatennya punya industri berat yang terlihat dari angkasa, dan itu menjelaskan sebagian pertumbuhan terangnya.` : `Tidak ada industri berat yang terlihat dari angkasa di sini, jadi pertumbuhannya datang dari kota, jalan, dan rumah.`)); }
+    } else {
+      const i = dist, nm = D.names[i], r = c.rows.find(q => q.i === i);
+      if (!r) return P2(`${nm} could not be analysed for this period: it had no measurable light at the start or end, or it is outside the current selection.`, `${nm} tidak bisa dianalisis untuk periode ini: cahayanya nol di awal atau akhir, atau di luar pilihan saat ini.`);
+      const mult = r.b / r.a, rank = c.byGrowth.findIndex(z => z.i === i) + 1, gh = c.alpha + c.beta * r.x, dl = r.g - gh;
+      const pr = provAgg(D.prov[i]), pctl = Math.round(100 * c.rows.filter(q => q.x < r.x).length / c.n);
+      out.push(P2(`Between ${st.y0} and ${st.y1}, the night lights of ${nm} grew ×${N(mult)}, against ×${N(c.totB / c.totA)} for ${whole} and ×${N(pr.mult)} for ${D.prov[i]}. That puts it ${rank} of ${c.n} districts by growth.`,
+        `Antara ${st.y0} dan ${st.y1}, cahaya malam ${nm} bertambah ×${N(mult)}, dibanding ×${N(c.totB / c.totA)} untuk ${whole} dan ×${N(pr.mult)} untuk ${D.prov[i]}. Itu menempatkannya di urutan ${rank} dari ${c.n} kabupaten menurut pertumbuhan.`));
+      out.push(P2(`It started ${pctl < 34 ? 'among the dimmer districts' : pctl > 66 ? 'among the brighter districts' : 'in the middle'} and grew ${Math.abs(dl) < 0.01 ? 'about as fast as' : dl > 0 ? 'faster than' : 'more slowly than'} a district with its starting level usually does${pctl < 34 ? (dl >= 0 ? ', so it is catching up' : ', so it is falling further behind') : ''}.`,
+        `Ia mulai ${pctl < 34 ? 'di antara kabupaten yang lebih redup' : pctl > 66 ? 'di antara kabupaten yang lebih terang' : 'di tengah-tengah'} dan tumbuh ${Math.abs(dl) < 0.01 ? 'kira-kira secepat' : dl > 0 ? 'lebih cepat dari' : 'lebih lambat dari'} kabupaten lain dengan tingkat awal yang sama${pctl < 34 ? (dl >= 0 ? ', jadi ia sedang mengejar' : ', jadi ia makin tertinggal') : ''}.`));
+      const ou = LU.by.get(i), q = ou ? ou.q : 'ns';
+      out.push(P2(({ HH: `It is part of a growing area: its neighbours grew fast too.`, LL: `It sits in a slow area: its neighbours also grew slowly.`, HL: `It grew fast while its neighbours grew slowly, so it stands out in its area.`, LH: `It grew slowly while its neighbours grew fast.`, ns: `Its growth is not clearly different from its neighbours'.` })[q],
+        ({ HH: `Ia bagian dari kawasan yang sedang tumbuh: tetangganya juga tumbuh cepat.`, LL: `Ia berada di kawasan yang lambat: tetangganya juga tumbuh pelan.`, HL: `Ia tumbuh cepat sementara tetangganya lambat, jadi ia menonjol di kawasannya.`, LH: `Ia tumbuh lambat sementara tetangganya cepat.`, ns: `Pertumbuhannya tidak jelas berbeda dari tetangganya.` })[q]));
+      if (!isLong) out.push(P2(r.h0 + r.h1 > 0 ? `Heavy industry is visible here from space (${fmt(r.h0, 0)} → ${fmt(r.h1, 0)} heat detections a year), so part of its light comes from plants, not only from towns.` : `No heavy industry is visible here, so its light growth comes from towns, roads and homes.`,
+        r.h0 + r.h1 > 0 ? `Industri berat terlihat di sini dari angkasa (${fmt(r.h0, 0)} → ${fmt(r.h1, 0)} deteksi panas per tahun), jadi sebagian cahayanya datang dari pabrik, bukan hanya dari kota.` : `Tidak ada industri berat yang terlihat di sini, jadi pertumbuhan cahayanya datang dari kota, jalan, dan rumah.`));
+      if (cmp >= 0 || cmpP) {
+        const B = cmp >= 0 ? c.rows.find(z => z.i === cmp) : null, gB = B ? B.g : provAgg(cmpP).g, nB = cmp >= 0 ? D.names[cmp] : T(`${cmpP} as a whole`, `${cmpP} secara keseluruhan`);
+        if (isFinite(gB)) out.push(P2(`Compared with ${nB}, ${nm} grew ${r.g > gB ? 'faster' : 'more slowly'} (${pct(Math.exp(r.g) - 1, 1)} against ${pct(Math.exp(gB) - 1, 1)} a year).`, `Dibanding ${nB}, ${nm} tumbuh ${r.g > gB ? 'lebih cepat' : 'lebih lambat'} (${pct(Math.exp(r.g) - 1, 1)} dibanding ${pct(Math.exp(gB) - 1, 1)} per tahun).`));
+      }
+      const ahead = mult > c.totB / c.totA;
+      out.push(P2(`In short: ${nm} ${ahead ? 'grew faster than the country' : 'grew more slowly than the country'}${pctl < 34 ? (dl >= 0 ? ' and, as a dim district, is closing the gap' : ' and, as a dim district, is not closing the gap') : pctl > 66 ? ', starting from an already bright base' : ''}.`,
+        `Singkatnya: ${nm} ${ahead ? 'tumbuh lebih cepat dari rata-rata nasional' : 'tumbuh lebih lambat dari rata-rata nasional'}${pctl < 34 ? (dl >= 0 ? ' dan, sebagai daerah yang redup, sedang menutup kesenjangan' : ' dan, sebagai daerah yang redup, belum menutup kesenjangan') : pctl > 66 ? ', dari titik awal yang sudah terang' : ''}.`));
+    }
+    return out.join('') + srcLine;
+  }
   function story() {
     const o = dist >= 0 ? storyDistrict() : provF ? storyProvince() : storyNational();
     const where = dist >= 0 ? `${D.names[dist]}, ${D.prov[dist]}` : scopeName();
@@ -759,8 +856,7 @@
     ['map', 'beta', 'gap', 'ind', 'who'].forEach(k => { const el = $('cv-find-' + k); if (el) el.innerHTML = `<h4>${T('Findings for', 'Temuan untuk')} ${where}</h4>${o[k] || ''}`; });
     $('cv-story-title').textContent = o.title;
     const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', noInd() ? T('4 · Who', '4 · Siapa') : T('5 · Who', '5 · Siapa')]].filter(s => !(noInd() && s[0] === 'ind'));
-    $('cv-story-body').innerHTML = `<p class="cv-synth"><b>${T('In short:', 'Singkatnya:')}</b> ${o.synth}</p>` +
-      sec.map(([k, l]) => `<div class="cv-sec"><span class="cv-sec-l">${l}</span>${o[k] || ''}</div>`).join('') + (o.extra || '');
+    $('cv-story-body').innerHTML = `<div class="cv-summary">${summary()}</div>` + (o.extra || '');
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
     $('cv-story-cap').textContent = T(`Total light, ${ctx.st.y0} = 100 (log scale)`, `Total cahaya, ${ctx.st.y0} = 100 (skala log)`);
     $('cv-now').textContent = where;
@@ -776,7 +872,7 @@
     $('cv-prov').innerHTML = `<option value="">${T('— All of Indonesia —', '— Seluruh Indonesia —')}</option>` + pv.map(p => `<option${p === provF ? ' selected' : ''}>${p}</option>`).join('');
     $('cv-list').innerHTML = pv.map(p => `<option value="${p} (${T('province', 'provinsi')})">`).join('') +
       D.names.map((n, i) => `<option value="${n} — ${D.prov[i]}">`).join('');
-    if ($('cv-dlist') && !$('cv-dlist').options.length) $('cv-dlist').innerHTML = D.names.map((n, i) => `<option value="${n} — ${D.prov[i]}">`).join('');
+    if ($('cv-dlist') && !$('cv-dlist').options.length) $('cv-dlist').innerHTML = provList().map(p => `<option value="${p} (${T('province', 'provinsi')})">`).join('') + D.names.map((n, i) => `<option value="${n} — ${D.prov[i]}">`).join('');
     $('cv-q').value = dist >= 0 ? `${D.names[dist]} — ${D.prov[dist]}` : provF ? `${provF} (${T('province', 'provinsi')})` : '';
   }
   function resolve(q) {
@@ -805,7 +901,7 @@
       if (!sel.has(D.island[f.i])) { sel.add(D.island[f.i]); islands(); lisaKey = ''; }
       if ($('cv-nickel').checked && D.nickel.includes(D.names[f.i])) { $('cv-nickel').checked = false; lisaKey = ''; }
     }
-    if (!f || f.t !== 'd' || f.i === cmp) cmp = -1;
+    if (!f || f.t !== 'd' || f.i === cmp) { cmp = -1; cmpP = null; }
     zoomK = '';
     $('cv-qmsg').textContent = '';
     try { const u = new URL(location.href); if (dist >= 0) u.searchParams.set('w', D.names[dist]); else if (provF) u.searchParams.set('w', provF); else u.searchParams.delete('w'); if (cmp < 0) u.searchParams.delete('c'); history.replaceState(null, '', u); } catch (e) { }
@@ -910,10 +1006,10 @@
     if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
     ['cv-map', 'cv-map2'].forEach(id => panZoom($(id)));
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
-    const doCmp = () => { const f = resolve($('cv-cq').value); if (f && f.t === 'd' && f.i !== dist) { $('cv-cmsg').textContent = ''; setCmp(f.i); } else $('cv-cmsg').textContent = f && f.t === 'p' ? T('Pick a district, not a province.', 'Pilih kabupaten, bukan provinsi.') : f && f.i === dist ? T('That is the same district.', 'Itu kabupaten yang sama.') : T('District not found.', 'Kabupaten tidak ditemukan.'); };
+    const doCmp = () => { const f = resolve($('cv-cq').value); if (f && f.t === 'd' && f.i !== dist) { $('cv-cmsg').textContent = ''; setCmp(f.i); } else if (f && f.t === 'p') { $('cv-cmsg').textContent = ''; setCmp(-1, f.p); } else $('cv-cmsg').textContent = f && f.i === dist ? T('That is the same district.', 'Itu kabupaten yang sama.') : T('District not found.', 'Kabupaten tidak ditemukan.'); };
     $('cv-cgo').onclick = doCmp;
     $('cv-cq').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doCmp(); } });
-    $('cv-cclear').onclick = () => { $('cv-cq').value = ''; setCmp(-1); };
+    $('cv-cclear').onclick = () => { $('cv-cq').value = ''; setCmp(-1, null); };
     $('cv-share').onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toolMsg(T('Link copied. It opens this exact view.', 'Link tersalin. Link ini membuka tampilan yang sama.'))).catch(() => window.prompt(T('Copy this link:', 'Salin link ini:'), u)); };
     $('cv-csv').onclick = csv;
     $('cv-png').onclick = png;
@@ -943,7 +1039,7 @@
       $('cv-kpis').querySelectorAll('.cv-kpi-info').forEach(x => { x.hidden = true; x.parentElement.querySelector('.cv-i').setAttribute('aria-expanded', 'false'); });
       p.hidden = !open; b.setAttribute('aria-expanded', String(open));
     });
-    try { const w = new URL(location.href).searchParams.get('w'); const f = w && resolve(w); if (f && f.t !== 'many') { if (f.t === 'p') provF = f.p; else dist = f.i; } const c = new URL(location.href).searchParams.get('c'), g = dist >= 0 && c && resolve(c); if (g && g.t === 'd' && g.i !== dist) cmp = g.i; } catch (e) { }
+    try { const w = new URL(location.href).searchParams.get('w'); const f = w && resolve(w); if (f && f.t !== 'many') { if (f.t === 'p') provF = f.p; else dist = f.i; } const c = new URL(location.href).searchParams.get('c'), g = dist >= 0 && c && resolve(c); if (g && g.t === 'd' && g.i !== dist) cmp = g.i; else if (g && g.t === 'p') cmpP = g.p; } catch (e) { }
     run();
   }).catch(err => { $('cv-warn').textContent = 'Could not load data.'; console.error(err); });
 })();

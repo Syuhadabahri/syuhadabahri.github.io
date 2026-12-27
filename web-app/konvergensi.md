@@ -95,7 +95,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b> <button type="button" class="cv-link cv-back" id="cv-back" hidden></button></p>
 <div class="cv-cmp" id="cv-cmpwrap" hidden>
-  <label><span class="l-en">Compare with</span><span class="l-id">Bandingkan dengan</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Kendal, Batang, Morowali…"></label>
+  <label><span class="l-en">Compare with a district or province</span><span class="l-id">Bandingkan dengan kabupaten atau provinsi</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Batang, Morowali, Jawa Tengah…"></label>
   <datalist id="cv-dlist"></datalist>
   <button type="button" class="cv-btn ghost" id="cv-cgo"><span class="l-en">Compare</span><span class="l-id">Bandingkan</span></button>
   <button type="button" class="cv-link" id="cv-cclear" hidden><span class="l-en">× remove comparison</span><span class="l-id">× hapus pembanding</span></button>
@@ -284,5 +284,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=22" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=23" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=2" defer></script>
