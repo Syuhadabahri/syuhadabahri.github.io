@@ -826,3 +826,7 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-pbar-t { padding: 0 10px; white-space: nowrap; }
 .cv-pbar-x { color: var(--soft) !important; font-size: .82rem !important; }
 @media (max-width: 600px) { .cv-present-btn { display: none; } }
+.cv-src { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; }
+.cv-src-l { color: var(--soft); font-size: .9rem; margin-right: 4px; }
+.cv-src .cv-chip.on { background: #5fd4d0; color: #07131f; border-color: #5fd4d0; }
+.cv-src .cv-chip small { opacity: .75; margin-left: 4px; }

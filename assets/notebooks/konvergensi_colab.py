@@ -9,7 +9,9 @@
 # Data: monthly VIIRS-like night-time lights (Cheng et al., doi:10.25442/hku.31321315), summed within
 # 514 districts with fixed boundaries. `all` = annual mean of all months, with cloudy months
 # (below 50% of the 13-month median, or zero) filled by log-linear interpolation. `dry` = mean of
-# May–September months only, raw.
+# May–September months only, raw. `long` = VIIRS + DMSP, 1992–2025: yearly mean of the dataset's own
+# monthly district panel (before 2012 the older DMSP images converted to VIIRS-like values), 2025 from the
+# monthly rasters scaled to the panel. Treat the early years and the 2011–2012 join with care.
 #
 # Note on 2012: the VIIRS satellite started observing around April 2012, so early-2012 values are likely
 # not original VIIRS observations, and some districts (e.g. highland Papua) show 2012 values far above every
@@ -17,8 +19,8 @@
 
 # %%
 # ---------------- Settings (same choices as the web app) ----------------
-DATA = "all"             # "all" or "dry"
-START, END = 2013, 2025  # first and last year (2013 by default: see the note on early 2012 above)
+DATA = "all"             # "all" or "dry" (VIIRS 2012–2025), or "long" (VIIRS + DMSP 1992–2025)
+START, END = 2013, 2025  # first and last year (2013 by default: see the note on early 2012 above; with "long" e.g. 1992, 2025)
 AVERAGE_TWO = True       # average START with START+1, and END-1 with END
 ISLANDS = ["Sumatera", "Jawa", "Bali-Nusa Tenggara", "Kalimantan", "Sulawesi", "Maluku", "Papua"]
 DROP_NICKEL = False      # leave out Morowali, Morowali Utara, Konawe, Halmahera Selatan, Halmahera Tengah
@@ -39,7 +41,7 @@ from matplotlib.collections import PolyCollection
 with urllib.request.urlopen(DATA_URL) as f:
     D = json.load(f)
 
-years = D["years"]
+years = D["yearsLong"] if DATA == "long" else D["years"]
 meta = pd.DataFrame({"name": D["names"], "prov": D["prov"], "island": D["island"], "area_km2": D["area"]})
 light = pd.DataFrame(D[DATA], index=D["names"], columns=years)   # annual light, district x year
 print(meta.shape, light.shape, "years", years[0], "to", years[-1])

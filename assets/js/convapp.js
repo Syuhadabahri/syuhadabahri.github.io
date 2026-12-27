@@ -811,12 +811,31 @@
     $('cv-bi-sum').textContent = T(`Moran's I (bivariate) = ${fmt(LB.I, 3)}, p ${LB.pI < 0.001 ? '< 0.001' : '= ' + fmt(LB.pI, 3)}; ${LB.m} districts with industrial heat tested.`, `Moran's I (bivariat) = ${fmt(LB.I, 3)}, p ${LB.pI < 0.001 ? '< 0,001' : '= ' + fmt(LB.pI, 3)}; ${LB.m} kabupaten dengan panas industri diuji.`);
   }
 
+  // ---------- data source: VIIRS (2012-2025, monthly-based) or VIIRS + DMSP (1992-2025, yearly) ----------
+  function useData(v, first) {
+    const prevLong = !first && D.years === D.Y.long, isLong = v === 'long';
+    $('cv-data').value = v; D.years = D.Y[v]; D.heat = D.HT[v];
+    if (first || prevLong !== isLong) {
+      const ys = D.years, s0 = isLong ? 1992 : 2013, e0 = 2025;
+      $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === s0 ? ' selected' : ''}>${y}</option>`).join('');
+      $('cv-end').innerHTML = ys.slice(1).map(y => `<option${y === e0 ? ' selected' : ''}>${y}</option>`).join('');
+      lisaKey = '';
+    }
+    root.querySelectorAll('[data-src-pick]').forEach(b => b.classList.toggle('on', isLong === (b.dataset.srcPick === 'long')));
+    try { const u = new URL(location.href); if (isLong) u.searchParams.set('d', 'long'); else u.searchParams.delete('d'); history.replaceState(null, '', u); } catch (e) { }
+  }
+  function srcNote() {
+    if ($('cv-data').value !== 'long') return '';
+    const y0 = +$('cv-start').value;
+    return T(`Long series: until 2011 the light comes from the older DMSP satellites, converted by the dataset's authors to look like VIIRS; from 2012 it is VIIRS. Read the earliest years and the join around 2012 with care.${y0 < 2012 ? ' Industrial heat data start in 2012, so step 4 has nothing to test for this start year.' : ''}`,
+      `Seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua, yang diubah pembuat dataset agar mirip VIIRS; mulai 2012 dari VIIRS. Baca tahun-tahun paling awal dan sambungan sekitar 2012 dengan hati-hati.${y0 < 2012 ? ' Data panas industri baru ada mulai 2012, jadi tahap 4 tidak punya bahan uji untuk tahun awal ini.' : ''}`);
+  }
   function run() {
     if (+$('cv-end').value - +$('cv-start').value < ($('cv-avg').checked ? 3 : 1)) {
       $('cv-warn').textContent = T('Pick an end year at least 3 years after the start (1 year without averaging).', 'Pilih tahun akhir minimal 3 tahun setelah tahun awal (1 tahun tanpa rata-rata).');
       return;
     }
-    $('cv-warn').textContent = '';
+    $('cv-warn').textContent = srcNote();
     $('cv-busy').hidden = false;
     stopPlay(); tYear = null;
     setTimeout(() => { compute(); render(); $('cv-busy').hidden = true; }, 20);
@@ -835,9 +854,9 @@
 
   fetch(root.dataset.src).then(r => r.json()).then(data => {
     D = data; parseBB();
-    const ys = D.years;
-    $('cv-start').innerHTML = ys.slice(0, -1).map(y => `<option${y === 2013 ? ' selected' : ''}>${y}</option>`).join('');
-    $('cv-end').innerHTML = ys.slice(1).map(y => `<option${y === 2025 ? ' selected' : ''}>${y}</option>`).join('');
+    D.Y = { all: D.years, dry: D.years, long: D.yearsLong };
+    D.HT = { all: D.heat, dry: D.heat, long: D.heatLong.map(r => r.map(v => v == null ? NaN : v)) };
+    useData(new URLSearchParams(location.search).get('d') === 'long' ? 'long' : 'all', true);
     islands();
     $('cv-isl').onclick = e => {
       const b = e.target.closest('button'); if (!b) return;
@@ -847,7 +866,9 @@
       if (provF && !D.names.some((n, i) => D.prov[i] === provF && sel.has(D.island[i]))) provF = null;
       islands(); run();
     };
-    ['cv-data', 'cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
+    ['cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
+    $('cv-data').onchange = () => { useData($('cv-data').value); run(); };
+    root.addEventListener('click', e => { const b = e.target.closest('[data-src-pick]'); if (!b) return; if ($('cv-data').value === b.dataset.srcPick || (b.dataset.srcPick === 'all' && $('cv-data').value === 'dry')) return; useData(b.dataset.srcPick); run(); });
     ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
     if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
@@ -876,7 +897,7 @@
     $('cv-prov').onchange = e => setFocus(e.target.value ? { t: 'p', p: e.target.value } : null);
     $('cv-clear').onclick = () => setFocus(null);
     $('cv-pick-new').onclick = () => { const q = $('cv-q'); q.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => q.focus(), 400); };
-    document.addEventListener('langchange', () => { islands(); if (ctx) render(); });
+    document.addEventListener('langchange', () => { islands(); if (ctx) { render(); if (!$('cv-warn').textContent || $('cv-data').value === 'long') $('cv-warn').textContent = srcNote(); } });
     document.addEventListener('cv-pick', e => { setFocus({ t: 'd', i: e.detail }); const s = $('cv-scope'); if (s) s.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     $('cv-kpis').addEventListener('click', e => {
       const b = e.target.closest('.cv-i'); if (!b) return;

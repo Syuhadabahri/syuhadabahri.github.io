@@ -28,10 +28,15 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="{{ '/assets/js/convhero.js' | relative_url }}?v=4" defer></script>
 
-<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
+<div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=8">
 
 <section class="cv-intro cv-intro-short">
-  <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025.</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025.</span></p>
+  <p class="cv-lead"><span class="l-en">Satellites photograph Indonesia every night, and the brighter a district, the more is going on there. This page asks whether the dim districts are <b>catching up</b> with the bright ones, for all 514 districts, 2012–2025 (or 1992–2025 with the older DMSP satellites).</span><span class="l-id">Satelit memotret Indonesia setiap malam, dan makin terang sebuah kabupaten, makin ramai kegiatan di sana. Halaman ini menanyakan apakah kabupaten yang redup <b>mengejar</b> yang terang, untuk 514 kabupaten, 2012–2025 (atau 1992–2025 dengan satelit DMSP yang lebih tua).</span></p>
+<div class="cv-src" role="group" aria-label="Data source">
+  <span class="cv-src-l"><span class="l-en">Satellite data</span><span class="l-id">Data satelit</span></span>
+  <button type="button" class="cv-chip on" data-src-pick="all">VIIRS <small>2012–2025</small></button>
+  <button type="button" class="cv-chip" data-src-pick="long">VIIRS + DMSP <small>1992–2025</small></button>
+</div>
 <div class="cv-focus">
   <label class="cv-q"><span class="l-en">Find a place</span><span class="l-id">Cari wilayah</span>
     <input id="cv-q" list="cv-list" autocomplete="off" placeholder="Kendal, Sorong, Papua Barat Daya…"></label>
@@ -65,8 +70,9 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <div class="cv-controls">
   <label><span class="l-en">Data</span><span class="l-id">Data</span>
     <select id="cv-data">
-      <option value="all" data-en="All months, cloudy months filled" data-id="Semua bulan, bulan berawan diisi">All months, cloudy months filled</option>
-      <option value="dry" data-en="Dry season only (May–Sep), raw" data-id="Hanya kemarau (Mei–Sep), mentah">Dry season only (May–Sep), raw</option>
+      <option value="all" data-en="VIIRS 2012–2025, all months, cloudy months filled" data-id="VIIRS 2012–2025, semua bulan, bulan berawan diisi">VIIRS 2012–2025, all months, cloudy months filled</option>
+      <option value="dry" data-en="VIIRS 2012–2025, dry season only (May–Sep), raw" data-id="VIIRS 2012–2025, hanya kemarau (Mei–Sep), mentah">VIIRS 2012–2025, dry season only (May–Sep), raw</option>
+      <option value="long" data-en="VIIRS + DMSP, 1992–2025, yearly" data-id="VIIRS + DMSP, 1992–2025, tahunan">VIIRS + DMSP, 1992–2025, yearly</option>
     </select></label>
   <label><span class="l-en">Start</span><span class="l-id">Awal</span> <select id="cv-start"></select></label>
   <label><span class="l-en">End</span><span class="l-id">Akhir</span> <select id="cv-end"></select></label>
@@ -234,6 +240,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <div class="l-en" markdown="1">
 
 - **Data:** monthly VIIRS-like night-time lights (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), summed within 514 districts with fixed boundaries, 2012–2025. The default version flags cloudy months (below 50% of the district's 13-month median, or zero) and fills them by interpolation; the other version uses only May–September months without filling.
+- **VIIRS + DMSP (1992–2025):** the same dataset reaches back to 1992 by converting the older DMSP-OLS satellite images into VIIRS-like values with a neural network trained on 2013, then calibrating them to VIIRS for 2012–2013. The app uses the dataset's own district panel (mean of the monthly district sums each year) for 1992–2024, and the 2025 rasters summed with the same method, scaled to the panel. Before 2012 the light is a reconstruction from a coarser sensor that saturates in city centres, so treat early years and the 2011–2012 join with care. Industrial heat (step 4) starts in 2012.
 - **Why the default start is 2013:** the dataset's authors convert older DMSP data into VIIRS-like values and use real VIIRS data from 2012 on (Cheng et al., 2026, *ESSD* 18:3449). VIIRS began observing around April 2012, so early-2012 values are likely not original VIIRS observations, and some districts (highland Papua) show 2012 values far above every later year. With a 2012 start beta is weaker (−0.0121 vs −0.0140) but still clearly below zero; you can still choose 2012.
 - **Beta:** least-squares slope of annual log growth in light density on initial log density, with heteroskedasticity-robust (HC1) standard errors. Speed λ = −ln(1 + βT)/T and half-life = ln 2 / λ.
 - **Sigma and Gini:** standard deviation of log light per km², and the Gini coefficient of total light, across the selected districts each year.
@@ -245,6 +252,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <div class="l-id" markdown="1">
 
 - **Data:** cahaya malam bulanan seri VIIRS-like (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), dijumlahkan di dalam 514 kabupaten/kota dengan batas tetap, 2012–2025. Versi bawaan menandai bulan berawan (di bawah 50% median 13 bulan kabupaten itu, atau nol) lalu mengisinya dengan interpolasi; versi lain hanya memakai bulan Mei–September tanpa pengisian.
+- **VIIRS + DMSP (1992–2025):** dataset yang sama menjangkau sampai 1992 dengan mengubah citra satelit DMSP-OLS yang lebih tua menjadi nilai mirip VIIRS memakai jaringan saraf yang dilatih pada 2013, lalu dikalibrasi ke VIIRS untuk 2012–2013. Aplikasi ini memakai panel kabupaten dari dataset itu sendiri (rata-rata jumlah cahaya bulanan tiap tahun) untuk 1992–2024, dan raster 2025 yang dijumlahkan dengan cara sama lalu disesuaikan ke panel. Sebelum 2012 cahayanya adalah rekonstruksi dari sensor yang lebih kasar dan jenuh di pusat kota, jadi baca tahun-tahun awal dan sambungan 2011–2012 dengan hati-hati. Data panas industri (tahap 4) baru mulai 2012.
 - **Kenapa tahun awal bawaan 2013:** pembuat dataset mengubah data DMSP lama menjadi nilai mirip VIIRS dan memakai data VIIRS asli mulai 2012 (Cheng et al., 2026, *ESSD* 18:3449). VIIRS mulai memotret sekitar April 2012, jadi nilai awal 2012 kemungkinan bukan pengamatan VIIRS asli, dan beberapa kabupaten (pegunungan Papua) punya nilai 2012 yang jauh di atas semua tahun sesudahnya. Kalau mulai dari 2012, beta lebih lemah (−0,0121 vs −0,0140) tapi tetap jelas di bawah nol; 2012 tetap bisa dipilih.
 - **Beta:** kemiringan kuadrat terkecil dari pertumbuhan log kepadatan cahaya per tahun terhadap log kepadatan awal, dengan galat baku yang tahan heteroskedastisitas (HC1). Kecepatan λ = −ln(1 + βT)/T dan waktu paruh = ln 2 / λ.
 - **Sigma dan Gini:** simpangan baku log cahaya per km², dan koefisien Gini total cahaya, di antara kabupaten yang dipilih pada tiap tahun.
@@ -268,5 +276,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=16" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=17" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=1" defer></script>
