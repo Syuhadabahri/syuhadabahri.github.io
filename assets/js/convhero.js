@@ -49,8 +49,25 @@
     },
     repaint() { Object.values(this._tiles).forEach(t => t.el._img && paint(t.el)); }
   });
-  const ntl = y => new NtlLayer(`${base}${y}/{z}/{x}/{y}.webp`, { pane: 'y' + y, minZoom: 4, maxNativeZoom: 9, maxZoom: 12, bounds: B, attribution: y === 2025 ? 'Night lights: Cheng et al. 2026, doi:10.25442/hku.31321315' : '' });
-  const L13 = ntl(2013).addTo(map), L25 = ntl(2025).addTo(map);
+  const ntl = y => new NtlLayer(`${base}${y}/{z}/{x}/{y}.webp`, { pane: y === 2025 ? 'y2025' : 'y2013', minZoom: 4, maxNativeZoom: 9, maxZoom: 12, bounds: B, attribution: y === 2025 ? 'Night lights: Cheng et al. 2026, doi:10.25442/hku.31321315' : '' });
+  let L13 = ntl(2013).addTo(map); const L25 = ntl(2025).addTo(map);
+  // Left-side year: VIIRS 2013, or a DMSP-era year (VIIRS-like reconstruction) when its tiles are listed in data-dmsp.
+  const dmsp = (box.dataset.dmsp || '').split(',').filter(Boolean).map(Number);
+  const tagL = box.querySelector('.cv-hero-l');
+  function setLeft(y) {
+    map.removeLayer(L13); L13 = ntl(y).addTo(map);
+    L13.setOpacity(mode === 'dark' ? 1 : +op.value);
+    tagL.textContent = y;
+    document.querySelectorAll('[data-hy]').forEach(b => b.classList.toggle('on', +b.dataset.hy === y || (b.dataset.hy === 'dmsp' && y < 2012)));
+    const sel = document.getElementById('cv-hl-year'); if (sel) sel.parentElement.hidden = y >= 2012;
+  }
+  if (dmsp.length) {
+    document.querySelectorAll('.cv-hl-src').forEach(e => e.hidden = false);
+    const sel = document.getElementById('cv-hl-year');
+    sel.innerHTML = dmsp.map(y => `<option>${y}</option>`).join('');
+    sel.addEventListener('change', () => setLeft(+sel.value));
+    document.querySelectorAll('[data-hy]').forEach(b => b.addEventListener('click', () => setLeft(b.dataset.hy === 'dmsp' ? +sel.value : +b.dataset.hy)));
+  }
 
   let lines = null;
   fetch(box.dataset.lines).then(r => r.json()).then(g => {

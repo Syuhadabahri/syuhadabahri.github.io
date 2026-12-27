@@ -5,15 +5,22 @@ from rasterio.warp import reproject, Resampling
 from rasterio.transform import from_bounds
 from PIL import Image
 SRC = "/home/user/work/ntltif"; OUT = sys.argv[1]
-years = [2013, 2025]
-ann = {}
+# Optional 4th argument: DMSP-era years (comma-separated) read from NTL_ID_ANNUAL_YYYY.tif, the dataset's own yearly
+# VIIRS-like files clipped to Indonesia by assets/notebooks/potong_dmsp_indonesia_colab.ipynb. Only those years are written.
+EXTRA = [int(v) for v in sys.argv[4].split(",")] if len(sys.argv) > 4 else []
+years = [2013, 2025] + EXTRA
+ann = {}; TF = {}
 for y in years:
+    if y in EXTRA:
+        with rasterio.open(f"{SRC}/NTL_ID_ANNUAL_{y}.tif") as s:
+            a = s.read(1); TF[y] = (s.transform, s.crs)
+        ann[y] = np.where(np.isfinite(a) & (a > 0), a, 0).astype("float32"); continue
     st = []
     for m in range(1, 13):
         with rasterio.open(f"{SRC}/NTL_ID_{y}{m:02d}.tif") as s:
             a = s.read(1); tf, crs = s.transform, s.crs
             st.append(np.where(np.isfinite(a) & (a > 0), a, 0).astype("float32"))
-    ann[y] = np.median(np.stack(st), axis=0).astype("float32"); del st
+    ann[y] = np.median(np.stack(st), axis=0).astype("float32"); del st; TF[y] = (tf, crs)
     print(y, "p99.9", np.percentile(ann[y][ann[y] > 0], 99.9), "lit share", (ann[y] > 1).mean())
 CAP = float(np.percentile(ann[2025][ann[2025] > 0], 99.5)); LO = 0.3
 print("cap", CAP)
@@ -34,7 +41,8 @@ def tile_xy(lon, lat, z):
     n = 2 ** z; x = int((lon + 180) / 360 * n)
     y = int((1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n); return x, y
 ZMIN, ZMAX = int(sys.argv[2]), int(sys.argv[3])
-for y in years:
+for y in (EXTRA or years):
+    tf, crs = TF[y]
     cnt = 0; size = 0
     for z in range(ZMIN, ZMAX + 1):
         x0, y0 = tile_xy(W, N, z); x1, y1 = tile_xy(E, S, z)

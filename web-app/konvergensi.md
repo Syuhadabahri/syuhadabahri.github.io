@@ -11,6 +11,12 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous" referrerpolicy="no-referrer">
 <figure class="cv-hero">
+  <div class="cv-hl-bar cv-hl-src" role="group" aria-label="Years compared" hidden>
+    <span class="cv-src-l"><span class="l-en">Compare</span><span class="l-id">Bandingkan</span></span>
+    <button type="button" class="cv-chip on" data-hy="2013">VIIRS <small>2013 ↔ 2025</small></button>
+    <button type="button" class="cv-chip" data-hy="dmsp">VIIRS + DMSP <small><span class="l-en">1990s ↔ 2025</span><span class="l-id">1990-an ↔ 2025</span></small></button>
+    <label class="cv-hl-opt" hidden><span class="l-en">Start year</span><span class="l-id">Tahun awal</span> <select id="cv-hl-year"></select></label>
+  </div>
   <div class="cv-hl-bar" role="group" aria-label="Map layers">
     <button type="button" class="cv-chip on" data-hl="dark"><span class="l-en">Night lights only</span><span class="l-id">Cahaya malam saja</span></button>
     <button type="button" class="cv-chip" data-hl="street"><span class="l-en">Street map + night lights</span><span class="l-id">Peta biasa + cahaya malam</span></button>
@@ -19,14 +25,14 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     <button type="button" class="cv-chip cv-present-btn" id="cv-present" title="Full screen; arrow keys or a clicker move through the steps"><span class="l-en">▶ Presentation mode</span><span class="l-id">▶ Mode presentasi</span></button>
     <label class="cv-hl-opt" hidden><span class="l-en">Light strength</span><span class="l-id">Kekuatan cahaya</span> <input type="range" id="cv-hl-op" min="0.2" max="1" step="0.05" value="0.9"></label>
   </div>
-  <div class="cv-hero-box cv-heromap is-dark" id="cv-heromap" data-base="{{ '/assets/tiles/ntl/' | relative_url }}" data-lines="{{ '/assets/data/kabupaten-batas.geojson' | relative_url }}">
+  <div class="cv-hero-box cv-heromap is-dark" id="cv-heromap" data-base="{{ '/assets/tiles/ntl/' | relative_url }}" data-lines="{{ '/assets/data/kabupaten-batas.geojson' | relative_url }}" data-dmsp="">
     <span class="cv-hero-tag cv-hero-l">2013</span><span class="cv-hero-tag cv-hero-r">2025</span>
     <div class="cv-swipe" id="cv-swipe" tabindex="0" role="slider" aria-label="Compare 2013 and 2025" aria-valuemin="0" aria-valuemax="100"></div>
   </div>
-  <figcaption><span class="l-en">Yearly night lights at full resolution (about 460 m): 2013 left of the line, 2025 right of it. Drag the orange handle to compare, zoom in to see towns and industrial parks, and click a district to analyse it below. Yearly value = median of the 12 monthly images, so cloudy months do not dim it.</span><span class="l-id">Cahaya malam tahunan dalam resolusi penuh (sekitar 460 m): 2013 di kiri garis, 2025 di kanannya. Geser tombol oranye untuk membandingkan, perbesar peta untuk melihat kota dan kawasan industri, dan klik kabupaten untuk menganalisisnya di bawah. Nilai tahunan = nilai tengah dari 12 citra bulanan, jadi bulan berawan tidak membuatnya redup.</span></figcaption>
+  <figcaption><span class="l-en">Yearly night lights at full resolution (about 460 m): the start year left of the line, 2025 right of it. Years before 2012 are the older DMSP images converted by the dataset's authors to look like VIIRS. Drag the orange handle to compare, zoom in to see towns and industrial parks, and click a district to analyse it below. Yearly value = median of the 12 monthly images, so cloudy months do not dim it.</span><span class="l-id">Cahaya malam tahunan dalam resolusi penuh (sekitar 460 m): tahun awal di kiri garis, 2025 di kanannya. Tahun sebelum 2012 adalah citra DMSP lama yang diubah pembuat dataset agar mirip VIIRS. Geser tombol oranye untuk membandingkan, perbesar peta untuk melihat kota dan kawasan industri, dan klik kabupaten untuk menganalisisnya di bawah. Nilai tahunan = nilai tengah dari 12 citra bulanan, jadi bulan berawan tidak membuatnya redup.</span></figcaption>
 </figure>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=4" defer></script>
+<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=5" defer></script>
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=8">
 
