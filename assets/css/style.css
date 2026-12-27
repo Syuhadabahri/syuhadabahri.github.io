@@ -841,3 +841,6 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-pz button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: rgba(7,19,31,.85); color: var(--ink); font: 600 1.05rem/1 Inter, system-ui, sans-serif; cursor: pointer; }
 .cv-pz button:hover { border-color: #5fd4d0; color: #5fd4d0; }
 .cv-summary p { font-size: 1.02rem; line-height: 1.7; margin: 0 0 12px; color: var(--ink); }
+.cv-map .cv-ring { animation: cvRing 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes cvRing { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .cv-map .cv-ring { animation: none; } }

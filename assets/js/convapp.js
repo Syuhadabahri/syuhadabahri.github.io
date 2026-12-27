@@ -32,7 +32,7 @@
   let D, sel = new Set(ISL), provF = null, dist = -1, ctx = null, scope = null, LU = null, LB = null, lisaKey = '', BB = [];
   let cmpP = null; // comparison province (its total light), as an alternative to a comparison district
   let cmp = -1, tYear = null, playT = null, zoomK = '', lastPT = 'mouse', armed = -1, ROLL = null, TM = null;
-  const CMP_COL = '#e879f9', MARK_COL = '#ffd166';
+  const CMP_COL = '#e879f9', SEL_COL = '#f4a259', MARK_COL = '#ffd166';
 
   // ---------- helpers ----------
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -434,12 +434,20 @@
     D.paths.forEach((p, i) => {
       const o = L.by.get(i), on = i === dist, isNb = nb.has(i), out = provF && D.prov[i] !== provF;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const path = `<path d="${p}" fill="${fill}" fill-opacity="${out ? .35 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}"${isNb && bySea ? ' stroke-dasharray="3 2"' : ''} vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
+      const dim = out || (dist >= 0 && !on && !isNb && i !== cmp && !(cmpP && D.prov[i] === cmpP));
+      const path = `<path d="${p}" fill="${fill}" fill-opacity="${dim ? .38 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}"${isNb && bySea ? ' stroke-dasharray="3 2"' : ''} vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
       if (on || isNb) front += path; else back += path;
     });
     let over = '';
-    if (cmp >= 0) over += `<path d="${D.paths[cmp]}" fill="none" stroke="${CMP_COL}" stroke-width="2.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
-    const base = viewBox(); if (el._base !== base) { el._base = base; el._vb = null; }
+    const base = viewBox(), bw = +base.split(' ')[2], rr = Math.max(bw / 1000 * 9, 2.2);
+    // highlight: dark halo + bright outline, plus a ring at the centre so small districts are easy to find
+    const hl = (i, col) => { const [cx, cy] = D.cent[i]; return `<path d="${D.paths[i]}" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="5" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
+      `<path d="${D.paths[i]}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2.6" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
+      `<circle class="cv-ring" cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`; };
+    if (provF) D.paths.forEach((p, i) => { if (D.prov[i] === provF) over += `<path d="${p}" fill="none" stroke="${SEL_COL}" stroke-width="1.4" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
+    if (cmpP && dist >= 0) D.paths.forEach((p, i) => { if (D.prov[i] === cmpP && i !== dist) over += `<path d="${p}" fill="none" stroke="${CMP_COL}" stroke-width="1.4" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
+    if (cmp >= 0) over += hl(cmp, CMP_COL);
+    if (dist >= 0) over += hl(dist, SEL_COL); if (el._base !== base) { el._base = base; el._vb = null; }
     el.innerHTML = `<svg viewBox="${el._vb ? el._vb.join(' ') : base}" role="img">${back}${front}${over}</svg>` +
       `<div class="cv-pz"><button type="button" data-pz="in" aria-label="Zoom in">+</button><button type="button" data-pz="out" aria-label="Zoom out">−</button><button type="button" data-pz="reset" title="${T('Reset view', 'Kembalikan tampilan')}">⟲</button></div>`;
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
@@ -447,7 +455,8 @@
     legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
       (dist >= 0 ? (bySea ? `<span><i style="background:transparent;border:1.5px dashed #5fd4d0"></i>${T(`${D.names[dist]} has no land border: nearest districts across the sea`, `${D.names[dist]} tidak berbatasan darat: kabupaten terdekat lewat laut`)}</span>`
         : `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T(`bordering ${D.names[dist]}`, `berbatasan langsung dengan ${D.names[dist]}`)} (${land.length})</span>`) : '') +
-      (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : '');
+      (dist >= 0 ? `<span><i style="background:transparent;border:2px solid ${SEL_COL}"></i>${D.names[dist]}</span>` : provF ? `<span><i style="background:transparent;border:2px solid ${SEL_COL}"></i>${provF}</span>` : '') +
+      (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : cmpP && dist >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${cmpP}</span>` : '');
   }
 
   // ---------- pan and zoom for the step maps (drag, wheel after a first click, pinch, + / − buttons) ----------

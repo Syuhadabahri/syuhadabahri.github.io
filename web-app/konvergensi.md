@@ -284,5 +284,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=23" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=24" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=2" defer></script>
