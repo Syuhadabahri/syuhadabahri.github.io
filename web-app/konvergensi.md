@@ -106,8 +106,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <button type="button" role="tab" data-tab="map" class="on"><span class="cv-num sm">1</span><span class="l-en">Map</span><span class="l-id">Peta</span></button>
   <button type="button" role="tab" data-tab="beta"><span class="cv-num sm">2</span>Beta</button>
   <button type="button" role="tab" data-tab="gap"><span class="cv-num sm">3</span><span class="l-en">Gap</span><span class="l-id">Kesenjangan</span></button>
-  <button type="button" role="tab" data-tab="ind"><span class="cv-num sm">4</span><span class="l-en">Industry</span><span class="l-id">Industri</span></button>
-  <button type="button" role="tab" data-tab="who"><span class="cv-num sm">5</span><span class="l-en">Who</span><span class="l-id">Siapa</span></button>
+  <button type="button" role="tab" data-tab="ind" class="cv-viirs-only"><span class="cv-num sm">4</span><span class="l-en">Industry</span><span class="l-id">Industri</span></button>
+  <button type="button" role="tab" data-tab="who"><span class="cv-num sm"><span class="cv-viirs-only">5</span><span class="cv-long-only">4</span></span><span class="l-en">Who</span><span class="l-id">Siapa</span></button>
   <button type="button" role="tab" data-tab="story"><span class="cv-num sm cv-fin">✓</span><span class="l-en">Conclusion</span><span class="l-id">Kesimpulan</span></button>
 </nav>
 
@@ -179,7 +179,8 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <p class="cv-note" id="cv-trans-cap"></p>
   <p class="cv-note"><span class="l-en">Shaded band = chosen period. Dry years can look brighter overall; see <a href="{{ '/articles/2026/fire-smoke-and-night-light/' | relative_url }}">fire, smoke and night light</a>.</span><span class="l-id">Pita terang = periode yang dipilih. Tahun kering bisa tampak lebih terang secara umum; lihat <a href="{{ '/articles/2026/api-asap-dan-cahaya-malam/' | relative_url }}">api, asap, dan cahaya malam</a>.</span></p>
   <p class="cv-bridge"><span class="l-en">If the gap is narrowing and growth clusters, what sits inside the clusters? One candidate is industry.</span><span class="l-id">Kalau jaraknya menyempit dan pertumbuhan mengelompok, apa yang ada di dalam klaster itu? Salah satu kandidatnya adalah industri.</span></p>
-  <button type="button" class="cv-next" data-go="ind"><span class="l-en">Next: 4 · Does industry light up its surroundings? →</span><span class="l-id">Berikutnya: 4 · Apakah industri menerangi sekitarnya? →</span></button>
+  <button type="button" class="cv-next cv-long-only" data-go="who"><span class="l-en">Next: 4 · Fastest and slowest →</span><span class="l-id">Berikutnya: 4 · Tercepat dan terlambat →</span></button>
+  <button type="button" class="cv-next cv-viirs-only" data-go="ind"><span class="l-en">Next: 4 · Does industry light up its surroundings? →</span><span class="l-id">Berikutnya: 4 · Apakah industri menerangi sekitarnya? →</span></button>
 </section>
 
 <section class="cv-panel cv-card" data-panel="ind" role="tabpanel" hidden>
@@ -198,7 +199,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 </section>
 
 <section class="cv-panel cv-card" data-panel="who" role="tabpanel" hidden>
-  <h3><span class="l-en">5 · Who is leading, who is left behind?</span><span class="l-id">5 · Siapa yang memimpin, siapa yang tertinggal?</span></h3>
+  <h3><span class="cv-viirs-only">5</span><span class="cv-long-only">4</span> · <span class="l-en">Who is leading, who is left behind?</span><span class="l-id">Siapa yang memimpin, siapa yang tertinggal?</span></h3>
   <div class="cv-twocol">
   <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">The numbers behind the patterns: which districts brightened the most and the least, measured as a multiple of their starting light (×2 = doubled). Across all of Indonesia, districts that started almost dark are left out of the ranking, so a near-zero start does not inflate the multiple.</span><span class="l-id">Angka di balik pola-pola tadi: kabupaten mana yang paling banyak dan paling sedikit bertambah terang, diukur sebagai kelipatan cahaya awalnya (×2 = dua kali lipat). Untuk seluruh Indonesia, kabupaten yang awalnya hampir gelap tidak diperingkat, supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya.</span></p></div>
   <div class="cv-find" id="cv-find-who"></div>
@@ -241,7 +242,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <div class="l-en" markdown="1">
 
 - **Data:** monthly VIIRS-like night-time lights (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), summed within 514 districts with fixed boundaries, 2012–2025. The default version flags cloudy months (below 50% of the district's 13-month median, or zero) and fills them by interpolation; the other version uses only May–September months without filling.
-- **VIIRS + DMSP (1992–2025):** the same dataset reaches back to 1992 by converting the older DMSP-OLS satellite images into VIIRS-like values with a neural network trained on 2013, then calibrating them to VIIRS for 2012–2013. The app uses the dataset's own district panel (mean of the monthly district sums each year) for 1992–2024, and the 2025 rasters summed with the same method, scaled to the panel. Before 2012 the light is a reconstruction from a coarser sensor that saturates in city centres, so treat early years and the 2011–2012 join with care. Industrial heat (step 4) starts in 2012, so with an earlier start year step 4 compares heat from 2012 to the end year.
+- **VIIRS + DMSP (1992–2025):** the same dataset reaches back to 1992 by converting the older DMSP-OLS satellite images into VIIRS-like values with a neural network trained on 2013, then calibrating them to VIIRS for 2012–2013. The app uses the dataset's own district panel (mean of the monthly district sums each year) for 1992–2024, and the 2025 rasters summed with the same method, scaled to the panel. Before 2012 the light is a reconstruction from a coarser sensor that saturates in city centres, so treat early years and the 2011–2012 join with care. Industrial heat starts in 2012, so the industry step is hidden for this series.
 - **Why the default start is 2013:** the dataset's authors convert older DMSP data into VIIRS-like values and use real VIIRS data from 2012 on (Cheng et al., 2026, *ESSD* 18:3449). VIIRS began observing around April 2012, so early-2012 values are likely not original VIIRS observations, and some districts (highland Papua) show 2012 values far above every later year. With a 2012 start beta is weaker (−0.0121 vs −0.0140) but still clearly below zero; you can still choose 2012.
 - **Beta:** least-squares slope of annual log growth in light density on initial log density, with heteroskedasticity-robust (HC1) standard errors. Speed λ = −ln(1 + βT)/T and half-life = ln 2 / λ.
 - **Sigma and Gini:** standard deviation of log light per km², and the Gini coefficient of total light, across the selected districts each year.
@@ -253,7 +254,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <div class="l-id" markdown="1">
 
 - **Data:** cahaya malam bulanan seri VIIRS-like (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)), dijumlahkan di dalam 514 kabupaten/kota dengan batas tetap, 2012–2025. Versi bawaan menandai bulan berawan (di bawah 50% median 13 bulan kabupaten itu, atau nol) lalu mengisinya dengan interpolasi; versi lain hanya memakai bulan Mei–September tanpa pengisian.
-- **VIIRS + DMSP (1992–2025):** dataset yang sama menjangkau sampai 1992 dengan mengubah citra satelit DMSP-OLS yang lebih tua menjadi nilai mirip VIIRS memakai jaringan saraf yang dilatih pada 2013, lalu dikalibrasi ke VIIRS untuk 2012–2013. Aplikasi ini memakai panel kabupaten dari dataset itu sendiri (rata-rata jumlah cahaya bulanan tiap tahun) untuk 1992–2024, dan raster 2025 yang dijumlahkan dengan cara sama lalu disesuaikan ke panel. Sebelum 2012 cahayanya adalah rekonstruksi dari sensor yang lebih kasar dan jenuh di pusat kota, jadi baca tahun-tahun awal dan sambungan 2011–2012 dengan hati-hati. Data panas industri (tahap 4) baru mulai 2012, jadi dengan tahun awal lebih dulu tahap 4 membandingkan panas dari 2012 sampai tahun akhir.
+- **VIIRS + DMSP (1992–2025):** dataset yang sama menjangkau sampai 1992 dengan mengubah citra satelit DMSP-OLS yang lebih tua menjadi nilai mirip VIIRS memakai jaringan saraf yang dilatih pada 2013, lalu dikalibrasi ke VIIRS untuk 2012–2013. Aplikasi ini memakai panel kabupaten dari dataset itu sendiri (rata-rata jumlah cahaya bulanan tiap tahun) untuk 1992–2024, dan raster 2025 yang dijumlahkan dengan cara sama lalu disesuaikan ke panel. Sebelum 2012 cahayanya adalah rekonstruksi dari sensor yang lebih kasar dan jenuh di pusat kota, jadi baca tahun-tahun awal dan sambungan 2011–2012 dengan hati-hati. Data panas industri baru mulai 2012, jadi tahap industri disembunyikan untuk seri ini.
 - **Kenapa tahun awal bawaan 2013:** pembuat dataset mengubah data DMSP lama menjadi nilai mirip VIIRS dan memakai data VIIRS asli mulai 2012 (Cheng et al., 2026, *ESSD* 18:3449). VIIRS mulai memotret sekitar April 2012, jadi nilai awal 2012 kemungkinan bukan pengamatan VIIRS asli, dan beberapa kabupaten (pegunungan Papua) punya nilai 2012 yang jauh di atas semua tahun sesudahnya. Kalau mulai dari 2012, beta lebih lemah (−0,0121 vs −0,0140) tapi tetap jelas di bawah nol; 2012 tetap bisa dipilih.
 - **Beta:** kemiringan kuadrat terkecil dari pertumbuhan log kepadatan cahaya per tahun terhadap log kepadatan awal, dengan galat baku yang tahan heteroskedastisitas (HC1). Kecepatan λ = −ln(1 + βT)/T dan waktu paruh = ln 2 / λ.
 - **Sigma dan Gini:** simpangan baku log cahaya per km², dan koefisien Gini total cahaya, di antara kabupaten yang dipilih pada tiap tahun.
@@ -277,5 +278,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=20" defer></script>
-<script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=1" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=21" defer></script>
+<script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=2" defer></script>

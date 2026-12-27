@@ -831,3 +831,4 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-src .cv-chip.on { background: #5fd4d0; color: #07131f; border-color: #5fd4d0; }
 .cv-src .cv-chip small { opacity: .75; margin-left: 4px; }
 .cv-check.is-off { opacity: .45; }
+.cv.is-long .cv-viirs-only, .cv:not(.is-long) .cv-long-only { display: none !important; }

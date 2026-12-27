@@ -62,6 +62,7 @@
   }
 
   // ---------- statistics for a set of districts ----------
+  const noInd = () => D && D.Y && D.years === D.Y.long; // VIIRS + DMSP: the industry step is hidden (heat data start 2012)
   const HEAT0 = 2012; // first year of FIRMS VIIRS heat detections; earlier start years compare heat from here
   function stats(idx, st) {
     const S = D[st.data], ys = D.years, yi = y => ys.indexOf(y);
@@ -624,8 +625,8 @@
         `Dari ${LB.m} kabupaten dengan panas industri, ${bHH.length ? names(bHH) + ' panasnya naik dan tetangganya ikut terang' : 'tidak ada yang panasnya naik dengan tetangga ikut terang'}; ${bHL.length ? names(bHL) + ' panasnya naik tanpa diikuti tetangganya' : 'tidak ada yang panasnya naik tanpa diikuti tetangganya'} (${cutTxt(LB)}).`));
     const f = c.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), sl = c.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
     o.who = P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Total light grew ×${fmt(c.totB / c.totA, 2)}. Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Total cahaya naik ×${fmt(c.totB / c.totA, 2)}. Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`));
-    o.synth = T(`${scopeName()}'s ${c.n} districts ${c.hi < 0 ? `are converging slowly (half of the gap closes in about ${fmt(c.half, 0)} years)` : c.lo > 0 ? 'are diverging' : 'show no clear convergence'}, inequality in light ${gNar ? 'is falling' : 'is not falling'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), growth ${LU.pI < 0.05 ? 'clusters in space' : 'does not clearly cluster'}, and industry lifts its neighbours in ${bHH.length} of ${LB.m} industrial districts.`,
-      `${c.n} kabupaten di ${scopeName()} ${c.hi < 0 ? `mengalami konvergensi yang pelan (separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun)` : c.lo > 0 ? 'mengalami divergensi' : 'belum menunjukkan konvergensi yang jelas'}, ketimpangan cahaya ${gNar ? 'menurun' : 'tidak menurun'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), pertumbuhan ${LU.pI < 0.05 ? 'mengelompok di ruang' : 'tidak jelas mengelompok'}, dan industri ikut menerangi tetangganya di ${bHH.length} dari ${LB.m} kabupaten industri.`);
+    o.synth = T(`${scopeName()}'s ${c.n} districts ${c.hi < 0 ? `are converging slowly (half of the gap closes in about ${fmt(c.half, 0)} years)` : c.lo > 0 ? 'are diverging' : 'show no clear convergence'}, inequality in light ${gNar ? 'is falling' : 'is not falling'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), ${noInd() ? 'and ' : ''}growth ${LU.pI < 0.05 ? 'clusters in space' : 'does not clearly cluster'}${noInd() ? '' : `, and industry lifts its neighbours in ${bHH.length} of ${LB.m} industrial districts`}.`,
+      `${c.n} kabupaten di ${scopeName()} ${c.hi < 0 ? `mengalami konvergensi yang pelan (separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun)` : c.lo > 0 ? 'mengalami divergensi' : 'belum menunjukkan konvergensi yang jelas'}, ketimpangan cahaya ${gNar ? 'menurun' : 'tidak menurun'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), ${noInd() ? 'dan ' : ''}pertumbuhan ${LU.pI < 0.05 ? 'mengelompok di ruang' : 'tidak jelas mengelompok'}${noInd() ? '' : `, dan industri ikut menerangi tetangganya di ${bHH.length} dari ${LB.m} kabupaten industri`}.`);
     o.title = `${scopeName()} · ${perTxt(st)}`;
     return o;
   }
@@ -666,8 +667,8 @@
     const f = p.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), sl = p.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
     o.who = over + P(T('Fastest and slowest in the province.', 'Tercepat dan terlambat di provinsi ini.'), T(`Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`));
     const cw = { c: T('dim districts are catching up', 'kabupaten yang redup mengejar'), d: T('bright districts are pulling away', 'kabupaten yang terang makin menjauh'), u: T('catching up is not clear', 'pengejaran belum jelas'), few: T('there are too few districts to test catching up', 'kabupatennya terlalu sedikit untuk menguji pengejaran') }[convS];
-    o.synth = T(`${provF} brightened ×${fmt(mP, 2)} against ×${fmt(mN, 2)} nationally. Inside the province ${cw}, and its districts are ${gNar ? 'becoming more alike' : 'not becoming more alike'}. ${nClu} of its ${p.n} districts sit in significant clusters, and ${heat.length ? `${heat.length} have industrial heat (${indHH} with brightening neighbours)` : 'none has industrial heat'}.`,
-      `${provF} menjadi terang ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} secara nasional. Di dalam provinsi, ${cw}, dan kabupatennya ${gNar ? 'makin mirip' : 'tidak makin mirip'}. ${nClu} dari ${p.n} kabupatennya berada dalam klaster signifikan, dan ${heat.length ? `${heat.length} punya panas industri (${indHH} dengan tetangga yang ikut terang)` : 'tidak ada yang punya panas industri'}.`);
+    o.synth = T(`${provF} brightened ×${fmt(mP, 2)} against ×${fmt(mN, 2)} nationally. Inside the province ${cw}, and its districts are ${gNar ? 'becoming more alike' : 'not becoming more alike'}. ${nClu} of its ${p.n} districts sit in significant clusters${noInd() ? '' : `, and ${heat.length ? `${heat.length} have industrial heat (${indHH} with brightening neighbours)` : 'none has industrial heat'}`}.`,
+      `${provF} menjadi terang ×${fmt(mP, 2)}, dibanding ×${fmt(mN, 2)} secara nasional. Di dalam provinsi, ${cw}, dan kabupatennya ${gNar ? 'makin mirip' : 'tidak makin mirip'}. ${nClu} dari ${p.n} kabupatennya berada dalam klaster signifikan${noInd() ? '' : `, dan ${heat.length ? `${heat.length} punya panas industri (${indHH} dengan tetangga yang ikut terang)` : 'tidak ada yang punya panas industri'}`}.`);
     o.title = `${provF} · ${perTxt(st)}`;
     return o;
   }
@@ -715,8 +716,8 @@
     if (r.a <= q25) notes.push(T('its starting light was in the dimmest quarter, so the multiple can look large', 'cahaya awalnya termasuk seperempat paling redup, jadi kelipatannya bisa tampak besar'));
     o.extra = notes.length ? P(T('Read with care:', 'Perlu hati-hati:'), names(notes) + '.') : '';
     const clu = ou && ou.q !== 'ns' ? lisaLabels(LU)[ou.q].toLowerCase() : T('not part of a significant cluster', 'bukan bagian klaster signifikan');
-    o.synth = T(`${nm}'s light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)} (rank ${rank} of ${c.n}), ${Math.abs(dlt) < 1 ? 'about as fast as' : dlt > 0 ? 'faster than' : 'slower than'} its starting level predicts. It ${posS}, it is ${clu}, and ${hasHeat ? `its industrial heat went from ${fmt(r.h0, 0)} to ${fmt(r.h1, 0)} detections a year` : 'it has no industrial heat'}.`,
-      `Cahaya ${nm} ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)} (peringkat ${rank} dari ${c.n}), ${Math.abs(dlt) < 1 ? 'kira-kira sesuai' : dlt > 0 ? 'lebih cepat dari' : 'lebih lambat dari'} perkiraan tingkat awalnya. Ia ${posS}, ${clu}, dan ${hasHeat ? `panas industrinya bergerak dari ${fmt(r.h0, 0)} ke ${fmt(r.h1, 0)} deteksi per tahun` : 'tidak punya panas industri'}.`);
+    o.synth = T(`${nm}'s light ${mult >= 1 ? 'grew' : 'fell'} ×${fmt(mult, mult < 1 ? 2 : 1)} (rank ${rank} of ${c.n}), ${Math.abs(dlt) < 1 ? 'about as fast as' : dlt > 0 ? 'faster than' : 'slower than'} its starting level predicts. It ${posS}${noInd() ? ' and' : ','} it is ${clu}${noInd() ? '' : `, and ${hasHeat ? `its industrial heat went from ${fmt(r.h0, 0)} to ${fmt(r.h1, 0)} detections a year` : 'it has no industrial heat'}`}.`,
+      `Cahaya ${nm} ${mult >= 1 ? 'naik' : 'turun'} ×${fmt(mult, mult < 1 ? 2 : 1)} (peringkat ${rank} dari ${c.n}), ${Math.abs(dlt) < 1 ? 'kira-kira sesuai' : dlt > 0 ? 'lebih cepat dari' : 'lebih lambat dari'} perkiraan tingkat awalnya. Ia ${posS}${noInd() ? ' dan' : ','} ${clu}${noInd() ? '' : `, dan ${hasHeat ? `panas industrinya bergerak dari ${fmt(r.h0, 0)} ke ${fmt(r.h1, 0)} deteksi per tahun` : 'tidak punya panas industri'}`}.`);
     return o;
   }
   function story() {
@@ -726,7 +727,7 @@
     { const tt = transText(); if (tt) o.gap += P(T('Who moved between groups.', 'Siapa berpindah kelompok.'), tt); }
     ['map', 'beta', 'gap', 'ind', 'who'].forEach(k => { const el = $('cv-find-' + k); if (el) el.innerHTML = `<h4>${T('Findings for', 'Temuan untuk')} ${where}</h4>${o[k] || ''}`; });
     $('cv-story-title').textContent = o.title;
-    const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', T('5 · Who', '5 · Siapa')]];
+    const sec = [['map', T('1 · Where it grew', '1 · Di mana tumbuh')], ['beta', T('2 · Catching up', '2 · Pengejaran')], ['gap', T('3 · The gap', '3 · Kesenjangan')], ['ind', T('4 · Industry', '4 · Industri')], ['who', noInd() ? T('4 · Who', '4 · Siapa') : T('5 · Who', '5 · Siapa')]].filter(s => !(noInd() && s[0] === 'ind'));
     $('cv-story-body').innerHTML = `<p class="cv-synth"><b>${T('In short:', 'Singkatnya:')}</b> ${o.synth}</p>` +
       sec.map(([k, l]) => `<div class="cv-sec"><span class="cv-sec-l">${l}</span>${o[k] || ''}</div>`).join('') + (o.extra || '');
     lineChart($('cv-story-chart'), chartSeries(), 'index', true);
@@ -789,6 +790,7 @@
 
   // ---------- tabs ----------
   function tab(name, scroll) {
+    if (name === 'ind' && noInd()) name = 'who';
     root.querySelectorAll('.cv-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
     root.querySelectorAll('.cv-panel').forEach(p => { const on = p.dataset.panel === name; p.hidden = !on; p.classList.toggle('on', on); });
     if (scroll) { const t = root.querySelector('.cv-tabs'); const y = t.getBoundingClientRect().top + scrollY - 80; if (y < scrollY) scrollTo({ top: y, behavior: 'smooth' }); }
@@ -823,14 +825,15 @@
       lisaKey = '';
     }
     root.querySelectorAll('[data-src-pick]').forEach(b => b.classList.toggle('on', isLong === (b.dataset.srcPick === 'long')));
+    root.classList.toggle('is-long', isLong); if (isLong && root.querySelector('.cv-tabs [data-tab="ind"].on')) tab('who');
     if (v !== 'long') $('cv-dry').checked = v === 'dry'; $('cv-dry').disabled = isLong; $('cv-dry-l').classList.toggle('is-off', isLong);
     try { const u = new URL(location.href); if (isLong) u.searchParams.set('d', 'long'); else u.searchParams.delete('d'); history.replaceState(null, '', u); } catch (e) { }
   }
   function srcNote() {
     if ($('cv-data').value !== 'long') return '';
     const y0 = +$('cv-start').value;
-    return T(`Long series: until 2011 the light comes from the older DMSP satellites, converted by the dataset's authors to look like VIIRS; from 2012 it is VIIRS. Read the earliest years and the join around 2012 with care.${y0 < 2012 ? ' Industrial heat data start in 2012, so step 4 compares heat from 2012 (not ' + y0 + ') to the end year.' : ''}`,
-      `Seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua, yang diubah pembuat dataset agar mirip VIIRS; mulai 2012 dari VIIRS. Baca tahun-tahun paling awal dan sambungan sekitar 2012 dengan hati-hati.${y0 < 2012 ? ' Data panas industri baru ada mulai 2012, jadi tahap 4 membandingkan panas dari 2012 (bukan ' + y0 + ') sampai tahun akhir.' : ''}`);
+    return T(`Long series: until 2011 the light comes from the older DMSP satellites, converted by the dataset's authors to look like VIIRS; from 2012 it is VIIRS. Read the earliest years and the join around 2012 with care. The industry step is hidden here because heat data start in 2012.`,
+      `Seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua, yang diubah pembuat dataset agar mirip VIIRS; mulai 2012 dari VIIRS. Baca tahun-tahun paling awal dan sambungan sekitar 2012 dengan hati-hati. Tahap industri disembunyikan di sini karena data panasnya baru ada mulai 2012.`);
   }
   function run() {
     if (+$('cv-end').value - +$('cv-start').value < ($('cv-avg').checked ? 3 : 1)) {

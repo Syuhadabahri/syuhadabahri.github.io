@@ -21,11 +21,18 @@
   bar.innerHTML = '<button type="button" data-p="-1" aria-label="Previous">‹</button><span class="cv-pbar-t"></span><button type="button" data-p="1" aria-label="Next">›</button><button type="button" class="cv-pbar-x" data-p="x"></button>';
   document.body.appendChild(bar);
   const label = () => {
-    bar.querySelector('.cv-pbar-t').textContent = `${k + 1}/${slides.length} · ${T(slides[k].en, slides[k].id)}`;
+    const vis = slides.filter(shown), num = vis.indexOf(slides[k]) + 1;
+    let ttl = T(slides[k].en, slides[k].id);
+    if (slides[k].tab === 'who' && !shown(slides[5])) ttl = ttl.replace(/^5/, '4');
+    bar.querySelector('.cv-pbar-t').textContent = `${num}/${vis.length} · ${ttl}`;
     bar.querySelector('.cv-pbar-x').textContent = T('Exit (Esc)', 'Keluar (Esc)');
   };
+  const shown = s => !s.tab || !!document.querySelector(`.cv-tabs [data-tab="${s.tab}"]`).offsetParent;
   function go(n) {
-    k = Math.max(0, Math.min(slides.length - 1, n));
+    const dir = n < k ? -1 : 1;
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    while (!shown(slides[n]) && n + dir >= 0 && n + dir < slides.length) n += dir;
+    k = n;
     const s = slides[k];
     let target;
     if (s.tab) { const b = document.querySelector(`.cv-tabs [data-tab="${s.tab}"]`); b.click(); target = document.querySelector('.cv-nowline'); }
