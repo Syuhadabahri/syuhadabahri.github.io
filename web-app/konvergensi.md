@@ -210,10 +210,16 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">The numbers behind the patterns: which districts brightened the most and the least, measured as a multiple of their starting light (×2 = doubled). Across all of Indonesia, districts that started almost dark are left out of the ranking, so a near-zero start does not inflate the multiple.</span><span class="l-id">Angka di balik pola-pola tadi: kabupaten mana yang paling banyak dan paling sedikit bertambah terang, diukur sebagai kelipatan cahaya awalnya (×2 = dua kali lipat). Untuk seluruh Indonesia, kabupaten yang awalnya hampir gelap tidak diperingkat, supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya.</span></p></div>
   <div class="cv-find" id="cv-find-who"></div>
   </div>
+  <h4 class="cv-who-h"><span class="l-en">Four kinds of district</span><span class="l-id">Empat jenis kabupaten</span></h4>
+  <p class="cv-note"><span class="l-en">Each district is placed by two things: did it start dimmer or brighter than the middle district, and did it grow faster or slower than the middle district? Click a name to analyse it.</span><span class="l-id">Setiap kabupaten dikelompokkan menurut dua hal: apakah awalnya lebih redup atau lebih terang dari kabupaten tengah, dan apakah tumbuhnya lebih cepat atau lebih lambat dari kabupaten tengah. Klik nama untuk menganalisisnya.</span></p>
+  <div class="cv-quad" id="cv-quad"></div>
+  <h4 class="cv-who-h"><span class="l-en">Every district, from fastest to slowest</span><span class="l-id">Semua kabupaten, dari yang tercepat sampai terlambat</span></h4>
+  <div id="cv-strip"></div>
   <div class="cv-grid2">
     <div><h4><span class="l-en">Fastest growth</span><span class="l-id">Tumbuh paling cepat</span></h4><table class="cv-table" id="cv-top"></table></div>
     <div><h4><span class="l-en">Slowest growth</span><span class="l-id">Tumbuh paling lambat</span></h4><table class="cv-table" id="cv-bot"></table></div>
   </div>
+  <p class="cv-note" id="cv-whopos"></p>
   <p class="cv-pick"></p>
   <button type="button" class="cv-next" data-go="story"><span class="l-en">Next: the conclusion →</span><span class="l-id">Berikutnya: kesimpulan →</span></button>
 </section>
@@ -284,5 +290,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=26" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=27" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=2" defer></script>

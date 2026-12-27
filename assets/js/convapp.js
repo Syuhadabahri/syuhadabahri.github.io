@@ -549,11 +549,43 @@
   }
 
   function table() {
+    const rows = scope.rows, n = rows.length; if (!n) return;
     const top = scope.ranked.slice(0, 8), bot = scope.ranked.slice(-8).reverse();
-    const row = q => `<tr data-i="${q.i}"${q.i === dist ? ' class="on"' : ''}><td>${D.names[q.i]}</td><td>${provF ? islName(D.island[q.i]) : D.prov[q.i]}</td><td>×${fmt(q.mult, q.mult < 1 ? 2 : 1)}</td></tr>`;
-    const head = `<tr><th>${T('District', 'Kabupaten/kota')}</th><th>${provF ? T('Island', 'Pulau') : T('Province', 'Provinsi')}</th><th>${T('Light', 'Cahaya')}</th></tr>`;
+    const pctlOf = new Map(rows.slice().sort((p, q) => p.x - q.x).map((q, k) => [q.i, Math.round(100 * k / Math.max(n - 1, 1))]));
+    const gMax = Math.max(...scope.ranked.map(q => Math.abs(q.g)), 1e-9);
+    const bar = q => `<span class="cv-wbar"><i style="width:${(100 * Math.min(Math.abs(q.g) / gMax, 1)).toFixed(0)}%;background:${q.g >= 0 ? ISL_COL[D.island[q.i]] : '#7d93a2'}"></i></span>`;
+    const cls = q => q.i === dist ? ' class="on"' : q.i === cmp ? ' class="cmp"' : '';
+    const row = q => `<tr data-i="${q.i}"${cls(q)}><td>${D.names[q.i]}<small>${provF ? islName(D.island[q.i]) : D.prov[q.i]}</small></td><td class="cv-dim">${T('pctl', 'pstl')} ${pctlOf.get(q.i)}</td><td>${bar(q)}${pct(Math.exp(q.g) - 1, 1)}</td><td>×${fmt(q.mult, q.mult < 1 ? 2 : 1)}</td></tr>`;
+    const head = `<tr><th>${T('District', 'Kabupaten/kota')}</th><th title="${T('starting brightness, percentile', 'terang awal, persentil')}">${T('Start', 'Awal')}</th><th>${T('A year', 'Per tahun')}</th><th>${T('Total', 'Total')}</th></tr>`;
     $('cv-top').innerHTML = head + top.map(row).join('');
     $('cv-bot').innerHTML = head + bot.map(row).join('');
+    // four kinds of district: start dim/bright x growth fast/slow, split at the medians
+    const mx = median(rows.map(q => q.x)), mg = median(rows.map(q => q.g));
+    const groups = [
+      ['cu', q => q.x < mx && q.g > mg, T('Catching up', 'Mengejar'), T('started dim, grew fast', 'awalnya redup, tumbuh cepat'), '#8bd16a', (p, q) => q.g - p.g],
+      ['ld', q => q.x >= mx && q.g > mg, T('Pulling ahead', 'Makin melaju'), T('started bright, grew fast', 'awalnya terang, tumbuh cepat'), '#f4a259', (p, q) => q.g - p.g],
+      ['lb', q => q.x < mx && q.g <= mg, T('Left behind', 'Tertinggal'), T('started dim, grew slowly', 'awalnya redup, tumbuh lambat'), '#ff7a6b', (p, q) => p.g - q.g],
+      ['sl', q => q.x >= mx && q.g <= mg, T('Slowing down', 'Melambat'), T('started bright, grew slowly', 'awalnya terang, tumbuh lambat'), '#9cc9ea', (p, q) => p.g - q.g]];
+    const where = dist >= 0 ? groups.find(g => { const q = rows.find(z => z.i === dist); return q && g[1](q); }) : null;
+    $('cv-quad').innerHTML = groups.map(([k, f, name, sub, col, srt]) => { const m = rows.filter(f).sort(srt), sh = Math.round(100 * m.length / n);
+      return `<div class="cv-q${where && where[0] === k ? ' on' : ''}" style="--qc:${col}"><b>${name}</b><span class="cv-q-sub">${sub}</span><span class="cv-q-n">${m.length} <small>${T('districts', 'kabupaten')} · ${sh}%</small></span>` +
+        `<span class="cv-q-ex">${m.slice(0, 5).map(q => `<button type="button" class="cv-q-i${q.i === dist ? ' is-on' : q.i === cmp ? ' is-cmp' : ''}" data-i="${q.i}">${D.names[q.i]}</button>`).join('')}</span>` +
+        (where && where[0] === k ? `<span class="cv-q-me">${T(`${D.names[dist]} is here`, `${D.names[dist]} ada di sini`)}</span>` : '') + `</div>`; }).join('');
+    // strip: every district sorted by growth; selected and comparator marked
+    const srt = rows.slice().sort((p, q) => q.g - p.g), W = 900, H = 120, mid = 62, gA = (() => { const v = srt.map(q => Math.abs(q.g)).sort((p, q) => p - q); return Math.max(v[Math.floor(v.length * .95)] || 0, 1e-9); })(), bw = W / srt.length;
+    let s = `<line x1="0" x2="${W}" y1="${mid}" y2="${mid}" stroke="#7d93a2" stroke-width=".6"/>`;
+    srt.forEach((q, k) => { const h = Math.max(1, 52 * Math.min(Math.abs(q.g) / gA, 1.12)), on = q.i === dist, ic = q.i === cmp;
+      s += `<rect data-i="${q.i}" x="${(k * bw).toFixed(2)}" y="${(q.g >= 0 ? mid - h : mid).toFixed(1)}" width="${Math.max(bw - .3, .6).toFixed(2)}" height="${h.toFixed(1)}" fill="${on ? '#fff' : ic ? CMP_COL : ISL_COL[D.island[q.i]]}" opacity="${on || ic ? 1 : dist >= 0 ? .45 : .8}"><title>${D.names[q.i]} · ${pct(Math.exp(q.g) - 1, 1)}/${T('yr', 'thn')} · #${k + 1}</title></rect>`; });
+    const mark = (i, col) => { const k = srt.findIndex(q => q.i === i); if (k < 0) return ''; const x = (k + .5) * bw, right = x > W * .75;
+      return `<line x1="${x}" x2="${x}" y1="2" y2="${H - 2}" stroke="${col}" stroke-width="1.4" stroke-dasharray="3 2"/><text x="${right ? x - 5 : x + 5}" y="12" text-anchor="${right ? 'end' : 'start'}" class="cv-ax" fill="${col}">${D.names[i]} #${k + 1}</text>`; };
+    if (dist >= 0) s += mark(dist, '#fff'); if (cmp >= 0) s += mark(cmp, CMP_COL);
+    s += `<text x="2" y="${H - 2}" class="cv-ax">${T('fastest', 'tercepat')}</text><text x="${W - 2}" y="${H - 2}" text-anchor="end" class="cv-ax">${T('slowest', 'terlambat')}</text>`;
+    $('cv-strip').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="ranking">${s}</svg>`;
+    // position of the selected district when it is not in the two lists
+    const pos = $('cv-whopos');
+    if (dist >= 0) { const k = srt.findIndex(q => q.i === dist), q = srt[k];
+      pos.innerHTML = q ? T(`${D.names[dist]} is number ${k + 1} of ${n} by yearly growth (${pct(Math.exp(q.g) - 1, 1)} a year), in the group “${where ? where[2] : '–'}”.`, `${D.names[dist]} berada di urutan ${k + 1} dari ${n} menurut pertumbuhan per tahun (${pct(Math.exp(q.g) - 1, 1)} per tahun), di kelompok “${where ? where[2] : '–'}”.`) : T(`${D.names[dist]} is not in this calculation.`, `${D.names[dist]} tidak ikut dihitung.`);
+    } else pos.innerHTML = T('The lists rank by the total multiple; districts that started almost dark are left out of them so a near-zero start does not inflate the multiple. The strip and the four groups include every district.', 'Daftar diurutkan menurut kelipatan total; kabupaten yang awalnya hampir gelap tidak masuk daftar supaya titik awal yang hampir nol tidak membesar-besarkan kelipatannya. Diagram batang dan empat kelompok mencakup semua kabupaten.');
   }
 
 
@@ -737,7 +769,9 @@
       T(`Of ${LB.m} districts with industrial heat, ${bHH.length ? names(bHH) + ' added heat while their neighbours brightened' : 'none added heat with brightening neighbours'}; ${bHL.length ? names(bHL) + ' added heat without their neighbours following' : 'none added heat without their neighbours following'} (${cutTxt(LB)}).`,
         `Dari ${LB.m} kabupaten dengan panas industri, ${bHH.length ? names(bHH) + ' panasnya naik dan tetangganya ikut terang' : 'tidak ada yang panasnya naik dengan tetangga ikut terang'}; ${bHL.length ? names(bHL) + ' panasnya naik tanpa diikuti tetangganya' : 'tidak ada yang panasnya naik tanpa diikuti tetangganya'} (${cutTxt(LB)}).`));
     const f = c.ranked.slice(0, 3).map(q => `${D.names[q.i]} ×${fmt(q.mult, 1)}`), sl = c.ranked.slice(-3).reverse().map(q => `${D.names[q.i]} ×${fmt(q.mult, q.mult < 1 ? 2 : 1)}`);
-    o.who = P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Total light grew ×${fmt(c.totB / c.totA, 2)}. Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Total cahaya naik ×${fmt(c.totB / c.totA, 2)}. Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`));
+    const qmx = median(c.rows.map(q => q.x)), qmg = median(c.rows.map(q => q.g)), nCU = c.rows.filter(q => q.x < qmx && q.g > qmg).length, nLB = c.rows.filter(q => q.x < qmx && q.g <= qmg).length;
+    const quadP = P(T('Among the dim half:', 'Dari separuh yang redup:'), T(`${nCU} districts are catching up (growing faster than the middle district) and ${nLB} are being left behind.`, `${nCU} kabupaten sedang mengejar (tumbuh lebih cepat dari kabupaten tengah) dan ${nLB} tertinggal.`));
+    o.who = P(T('Fastest and slowest.', 'Tercepat dan terlambat.'), T(`Total light grew ×${fmt(c.totB / c.totA, 2)}. Fastest: ${names(f)}. Slowest: ${names(sl)}.`, `Total cahaya naik ×${fmt(c.totB / c.totA, 2)}. Tercepat: ${names(f)}. Terlambat: ${names(sl)}.`)) + quadP;
     o.synth = T(`${scopeName()}'s ${c.n} districts ${c.hi < 0 ? `are converging slowly (half of the gap closes in about ${fmt(c.half, 0)} years)` : c.lo > 0 ? 'are diverging' : 'show no clear convergence'}, inequality in light ${gNar ? 'is falling' : 'is not falling'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), ${noInd() ? 'and ' : ''}growth ${LU.pI < 0.05 ? 'clusters in space' : 'does not clearly cluster'}${noInd() ? '' : `, and industry lifts its neighbours in ${bHH.length} of ${LB.m} industrial districts`}.`,
       `${c.n} kabupaten di ${scopeName()} ${c.hi < 0 ? `mengalami konvergensi yang pelan (separuh kesenjangan tertutup dalam sekitar ${fmt(c.half, 0)} tahun)` : c.lo > 0 ? 'mengalami divergensi' : 'belum menunjukkan konvergensi yang jelas'}, ketimpangan cahaya ${gNar ? 'menurun' : 'tidak menurun'} (Gini ${fmt(c.gin[a])} → ${fmt(c.gin[b])}), ${noInd() ? 'dan ' : ''}pertumbuhan ${LU.pI < 0.05 ? 'mengelompok di ruang' : 'tidak jelas mengelompok'}${noInd() ? '' : `, dan industri ikut menerangi tetangganya di ${bHH.length} dari ${LB.m} kabupaten industri`}.`);
     o.title = `${scopeName()} · ${perTxt(st)}`;
@@ -1051,7 +1085,7 @@
     $('cv-data').onchange = () => { useData($('cv-data').value); run(); };
     $('cv-dry').onchange = () => { if ($('cv-data').value === 'long') return; useData($('cv-dry').checked ? 'dry' : 'all'); run(); };
     root.addEventListener('click', e => { const b = e.target.closest('[data-src-pick]'); if (!b) return; if ($('cv-data').value === b.dataset.srcPick || (b.dataset.srcPick === 'all' && $('cv-data').value === 'dry')) return; useData(b.dataset.srcPick === 'all' && $('cv-dry').checked ? 'dry' : b.dataset.srcPick); run(); });
-    ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
+    ['cv-top', 'cv-bot', 'cv-quad', 'cv-strip'].forEach(id => $(id).addEventListener('click', pick));
     if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
     ['cv-map', 'cv-map2'].forEach(id => panZoom($(id)));
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
