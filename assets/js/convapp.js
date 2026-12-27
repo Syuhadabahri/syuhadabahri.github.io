@@ -32,7 +32,7 @@
   let D, sel = new Set(ISL), provF = null, dist = -1, ctx = null, scope = null, LU = null, LB = null, lisaKey = '', BB = [];
   let cmpP = null; // comparison province (its total light), as an alternative to a comparison district
   let cmp = -1, tYear = null, playT = null, zoomK = '', lastPT = 'mouse', armed = -1, ROLL = null, TM = null;
-  const CMP_COL = '#e879f9', SEL_COL = '#f4a259', MARK_COL = '#ffd166';
+  const CMP_COL = '#e879f9', SEL_COL = '#ffffff', MARK_COL = '#ffd166';
 
   // ---------- helpers ----------
   function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -227,7 +227,27 @@
       (series.length > 1 ? `<div class="cv-legend">${series.map(se => `<span><i style="background:${se.color}"></i>${se.label}</span>`).join('')}</div>` : '');
   }
 
-  let SP = [], hov = -1;
+  let SP = [], hov = -1, scV = null, scFull = null, scDomKey = '', SCG = null;
+  // pan and zoom for the scatter, in data units so the axes stay correct
+  function scPanZoom() {
+    const el = $('cv-scatter'); let start = null, moved = false;
+    const view = () => scV || scFull;
+    const geo = () => { const svg = el.querySelector('svg'), rc = svg.getBoundingClientRect(), k = rc.width / SCG.W; return { rc, k, pw: (SCG.W - SCG.l - SCG.r) * k, ph: (SCG.H - SCG.t - SCG.bt) * k }; };
+    const zoom = (f, cx, cy) => { const [x0, x1, g0, g1] = view(); let fx = .5, fy = .5;
+      if (cx != null) { const g = geo(); fx = Math.min(Math.max((cx - g.rc.left - SCG.l * g.k) / g.pw, 0), 1); fy = Math.min(Math.max((cy - g.rc.top - SCG.t * g.k) / g.ph, 0), 1); }
+      const xm = x0 + (x1 - x0) * fx, gm = g1 - (g1 - g0) * fy, w = (x1 - x0) / f, h = (g1 - g0) / f;
+      if (f < 1 && w >= scFull[1] - scFull[0]) { scV = null; } else scV = [xm - w * fx, xm + w * (1 - fx), gm - h * (1 - fy), gm + h * fy];
+      scatter(); };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) { el._wheel = true; el.classList.add('pz-on'); if (moved) { e.stopImmediatePropagation(); moved = false; } return; }
+      e.stopImmediatePropagation(); b.dataset.pz === 'in' ? zoom(1.6) : b.dataset.pz === 'out' ? zoom(1 / 1.6) : (scV = null, scatter()); }, true);
+    el.addEventListener('wheel', e => { if (!el._wheel) return; e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+    el.addEventListener('pointerdown', e => { if (e.target.closest('[data-pz]')) return; start = { x: e.clientX, y: e.clientY, v: view().slice(), id: e.pointerId }; moved = false; });
+    el.addEventListener('pointermove', e => { if (!start || e.pointerId !== start.id) return; const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (!moved && Math.hypot(dx, dy) < 6) return; if (!scV && !moved) { start = null; return; } // nothing to pan at full view
+      moved = true; const g = geo(), [x0, x1, g0, g1] = start.v, ddx = -dx / g.pw * (x1 - x0), ddg = dy / g.ph * (g1 - g0);
+      scV = [x0 + ddx, x1 + ddx, g0 + ddg, g1 + ddg]; scatter(); e.preventDefault(); });
+    const end = () => { start = null; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  }
   function scHover(e) {
     const box = $('cv-scatter'), svg = box.querySelector('svg'), tip = $('cv-stip');
     if (!svg || !SP.length) return;
@@ -275,14 +295,19 @@
     if (!rows.length) { $('cv-scatter').innerHTML = ''; return; }
     let fit = { alpha: scope.alpha, beta: scope.beta };
     if (tm && rows.length >= 3) { const mx = mean(rows.map(q => q.x)), my = mean(rows.map(q => q.g)); let a = 0, b = 0; rows.forEach(q => { a += (q.x - mx) ** 2; b += (q.x - mx) * (q.g - my); }); fit = { beta: b / a, alpha: my - b / a * mx }; }
+    // full range: every district (and, on the time slider, every year), so no outlier is cut off; scV is the zoomed view
     const xs = scope.rows.map(q => q.x);
     let gs = rows.map(q => q.g);
-    if (tYear != null) { const all = []; for (let y = timeMin(); y <= st.y1; y++) scope.rows.forEach(q => { const g = y === st.y1 ? q.g : gAt(q, y); if (isFinite(g)) all.push(g); }); all.sort((a, b) => a - b); gs = [all[Math.floor(all.length * .01)], all[Math.ceil(all.length * .99) - 1]]; }
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), g0 = Math.min(...gs), g1 = Math.max(...gs);
-    const px = (x1 - x0) * 0.06 || .5, pg = (g1 - g0) * 0.08 || .02;
+    if (tYear != null) { gs = []; for (let y = timeMin(); y <= st.y1; y++) scope.rows.forEach(q => { const g = y === st.y1 ? q.g : gAt(q, y); if (isFinite(g)) gs.push(g); }); }
+    let x0 = Math.min(...xs), x1 = Math.max(...xs), g0 = gs.reduce((m, v) => Math.min(m, v), Infinity), g1 = gs.reduce((m, v) => Math.max(m, v), -Infinity);
+    let px = (x1 - x0) * 0.04 || .5, pg = (g1 - g0) * 0.05 || .02;
+    const full = [x0 - px, x1 + px, g0 - pg, g1 + pg], key = JSON.stringify(full.map(v => v.toFixed(3)));
+    if (scDomKey !== key && !tm) { scDomKey = key; scV = null; }
+    scFull = full;
+    if (scV) { [x0, x1, g0, g1] = scV; px = 0; pg = 0; } else { [x0, x1, g0, g1] = full; px = 0; pg = 0; }
     const X = v => l + (W - l - r) * (v - x0 + px) / (x1 - x0 + 2 * px), Y = v => t + (H - t - bt) * (g1 + pg - v) / (g1 - g0 + 2 * pg);
     let s = '';
-    for (let k = 0; k <= 4; k++) { const gv = g0 - pg + (g1 - g0 + 2 * pg) * k / 4; s += `<line x1="${l}" x2="${W - r}" y1="${Y(gv)}" y2="${Y(gv)}" class="cv-grid"/><text x="${l - 6}" y="${Y(gv) + 4}" text-anchor="end" class="cv-ax">${fmt(gv * 100, 0)}%</text>`; }
+    for (let k = 0; k <= 4; k++) { const gv = g0 - pg + (g1 - g0 + 2 * pg) * k / 4; s += `<line x1="${l}" x2="${W - r}" y1="${Y(gv)}" y2="${Y(gv)}" class="cv-grid"/><text x="${l - 6}" y="${Y(gv) + 4}" text-anchor="end" class="cv-ax">${fmt((Math.exp(gv) - 1) * 100, 0)}%</text>`; }
     for (let k = 0; k <= 4; k++) { const xv = x0 - px + (x1 - x0 + 2 * px) * k / 4; s += `<text x="${X(xv)}" y="${H - 22}" text-anchor="middle" class="cv-ax">${fmt(xv, 1)}</text>`; }
     if (g0 - pg < 0 && g1 + pg > 0) s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
     s += `<text x="${(l + W - r) / 2}" y="${H - 4}" text-anchor="middle" class="cv-ax">${T('Initial light density (log, per km²)', 'Kepadatan cahaya awal (log, per km²)')}</text>`;
@@ -292,7 +317,8 @@
     if (provF && !tm && isFinite(ctx.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(ctx.alpha + ctx.beta * (x0 - px))}" y2="${Y(ctx.alpha + ctx.beta * (x1 + px))}" stroke="#7d93a2" stroke-width="1.6" stroke-dasharray="6 5"/>`;
     SP = [];
     rows.forEach(q => {
-      const on = q.i === dist, cx = X(q.x), cy = Y(q.g);
+      const on = q.i === dist, isK = on || q.i === cmp, cl = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+      const cx = isK ? cl(X(q.x), l + 8, W - r - 8) : X(q.x), cy = isK ? cl(Y(q.g), t + 8, H - bt - 8) : Y(q.g);
       SP.push({ x: cx, y: cy, q });
       const isC = q.i === cmp;
       s += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${on || isC ? 7 : (provF ? 5 : 3.4)}" fill="${ISL_COL[D.island[q.i]]}" fill-opacity="${dist < 0 || on || isC ? .85 : .35}" stroke="${on ? '#fff' : isC ? CMP_COL : 'none'}" stroke-width="2" data-i="${q.i}"></circle>`;
@@ -300,7 +326,9 @@
     if (isFinite(fit.beta)) s += `<line x1="${X(x0 - px)}" x2="${X(x1 + px)}" y1="${Y(fit.alpha + fit.beta * (x0 - px))}" y2="${Y(fit.alpha + fit.beta * (x1 + px))}" stroke="#fff" stroke-width="2"/>`;
     s += '</g>';
     if (tm) s += `<text x="${W - r - 6}" y="${t + 26}" text-anchor="end" class="cv-yearbig">${st.y0} → ${tYear}</text>`;
-    $('cv-scatter').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>`;
+    $('cv-scatter').innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img">${s}</svg>` +
+      `<div class="cv-pz"><button type="button" data-pz="in" aria-label="Zoom in">+</button><button type="button" data-pz="out" aria-label="Zoom out">−</button><button type="button" data-pz="reset" title="${T('Show all districts', 'Tampilkan semua kabupaten')}">⟲</button></div>`;
+    SCG = { W, H, l, r, t, bt };
     timeUI(fit, rows.length);
     $('cv-legend').innerHTML = (provF ? `<span><i style="background:#fff"></i>${provF}</span><span><i style="background:#7d93a2"></i>${T('national line', 'garis nasional')}</span>` :
       ISL.filter(k => sel.has(k)).map(k => `<span><i style="background:${ISL_COL[k]}"></i>${islName(k)}</span>`).join('')) +
@@ -434,22 +462,24 @@
     D.paths.forEach((p, i) => {
       const o = L.by.get(i), on = i === dist, isNb = nb.has(i), out = provF && D.prov[i] !== provF;
       const fill = o ? LISA_COL[o.q] : '#0d1f2f';
-      const dim = out || (dist >= 0 && !on && !isNb && i !== cmp && !(cmpP && D.prov[i] === cmpP));
+      const dim = out;
       const path = `<path d="${p}" fill="${fill}" fill-opacity="${dim ? .38 : 1}" stroke="${on ? '#fff' : isNb ? '#5fd4d0' : '#07131f'}" stroke-width="${on ? 1.8 : isNb ? 1.1 : .3}"${isNb && bySea ? ' stroke-dasharray="3 2"' : ''} vector-effect="non-scaling-stroke" data-i="${i}"></path>`;
       if (on || isNb) front += path; else back += path;
     });
     let over = '';
     const base = viewBox(), bw = +base.split(' ')[2], rr = Math.max(bw / 1000 * 9, 2.2);
     // highlight: dark halo + bright outline, plus a ring at the centre so small districts are easy to find
-    const hl = (i, col) => { const [cx, cy] = D.cent[i]; return `<path d="${D.paths[i]}" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="5" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
-      `<path d="${D.paths[i]}" fill="${col}" fill-opacity=".28" stroke="${col}" stroke-width="2.6" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
-      `<circle class="cv-ring" cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`; };
+    // highlight: thin dark halo + clean bright outline; a ring marks the spot when the district is small on screen
+    const hl = (i, col) => { const [cx, cy] = D.cent[i]; return `<path d="${D.paths[i]}" fill="none" stroke="#04101b" stroke-width="4.2" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
+      `<path d="${D.paths[i]}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke" pointer-events="none"/>` +
+      `<circle class="cv-ring" data-i="${i}" cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${col}" stroke-width="1.6" vector-effect="non-scaling-stroke" pointer-events="none"/>`; };
     if (provF) D.paths.forEach((p, i) => { if (D.prov[i] === provF) over += `<path d="${p}" fill="none" stroke="${SEL_COL}" stroke-width="1.4" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
     if (cmpP && dist >= 0) D.paths.forEach((p, i) => { if (D.prov[i] === cmpP && i !== dist) over += `<path d="${p}" fill="none" stroke="${CMP_COL}" stroke-width="1.4" vector-effect="non-scaling-stroke" pointer-events="none"/>`; });
     if (cmp >= 0) over += hl(cmp, CMP_COL);
     if (dist >= 0) over += hl(dist, SEL_COL); if (el._base !== base) { el._base = base; el._vb = null; }
     el.innerHTML = `<svg viewBox="${el._vb ? el._vb.join(' ') : base}" role="img">${back}${front}${over}</svg>` +
       `<div class="cv-pz"><button type="button" data-pz="in" aria-label="Zoom in">+</button><button type="button" data-pz="out" aria-label="Zoom out">−</button><button type="button" data-pz="reset" title="${T('Reset view', 'Kembalikan tampilan')}">⟲</button></div>`;
+    ringSize(el);
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
     const lab = lisaLabels(L);
     legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
@@ -459,6 +489,16 @@
       (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : cmpP && dist >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${cmpP}</span>` : '');
   }
 
+  // ring around a selected district: constant size on screen, hidden once the district itself is big enough to see
+  function ringSize(el) {
+    const svg = el.querySelector('svg'); if (!svg) return;
+    const vb = (el._vb || el._base.split(' ').map(Number)), w = vb[2];
+    svg.querySelectorAll('.cv-ring').forEach(c => { const i = +c.dataset.i, bb = PBB[i] || (PBB[i] = pathBox(D.paths[i]));
+      c.setAttribute('r', w / 1000 * 9); c.style.display = Math.max(bb[2] - bb[0], bb[3] - bb[1]) > w * 0.035 ? 'none' : ''; });
+  }
+  const PBB = [];
+  function pathBox(d) { const n = d.match(/-?\d+(\.\d+)?/g).map(Number); let a = 1e9, b = 1e9, c = -1e9, e = -1e9; for (let k = 0; k + 1 < n.length; k += 2) { a = Math.min(a, n[k]); c = Math.max(c, n[k]); b = Math.min(b, n[k + 1]); e = Math.max(e, n[k + 1]); } return [a, b, c, e]; }
+
   // ---------- pan and zoom for the step maps (drag, wheel after a first click, pinch, + / − buttons) ----------
   function panZoom(el) {
     const svg = () => el.querySelector('svg');
@@ -466,12 +506,12 @@
     const set = vb => { const b = el._base.split(' ').map(Number), minW = b[2] / 40;
       let [x, y, w, h] = vb; if (w > b[2]) { const k = b[2] / w; w *= k; h *= k; } if (w < minW) { const k = minW / w; w *= k; h *= k; }
       x = Math.min(Math.max(x, b[0] - w * 0.5), b[0] + b[2] - w * 0.5); y = Math.min(Math.max(y, b[1] - h * 0.5), b[1] + b[3] - h * 0.5);
-      el._vb = [x, y, w, h]; svg().setAttribute('viewBox', el._vb.join(' ')); };
+      el._vb = [x, y, w, h]; svg().setAttribute('viewBox', el._vb.join(' ')); ringSize(el); };
     const toSvg = (cx, cy) => { const r = svg().getBoundingClientRect(), [x, y, w, h] = cur(), s = Math.max(w / r.width, h / r.height);
       return [x + (cx - r.left - (r.width - w / s) / 2) * s, y + (cy - r.top - (r.height - h / s) / 2) * s, s]; };
     const zoomAt = (f, cx, cy) => { const [x, y, w, h] = cur(); const [px, py] = cx == null ? [x + w / 2, y + h / 2] : toSvg(cx, cy); set([px - (px - x) / f, py - (py - y) / f, w / f, h / f]); };
     el.addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) { el._wheel = true; el.classList.add('pz-on'); return; } e.stopPropagation();
-      b.dataset.pz === 'in' ? zoomAt(1.6) : b.dataset.pz === 'out' ? zoomAt(1 / 1.6) : (el._vb = null, svg().setAttribute('viewBox', el._base)); }, true);
+      b.dataset.pz === 'in' ? zoomAt(1.6) : b.dataset.pz === 'out' ? zoomAt(1 / 1.6) : (el._vb = null, svg().setAttribute('viewBox', el._base), ringSize(el)); }, true);
     el.addEventListener('wheel', e => { if (!el._wheel) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
     const pts = new Map(); let start = null, moved = false;
     el.addEventListener('pointerdown', e => { if (e.target.closest('[data-pz]')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
@@ -654,7 +694,7 @@
     const a = D.years.indexOf(ctx.st.y0), idx = arr => arr.map(v => arr[a] > 0 ? 100 * v / arr[a] : NaN);
     const s = [{ vals: idx(ctx.series), color: '#7d93a2', label: 'Indonesia', w: 2 }];
     if (!cmpP || cmpP !== D.prov[dist]) s.push({ vals: idx(provSeries(D.prov[dist])), color: '#5fd4d0', label: T(`${D.prov[dist]} (province)`, `${D.prov[dist]} (provinsi)`) });
-    s.push({ vals: idx(D[ctx.st.data][dist]), color: '#f4a259', label: D.names[dist] });
+    s.push({ vals: idx(D[ctx.st.data][dist]), color: SEL_COL, w: 2.6, label: D.names[dist] });
     if (cmp >= 0) s.push({ vals: idx(D[ctx.st.data][cmp]), color: CMP_COL, label: D.names[cmp] });
     if (cmpP) s.push({ vals: idx(provSeries(cmpP)), color: CMP_COL, label: T(`${cmpP} (province)`, `${cmpP} (provinsi)`) });
     return s;
@@ -669,7 +709,7 @@
     const idx = arr => arr.map(v => arr[a] > 0 ? 100 * v / arr[a] : NaN);
     const s = [{ vals: idx(ctx.series), color: '#7d93a2', label: scopeName() === provF ? 'Indonesia' : (sel.size === ISL.length ? 'Indonesia' : T('Selected islands', 'Pulau terpilih')), w: 2 }];
     if (provF) s.push({ vals: idx(scope.series), color: '#5fd4d0', label: provF });
-    if (dist >= 0) s.push({ vals: idx(D[ctx.st.data][dist]), color: '#f4a259', label: D.names[dist] });
+    if (dist >= 0) s.push({ vals: idx(D[ctx.st.data][dist]), color: SEL_COL, w: 2.6, label: D.names[dist] });
     if (dist >= 0 && cmp >= 0) s.push({ vals: idx(D[ctx.st.data][cmp]), color: CMP_COL, label: D.names[cmp] });
     if (dist >= 0 && cmpP) s.push({ vals: idx(provSeries(cmpP)), color: CMP_COL, label: T(`${cmpP} (province)`, `${cmpP} (provinsi)`) });
     return s;
@@ -780,8 +820,8 @@
     const ou = LU.by.get(i), nb = (LU.nb.get(i) || []).map(j => { const q = c.rows.find(z => z.i === j); return `${D.names[j]} (${q ? pct(Math.exp(q.g) - 1, 0) : '–'})`; });
     if (ou) o.map = P(ou.q === 'ns' ? T('No significant cluster.', 'Bukan bagian klaster signifikan.') : lisaLabels(LU)[ou.q] + '.', T(`${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; threshold ${cutTxt(LU)}). The cluster compares it with its ${LU.k} nearest districts by distance, which need not all share a border: ${all(nb)}, with their yearly growth.`, `${classText(LU, ou.q, nm)} (p = ${fmt(ou.p, 4)}; ambang ${cutTxt(LU)}). Klaster ini membandingkannya dengan ${LU.k} kabupaten terdekat menurut jarak, yang tidak selalu berbatasan langsung: ${all(nb)}, beserta pertumbuhan tahunannya.`).replace(/^./, ch => ch.toUpperCase()));
     const ob = LB.by.get(i), hasHeat = r.h0 + r.h1 > 0;
-    if (hasHeat) o.ind = P(T('Industrial heat.', 'Panas industri.'), T(`Satellites recorded ${fmt(r.h0, 0)} industrial heat detections a year at the start and ${fmt(r.h1, 0)} at the end. ${ob && !ob.none ? 'On this map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
-      `Satelit mencatat ${fmt(r.h0, 0)} deteksi panas industri per tahun di awal dan ${fmt(r.h1, 0)} di akhir. ${ob && !ob.none ? 'Di peta ini, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`));
+    if (hasHeat) o.ind = P(T('Industrial heat.', 'Panas industri.'), T(`${r.h0 < 0.5 ? `At the start (${c.st.y0}) satellites saw no industrial heat source here (0 detections); by the end (${c.st.y1}) they recorded about ${fmt(r.h1, 0)} detections a year, so large plants such as smelters appeared during this period.` : `Industrial heat detections went from about ${fmt(r.h0, 0)} a year at the start (${c.st.y0}) to ${fmt(r.h1, 0)} at the end (${c.st.y1}): ${r.h1 > r.h0 ? 'more' : 'less'} industrial activity.`} ${ob && !ob.none ? 'On this map, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`,
+      `${r.h0 < 0.5 ? `Di awal periode (${c.st.y0}) satelit belum melihat sumber panas industri di sini (0 deteksi). Di akhir periode (${c.st.y1}) tercatat sekitar ${fmt(r.h1, 0)} deteksi per tahun, artinya pabrik besar seperti smelter baru muncul selama periode ini.` : `Deteksi panas industri berubah dari sekitar ${fmt(r.h0, 0)} per tahun di awal (${c.st.y0}) menjadi ${fmt(r.h1, 0)} di akhir (${c.st.y1}): aktivitas industrinya ${r.h1 > r.h0 ? 'bertambah' : 'berkurang'}.`} ${ob && !ob.none ? 'Di peta ini, ' + classText(LB, ob.q, nm) + ` (p = ${fmt(ob.p, 4)}).` : ''}`));
     else o.ind = P(T('No industrial heat.', 'Tanpa panas industri.'), T('No smelters, flares or other steady industrial heat were detected here, so its light growth is not driven by a single large plant.', 'Tidak ada smelter, flare, atau sumber panas industri tetap yang terdeteksi, jadi pertumbuhan cahayanya tidak digerakkan oleh satu pabrik besar.'));
     const notes = [];
     if (D.nickel.includes(nm)) notes.push(T('it hosts a nickel-processing estate, whose furnaces are very bright', 'di sini ada kawasan pengolahan nikel yang tungkunya sangat terang'));
@@ -1022,6 +1062,7 @@
     $('cv-share').onclick = () => { const u = location.href; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toolMsg(T('Link copied. It opens this exact view.', 'Link tersalin. Link ini membuka tampilan yang sama.'))).catch(() => window.prompt(T('Copy this link:', 'Salin link ini:'), u)); };
     $('cv-csv').onclick = csv;
     $('cv-png').onclick = png;
+    scPanZoom();
     $('cv-scatter').addEventListener('pointermove', scHover);
     ['cv-map', 'cv-map2'].forEach(id => { $(id).addEventListener('pointermove', mapHover); $(id).addEventListener('pointerleave', mapLeave); });
     root.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);

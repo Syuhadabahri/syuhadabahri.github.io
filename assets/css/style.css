@@ -844,3 +844,6 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-map .cv-ring { animation: cvRing 1.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes cvRing { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .cv-map .cv-ring { animation: none; } }
+#cv-scatter { position: relative; touch-action: pan-y; }
+#cv-scatter.pz-on svg { touch-action: none; }
+#cv-scatter .cv-pz { left: auto; right: 22px; bottom: 56px; }
