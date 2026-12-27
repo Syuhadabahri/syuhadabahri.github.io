@@ -26,7 +26,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <figcaption><span class="l-en">Yearly night lights at full resolution (about 460 m): 2013 left of the line, 2025 right of it. Drag the orange handle to compare, zoom in to see towns and industrial parks, and click a district to analyse it below. Yearly value = median of the 12 monthly images, so cloudy months do not dim it.</span><span class="l-id">Cahaya malam tahunan dalam resolusi penuh (sekitar 460 m): 2013 di kiri garis, 2025 di kanannya. Geser tombol oranye untuk membandingkan, perbesar peta untuk melihat kota dan kawasan industri, dan klik kabupaten untuk menganalisisnya di bawah. Nilai tahunan = nilai tengah dari 12 citra bulanan, jadi bulan berawan tidak membuatnya redup.</span></figcaption>
 </figure>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=3" defer></script>
+<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=4" defer></script>
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
 
