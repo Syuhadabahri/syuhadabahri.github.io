@@ -438,13 +438,44 @@
     });
     let over = '';
     if (cmp >= 0) over += `<path d="${D.paths[cmp]}" fill="none" stroke="${CMP_COL}" stroke-width="2.2" vector-effect="non-scaling-stroke" pointer-events="none"/>`;
-    el.innerHTML = `<svg viewBox="${viewBox()}" role="img">${back}${front}${over}</svg>`;
+    const base = viewBox(); if (el._base !== base) { el._base = base; el._vb = null; }
+    el.innerHTML = `<svg viewBox="${el._vb ? el._vb.join(' ') : base}" role="img">${back}${front}${over}</svg>` +
+      `<div class="cv-pz"><button type="button" data-pz="in" aria-label="Zoom in">+</button><button type="button" data-pz="out" aria-label="Zoom out">−</button><button type="button" data-pz="reset" title="${T('Reset view', 'Kembalikan tampilan')}">⟲</button></div>`;
     const cnt = { HH: 0, LL: 0, HL: 0, LH: 0, ns: 0 }; if (L.bi) cnt.none = 0; L.list.forEach(o => cnt[o.q]++);
     const lab = lisaLabels(L);
     legEl.innerHTML = Object.keys(cnt).map(q => `<span><i style="background:${LISA_COL[q]}"></i>${lab[q]} (${cnt[q]})</span>`).join('') + `<span>· ${cutTxt(L)}</span>` +
       (dist >= 0 ? (bySea ? `<span><i style="background:transparent;border:1.5px dashed #5fd4d0"></i>${T(`${D.names[dist]} has no land border: nearest districts across the sea`, `${D.names[dist]} tidak berbatasan darat: kabupaten terdekat lewat laut`)}</span>`
         : `<span><i style="background:transparent;border:1.5px solid #5fd4d0"></i>${T(`bordering ${D.names[dist]}`, `berbatasan langsung dengan ${D.names[dist]}`)} (${land.length})</span>`) : '') +
       (cmp >= 0 ? `<span><i style="background:transparent;border:2px solid ${CMP_COL}"></i>${D.names[cmp]}</span>` : '');
+  }
+
+  // ---------- pan and zoom for the step maps (drag, wheel after a first click, pinch, + / − buttons) ----------
+  function panZoom(el) {
+    const svg = () => el.querySelector('svg');
+    const cur = () => el._vb || el._base.split(' ').map(Number);
+    const set = vb => { const b = el._base.split(' ').map(Number), minW = b[2] / 40;
+      let [x, y, w, h] = vb; if (w > b[2]) { const k = b[2] / w; w *= k; h *= k; } if (w < minW) { const k = minW / w; w *= k; h *= k; }
+      x = Math.min(Math.max(x, b[0] - w * 0.5), b[0] + b[2] - w * 0.5); y = Math.min(Math.max(y, b[1] - h * 0.5), b[1] + b[3] - h * 0.5);
+      el._vb = [x, y, w, h]; svg().setAttribute('viewBox', el._vb.join(' ')); };
+    const toSvg = (cx, cy) => { const r = svg().getBoundingClientRect(), [x, y, w, h] = cur(), s = Math.max(w / r.width, h / r.height);
+      return [x + (cx - r.left - (r.width - w / s) / 2) * s, y + (cy - r.top - (r.height - h / s) / 2) * s, s]; };
+    const zoomAt = (f, cx, cy) => { const [x, y, w, h] = cur(); const [px, py] = cx == null ? [x + w / 2, y + h / 2] : toSvg(cx, cy); set([px - (px - x) / f, py - (py - y) / f, w / f, h / f]); };
+    el.addEventListener('click', e => { const b = e.target.closest('[data-pz]'); if (!b) { el._wheel = true; el.classList.add('pz-on'); return; } e.stopPropagation();
+      b.dataset.pz === 'in' ? zoomAt(1.6) : b.dataset.pz === 'out' ? zoomAt(1 / 1.6) : (el._vb = null, svg().setAttribute('viewBox', el._base)); }, true);
+    el.addEventListener('wheel', e => { if (!el._wheel) return; e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+    const pts = new Map(); let start = null, moved = false;
+    el.addEventListener('pointerdown', e => { if (e.target.closest('[data-pz]')) return; pts.set(e.pointerId, [e.clientX, e.clientY]); moved = false;
+      start = { vb: cur(), p: [...pts.values()].map(v => v.slice()) }; });
+    el.addEventListener('pointermove', e => { if (!pts.has(e.pointerId) || !start) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      const p = [...pts.values()], [x, y, w, h] = start.vb, r = svg().getBoundingClientRect(), s = Math.max(w / r.width, h / r.height);
+      if (p.length === 1 && start.p.length === 1) { const dx = p[0][0] - start.p[0][0], dy = p[0][1] - start.p[0][1];
+        if (!moved && Math.hypot(dx, dy) < 6) return; if (!moved) { moved = true; try { el.setPointerCapture(e.pointerId); } catch (x) { } } set([x - dx * s, y - dy * s, w, h]); }
+      else if (p.length === 2 && start.p.length === 2) { moved = true; const d0 = Math.hypot(start.p[0][0] - start.p[1][0], start.p[0][1] - start.p[1][1]), d1 = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]);
+        el._vb = start.vb.slice(); zoomAt(d1 / d0, (p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2); }
+      if (moved) e.preventDefault(); });
+    const end = e => { pts.delete(e.pointerId); if (pts.size) start = { vb: cur(), p: [...pts.values()].map(v => v.slice()) }; else start = null; };
+    el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    el.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
   }
 
   // ---------- districts that share a border with the selected one ----------
@@ -877,6 +908,7 @@
     root.addEventListener('click', e => { const b = e.target.closest('[data-src-pick]'); if (!b) return; if ($('cv-data').value === b.dataset.srcPick || (b.dataset.srcPick === 'all' && $('cv-data').value === 'dry')) return; useData(b.dataset.srcPick === 'all' && $('cv-dry').checked ? 'dry' : b.dataset.srcPick); run(); });
     ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
     if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
+    ['cv-map', 'cv-map2'].forEach(id => panZoom($(id)));
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
     const doCmp = () => { const f = resolve($('cv-cq').value); if (f && f.t === 'd' && f.i !== dist) { $('cv-cmsg').textContent = ''; setCmp(f.i); } else $('cv-cmsg').textContent = f && f.t === 'p' ? T('Pick a district, not a province.', 'Pilih kabupaten, bukan provinsi.') : f && f.i === dist ? T('That is the same district.', 'Itu kabupaten yang sama.') : T('District not found.', 'Kabupaten tidak ditemukan.'); };
     $('cv-cgo').onclick = doCmp;
@@ -890,7 +922,7 @@
     root.addEventListener('pointerdown', e => { lastPT = e.pointerType || 'mouse'; }, true);
     addEventListener('scroll', () => { if (lastPT === 'touch' && !$('cv-stip').hidden) { $('cv-stip').hidden = true; armed = -1; } }, { passive: true });
     const tapGate = (i, e, show) => { if (lastPT !== 'touch') return true; show(e); if (i < 0) { armed = -1; return false; } if (armed !== i) { armed = i; return false; } armed = -1; return true; };
-    root.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (!z) return; zoomK = z.dataset.zoom; drawMap($('cv-map'), $('cv-maplegend'), LU); drawMap($('cv-map2'), $('cv-maplegend2'), LB); zoomUI(); });
+    root.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (!z) return; zoomK = z.dataset.zoom; ['cv-map', 'cv-map2'].forEach(id => { $(id)._vb = null; }); drawMap($('cv-map'), $('cv-maplegend'), LU); drawMap($('cv-map2'), $('cv-maplegend2'), LB); zoomUI(); });
     $('cv-year').addEventListener('input', e => { stopPlay(); tYear = +e.target.value; scatter(); });
     $('cv-play').onclick = play;
     root.addEventListener('click', e => { const b = e.target.closest('[data-try]'); if (!b) return; const f = resolve(b.dataset.try); if (f && f.t !== 'many') setFocus(f); });
