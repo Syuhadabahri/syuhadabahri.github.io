@@ -89,7 +89,9 @@
       o.half = o.lam > 0 ? Math.log(2) / o.lam : NaN;
       o.lo = o.beta - 1.96 * o.se; o.hi = o.beta + 1.96 * o.se;
     }
-    o.sig = ys.map((y, t) => sd(idx.filter(i => S[i][t] > 0).map(i => Math.log(S[i][t] / D.area[i]))));
+    // sigma on a fixed set of districts (light above zero in every year), so districts dropping in and out of zero do not move it
+    const bal = idx.filter(i => S[i].every(v => v > 0)); o.sigN = bal.length; o.sigAll = idx.length;
+    o.sig = ys.map((y, t) => sd(bal.map(i => Math.log(S[i][t] / D.area[i]))));
     o.gin = ys.map((y, t) => gini(idx.map(i => S[i][t])));
     o.series = ys.map((y, t) => idx.reduce((s, i) => s + S[i][t], 0));
     const bases = rows.map(r => r.a).sort((a, b) => a - b), q25 = bases[Math.floor(n * 0.25)];
@@ -211,6 +213,7 @@
     const X = i => l + (W - l - r) * i / (ys.length - 1), Y = x => t + (H - t - bt) * (y1 - x) / (y1 - y0);
     const a = ys.indexOf(ctx.st.y0), b = ys.indexOf(ctx.st.y1);
     let s = opt.mark ? `<line x1="${X(ys.indexOf(opt.mark))}" x2="${X(ys.indexOf(opt.mark))}" y1="${t}" y2="${H - bt}" stroke="${MARK_COL}" stroke-width="1.4" stroke-dasharray="4 3"/><text x="${X(ys.indexOf(opt.mark)) + 4}" y="${t + 10}" class="cv-ax" fill="${MARK_COL}">${opt.markLabel || opt.mark}</text>` : `<rect x="${X(a)}" y="${t}" width="${X(b) - X(a)}" height="${H - t - bt}" fill="rgba(95,212,208,.07)"/>`;
+    if (noInd() && ys.includes(2012) && !opt.mark) { const xs = (X(ys.indexOf(2011)) + X(ys.indexOf(2012))) / 2; s += `<line x1="${xs}" x2="${xs}" y1="${t}" y2="${H - bt}" stroke="#7d93a2" stroke-width="1" stroke-dasharray="2 3"/><text x="${xs - 3}" y="${t + 9}" text-anchor="end" class="cv-ax cv-ax-s">DMSP</text><text x="${xs + 3}" y="${t + 9}" class="cv-ax cv-ax-s">VIIRS</text>`; }
     if (idxMode) {
       const nice = []; for (let e = -2; e <= 6; e++) [1, 2, 5].forEach(m => nice.push(m * 10 ** e));
       let tk = nice.filter(t => Math.log10(t) >= y0 && Math.log10(t) <= y1);
@@ -568,7 +571,7 @@
       ['sl', q => q.x >= mx && q.g <= mg, T('Slowing down', 'Melambat'), T('started bright, grew slowly', 'awalnya terang, tumbuh lambat'), '#9cc9ea', (p, q) => p.g - q.g]];
     const where = dist >= 0 ? groups.find(g => { const q = rows.find(z => z.i === dist); return q && g[1](q); }) : null;
     $('cv-quad').innerHTML = groups.map(([k, f, name, sub, col, srt]) => { const m = rows.filter(f).sort(srt), sh = Math.round(100 * m.length / n);
-      return `<div class="cv-q${where && where[0] === k ? ' on' : ''}" style="--qc:${col}"><b>${name}</b><span class="cv-q-sub">${sub}</span><span class="cv-q-n">${m.length} <small>${T('districts', 'kabupaten')} · ${sh}%</small></span>` +
+      return `<div class="cv-qd${where && where[0] === k ? ' on' : ''}" style="--qc:${col}"><b>${name}</b><span class="cv-q-sub">${sub}</span><span class="cv-q-n">${m.length} <small>${T('districts', 'kabupaten')} · ${sh}%</small></span>` +
         `<span class="cv-q-ex">${m.slice(0, 5).map(q => `<button type="button" class="cv-q-i${q.i === dist ? ' is-on' : q.i === cmp ? ' is-cmp' : ''}" data-i="${q.i}">${D.names[q.i]}</button>`).join('')}</span>` +
         (where && where[0] === k ? `<span class="cv-q-me">${T(`${D.names[dist]} is here`, `${D.names[dist]} ada di sini`)}</span>` : '') + `</div>`; }).join('');
     // strip: every district sorted by growth; selected and comparator marked
@@ -617,7 +620,7 @@
         [T('Per year', 'Per tahun'), gp(A.q.g), gp(P.g), `${gp(mgP)} ${T('(median)', '(median)')}`]
       ];
       box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${cmpP} <small>(${T('province total', 'total provinsi')})</small></th><th>Indonesia</th></tr>${rowsP.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
-        `<p class="cv-note">${T(`${faP ? D.names[dist] : cmpP} grew faster, by ${fmt(Math.abs(A.q.g - P.g) * 100, 1)} log points a year. The province is counted as one unit: all its districts' light added together.`, `${faP ? D.names[dist] : cmpP} tumbuh lebih cepat, selisih ${fmt(Math.abs(A.q.g - P.g) * 100, 1)} poin log per tahun. Provinsi dihitung sebagai satu kesatuan: cahaya semua kabupatennya dijumlahkan.`)}</p>`;
+        `<p class="cv-note">${T(`${faP ? D.names[dist] : cmpP} grew faster: ${pct(Math.exp(Math.max(A.q.g, P.g)) - 1, 1)} against ${pct(Math.exp(Math.min(A.q.g, P.g)) - 1, 1)} a year. The province is counted as one unit: all its districts' light added together.`, `${faP ? D.names[dist] : cmpP} tumbuh lebih cepat: ${pct(Math.exp(Math.max(A.q.g, P.g)) - 1, 1)} dibanding ${pct(Math.exp(Math.min(A.q.g, P.g)) - 1, 1)} per tahun. Provinsi dihitung sebagai satu kesatuan: cahaya semua kabupatennya dijumlahkan.`)}</p>`;
       chart(); return;
     }
     const B = dm(cmp);
@@ -636,7 +639,7 @@
     ].filter(r => !(noInd() && r[0] === T('Industrial heat', 'Panas industri')));
     const fa = A.q.g >= B.q.g, gap = Math.abs(A.q.g - B.q.g);
     box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${D.names[cmp]}</th><th>Indonesia</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
-      `<p class="cv-note">${T(`${fa ? D.names[dist] : D.names[cmp]} grew faster, by ${fmt(gap * 100, 1)} log points a year.`, `${fa ? D.names[dist] : D.names[cmp]} tumbuh lebih cepat, selisih ${fmt(gap * 100, 1)} poin log per tahun.`)} ${T('The comparison district is outlined in pink on the maps and the chart.', 'Kabupaten pembanding diberi garis merah muda di peta dan grafik.')}</p>`;
+      `<p class="cv-note">${T(`${fa ? D.names[dist] : D.names[cmp]} grew faster: ${pct(Math.exp(Math.max(A.q.g, B.q.g)) - 1, 1)} against ${pct(Math.exp(Math.min(A.q.g, B.q.g)) - 1, 1)} a year.`, `${fa ? D.names[dist] : D.names[cmp]} tumbuh lebih cepat: ${pct(Math.exp(Math.max(A.q.g, B.q.g)) - 1, 1)} dibanding ${pct(Math.exp(Math.min(A.q.g, B.q.g)) - 1, 1)} per tahun.`)} ${T('The comparison district is outlined in pink on the maps and charts; the chosen one in white.', 'Kabupaten pembanding diberi garis merah muda di peta dan grafik; kabupaten pilihan berwarna putih.')}</p>`;
     chart();
   }
   function setCmp(i, p) {

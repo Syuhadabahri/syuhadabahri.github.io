@@ -125,8 +125,11 @@ def gini(v):
     return ((2 * np.arange(1, k + 1) - k - 1) @ v) / (k * v.sum())
 
 area = meta.set_index("name")["area_km2"]
+# sigma uses a fixed set of districts: light above zero in every year, so districts moving in and out of zero do not move it
+bal = [i for i in ids if (light.loc[i, years] > 0).all()]
+print(f"sigma sample: {len(bal)} of {len(ids)} districts")
 by_year = pd.DataFrame({
-    "sigma": [np.std(np.log(light.loc[ids, yr][light.loc[ids, yr] > 0] / area[ids][light.loc[ids, yr] > 0]), ddof=1) for yr in years],
+    "sigma": [np.std(np.log(light.loc[bal, yr] / area[bal]), ddof=1) for yr in years],
     "gini": [gini(light.loc[ids, yr]) for yr in years],
 }, index=years)
 print(by_year.round(3))

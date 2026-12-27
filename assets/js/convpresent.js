@@ -35,7 +35,7 @@
     k = n;
     const s = slides[k];
     let target;
-    if (s.tab) { const b = document.querySelector(`.cv-tabs [data-tab="${s.tab}"]`); b.click(); target = document.querySelector('.cv-nowline'); }
+    if (s.tab) { const b = document.querySelector(`.cv-tabs [data-tab="${s.tab}"]`); b.click(); target = document.querySelector(`[data-panel="${s.tab}"]`) || document.querySelector('.cv-nowline'); }
     else target = s.el();
     requestAnimationFrame(() => scrollTo({ top: target.getBoundingClientRect().top + scrollY - 12, behavior: 'smooth' }));
     label();
