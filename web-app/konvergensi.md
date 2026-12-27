@@ -66,9 +66,9 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   </details>
 </section>
 
-<details class="cv-settings"><summary><span class="l-en">Settings: period, islands, data</span><span class="l-id">Pengaturan: periode, pulau, data</span></summary>
+<details class="cv-settings"><summary><span class="l-en">Settings: period, islands, dry season</span><span class="l-id">Pengaturan: periode, pulau, musim kemarau</span></summary>
 <div class="cv-controls">
-  <label><span class="l-en">Data</span><span class="l-id">Data</span>
+  <label hidden><span class="l-en">Data</span><span class="l-id">Data</span>
     <select id="cv-data">
       <option value="all" data-en="VIIRS 2012–2025, all months, cloudy months filled" data-id="VIIRS 2012–2025, semua bulan, bulan berawan diisi">VIIRS 2012–2025, all months, cloudy months filled</option>
       <option value="dry" data-en="VIIRS 2012–2025, dry season only (May–Sep), raw" data-id="VIIRS 2012–2025, hanya kemarau (Mei–Sep), mentah">VIIRS 2012–2025, dry season only (May–Sep), raw</option>
@@ -76,6 +76,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     </select></label>
   <label><span class="l-en">Start</span><span class="l-id">Awal</span> <select id="cv-start"></select></label>
   <label><span class="l-en">End</span><span class="l-id">Akhir</span> <select id="cv-end"></select></label>
+  <label class="cv-check" id="cv-dry-l"><input type="checkbox" id="cv-dry"> <span class="l-en">VIIRS: dry season only (May–Sep), no cloud filling</span><span class="l-id">VIIRS: hanya musim kemarau (Mei–Sep), tanpa pengisian bulan berawan</span></label>
   <label class="cv-check"><input type="checkbox" id="cv-avg" checked> <span class="l-en">Average two years at each end</span><span class="l-id">Rata-rata dua tahun di tiap ujung</span></label>
   <label class="cv-check"><input type="checkbox" id="cv-nickel"> <span class="l-en">Leave out the 5 nickel districts</span><span class="l-id">Keluarkan 5 kabupaten nikel</span></label>
 </div>
@@ -276,5 +277,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=18" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=19" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=1" defer></script>

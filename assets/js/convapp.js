@@ -822,6 +822,7 @@
       lisaKey = '';
     }
     root.querySelectorAll('[data-src-pick]').forEach(b => b.classList.toggle('on', isLong === (b.dataset.srcPick === 'long')));
+    if (v !== 'long') $('cv-dry').checked = v === 'dry'; $('cv-dry').disabled = isLong; $('cv-dry-l').classList.toggle('is-off', isLong);
     try { const u = new URL(location.href); if (isLong) u.searchParams.set('d', 'long'); else u.searchParams.delete('d'); history.replaceState(null, '', u); } catch (e) { }
   }
   function srcNote() {
@@ -868,7 +869,8 @@
     };
     ['cv-start', 'cv-end', 'cv-avg', 'cv-nickel', 'cv-k', 'cv-lisa', 'cv-p'].forEach(id => $(id).onchange = run);
     $('cv-data').onchange = () => { useData($('cv-data').value); run(); };
-    root.addEventListener('click', e => { const b = e.target.closest('[data-src-pick]'); if (!b) return; if ($('cv-data').value === b.dataset.srcPick || (b.dataset.srcPick === 'all' && $('cv-data').value === 'dry')) return; useData(b.dataset.srcPick); run(); });
+    $('cv-dry').onchange = () => { if ($('cv-data').value === 'long') return; useData($('cv-dry').checked ? 'dry' : 'all'); run(); };
+    root.addEventListener('click', e => { const b = e.target.closest('[data-src-pick]'); if (!b) return; if ($('cv-data').value === b.dataset.srcPick || (b.dataset.srcPick === 'all' && $('cv-data').value === 'dry')) return; useData(b.dataset.srcPick === 'all' && $('cv-dry').checked ? 'dry' : b.dataset.srcPick); run(); });
     ['cv-top', 'cv-bot'].forEach(id => $(id).addEventListener('click', pick));
     if ($('cv-nbtab')) $('cv-nbtab').addEventListener('click', pick);
     ['cv-map', 'cv-map2'].forEach(id => $(id).addEventListener('click', e => { const el = e.target.closest('path[data-i]'); if (!tapGate(el ? +el.dataset.i : -1, e, mapHover)) return; mapLeave(); pick(e); }));
