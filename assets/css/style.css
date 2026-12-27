@@ -808,3 +808,4 @@ ul.cv-limits li { margin: 6px 0; }
 .cv-swipe::after { content: "⇆"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 36px; height: 36px; border-radius: 50%; background: #f4a259; color: #07131f; font: 700 18px/36px system-ui, sans-serif; text-align: center; }
 .cv-swipe::before { content: ""; position: absolute; top: 0; bottom: 0; left: -14px; width: 30px; }
 .cv-heromap .leaflet-tooltip { font: .82rem/1.35 Inter, system-ui, sans-serif; }
+.cv-heromap.leaflet-container img, .cv-heromap.leaflet-container canvas { max-width: none !important; }
