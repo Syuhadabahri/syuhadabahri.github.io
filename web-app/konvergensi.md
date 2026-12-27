@@ -43,6 +43,11 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <button type="button" class="cv-chip on" data-src-pick="all">VIIRS <small>2012–2025</small></button>
   <button type="button" class="cv-chip" data-src-pick="long">VIIRS + DMSP <small>1992–2025</small></button>
 </div>
+<div class="cv-src cv-long-only" role="group" aria-label="Period">
+  <span class="cv-src-l"><span class="l-en">Period</span><span class="l-id">Periode</span></span>
+  <button type="button" class="cv-chip" data-per="1992-2025"><span class="l-en">Whole series</span><span class="l-id">Seluruh seri</span> <small>1992–2025</small></button>
+  <button type="button" class="cv-chip" data-per="1992-2011"><span class="l-en">DMSP only</span><span class="l-id">DMSP saja</span> <small>1992–2011</small></button>
+</div>
 <div class="cv-focus">
   <label class="cv-q"><span class="l-en">Find a place</span><span class="l-id">Cari wilayah</span>
     <input id="cv-q" list="cv-list" autocomplete="off" placeholder="Kendal, Sorong, Papua Barat Daya…"></label>
@@ -129,6 +134,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
         <option value="growth" data-en="Growth" data-id="Pertumbuhan">Growth</option>
         <option value="level" data-en="Final light density" data-id="Kepadatan cahaya akhir">Final light density</option>
       </select></label>
+    <details class="cv-adv"><summary><span class="l-en">Advanced settings</span><span class="l-id">Pengaturan lanjutan</span></summary><div class="cv-adv-in">
     <label><span class="l-en">Neighbours for clusters</span><span class="l-id">Tetangga untuk klaster</span>
       <select id="cv-k"><option>4</option><option selected>5</option><option>6</option><option>8</option></select></label>
     <label><span class="l-en">Significance</span><span class="l-id">Signifikansi</span>
@@ -137,6 +143,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
         <option value="0.01">p &lt; 0.01</option>
         <option value="fdr" data-en="FDR 5% (multiple tests)" data-id="FDR 5% (uji berganda)">FDR 5% (multiple tests)</option>
       </select></label>
+    </div></details>
   </div>
   <div class="cv-zoom"></div>
   <div id="cv-map" class="cv-map"></div>
@@ -167,12 +174,12 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <section class="cv-panel cv-card" data-panel="gap" role="tabpanel" hidden>
   <h3><span class="l-en">3 · Is the gap narrowing?</span><span class="l-id">3 · Apakah jaraknya menyempit?</span></h3>
   <div class="cv-twocol">
-  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Dim districts can grow faster and the gap can still stay wide. Here we measure the gap directly, year by year. The Gini runs from 0 (light spread equally across districts) to 1 (all light in one district). Sigma is the spread of light per km². Lines that fall mean districts are becoming more alike (sigma convergence). The table below splits districts into four equal groups by light per km² at the start and at the end, and shows how many moved between groups.</span><span class="l-id">Kabupaten yang redup bisa tumbuh lebih cepat, tapi jaraknya tetap lebar. Di sini jaraknya diukur langsung, tahun demi tahun. Gini bernilai 0 (cahaya tersebar merata di semua kabupaten) sampai 1 (semua cahaya di satu kabupaten). Sigma adalah sebaran cahaya per km². Garis yang turun berarti kabupaten makin mirip (konvergensi sigma). Tabel di bawahnya membagi kabupaten menjadi empat kelompok sama besar menurut cahaya per km² di awal dan di akhir, lalu menunjukkan berapa yang berpindah kelompok.</span></p></div>
+  <div class="cv-explain"><b><span class="l-en">What this step shows</span><span class="l-id">Apa yang dijelaskan bagian ini</span></b><p><span class="l-en">Dim districts can grow faster and the gap can still stay wide. Here we measure the gap directly, year by year. The Gini runs from 0 (every district equally bright per km²) to 1 (all light in one district). Sigma is the spread of light per km². Lines that fall mean districts are becoming more alike (sigma convergence). The table below splits districts into four equal groups by light per km² at the start and at the end, and shows how many moved between groups.</span><span class="l-id">Kabupaten yang redup bisa tumbuh lebih cepat, tapi jaraknya tetap lebar. Di sini jaraknya diukur langsung, tahun demi tahun. Gini bernilai 0 (semua kabupaten sama terang per km²) sampai 1 (semua cahaya di satu kabupaten). Sigma adalah sebaran cahaya per km². Garis yang turun berarti kabupaten makin mirip (konvergensi sigma). Tabel di bawahnya membagi kabupaten menjadi empat kelompok sama besar menurut cahaya per km² di awal dan di akhir, lalu menunjukkan berapa yang berpindah kelompok.</span></p></div>
   <div class="cv-find" id="cv-find-gap"></div>
   </div>
   <div class="cv-grid2">
     <div>
-      <h4><span class="l-en">Gini of total light</span><span class="l-id">Gini total cahaya</span></h4>
+      <h4><span class="l-en">Gini of light density (per km²)</span><span class="l-id">Gini kepadatan cahaya (per km²)</span></h4>
       <div id="cv-gini"></div>
     </div>
     <div>
@@ -258,7 +265,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 - **VIIRS + DMSP (1992–2025):** the same dataset reaches back to 1992 by converting the older DMSP-OLS satellite images into VIIRS-like values with a neural network trained on 2013, then calibrating them to VIIRS for 2012–2013. The app uses the dataset's own district panel (mean of the monthly district sums each year) for 1992–2024, and the 2025 rasters summed with the same method, scaled to the panel. Before 2012 the light is a reconstruction from a coarser sensor that saturates in city centres, so treat early years and the 2011–2012 join with care. Industrial heat starts in 2012, so the industry step is hidden for this series.
 - **Why the default start is 2013:** the dataset's authors convert older DMSP data into VIIRS-like values and use real VIIRS data from 2012 on (Cheng et al., 2026, *ESSD* 18:3449). VIIRS began observing around April 2012, so early-2012 values are likely not original VIIRS observations, and some districts (highland Papua) show 2012 values far above every later year. With a 2012 start beta is weaker (−0.0121 vs −0.0140) but still clearly below zero; you can still choose 2012.
 - **Beta:** least-squares slope of annual log growth in light density on initial log density, with heteroskedasticity-robust (HC1) standard errors. Speed λ = −ln(1 + βT)/T and half-life = ln 2 / λ.
-- **Sigma and Gini:** standard deviation of log light per km² (over the districts with light above zero in every year, so the set stays the same), and the Gini coefficient of total light, across the selected districts each year.
+- **Sigma and Gini:** standard deviation of log light per km² (over the districts with light above zero in every year, so the set stays the same), and the Gini coefficient of light per km² (so a district's size does not count as inequality), across the selected districts each year.
 - **Moran's I and LISA:** each district's 4–8 nearest neighbours (by map centroid), row-standardised. Global p-value from 999 permutations; local clusters from 9,999 conditional permutations, shown at p < 0.05, p < 0.01, or a 5% false discovery rate (Benjamini–Hochberg), which allows for running one test per district.
 - **Bivariate LISA (VIIRS mode only):** a district's change in industrial heat detections (log of 1 + detections a year, end period minus start period; NASA FIRMS VIIRS static sources) against the average light growth of its neighbours. Only districts with industrial heat in the start or end period are tested; the rest are shown as not tested. "More heat, neighbours not brightening" marks industry whose growth has not shown up in the surrounding districts' light.
 - **Limits:** light is a proxy, not GDP. Smelters, gas flares and fires are very bright; farming is not. Results are descriptive and say nothing about causes. A short write-up is in [Where Indonesia's night lights spread]({{ '/articles/2026/where-indonesias-night-lights-spread/' | relative_url }}).
@@ -270,7 +277,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 - **VIIRS + DMSP (1992–2025):** dataset yang sama menjangkau sampai 1992 dengan mengubah citra satelit DMSP-OLS yang lebih tua menjadi nilai mirip VIIRS memakai jaringan saraf yang dilatih pada 2013, lalu dikalibrasi ke VIIRS untuk 2012–2013. Aplikasi ini memakai panel kabupaten dari dataset itu sendiri (rata-rata jumlah cahaya bulanan tiap tahun) untuk 1992–2024, dan raster 2025 yang dijumlahkan dengan cara sama lalu disesuaikan ke panel. Sebelum 2012 cahayanya adalah rekonstruksi dari sensor yang lebih kasar dan jenuh di pusat kota, jadi baca tahun-tahun awal dan sambungan 2011–2012 dengan hati-hati. Data panas industri baru mulai 2012, jadi tahap industri disembunyikan untuk seri ini.
 - **Kenapa tahun awal bawaan 2013:** pembuat dataset mengubah data DMSP lama menjadi nilai mirip VIIRS dan memakai data VIIRS asli mulai 2012 (Cheng et al., 2026, *ESSD* 18:3449). VIIRS mulai memotret sekitar April 2012, jadi nilai awal 2012 kemungkinan bukan pengamatan VIIRS asli, dan beberapa kabupaten (pegunungan Papua) punya nilai 2012 yang jauh di atas semua tahun sesudahnya. Kalau mulai dari 2012, beta lebih lemah (−0,0121 vs −0,0140) tapi tetap jelas di bawah nol; 2012 tetap bisa dipilih.
 - **Beta:** kemiringan kuadrat terkecil dari pertumbuhan log kepadatan cahaya per tahun terhadap log kepadatan awal, dengan galat baku yang tahan heteroskedastisitas (HC1). Kecepatan λ = −ln(1 + βT)/T dan waktu paruh = ln 2 / λ.
-- **Sigma dan Gini:** simpangan baku log cahaya per km² (dihitung pada kabupaten yang cahayanya di atas nol setiap tahun, supaya kelompoknya tetap sama), dan koefisien Gini total cahaya, di antara kabupaten yang dipilih pada tiap tahun.
+- **Sigma dan Gini:** simpangan baku log cahaya per km² (dihitung pada kabupaten yang cahayanya di atas nol setiap tahun, supaya kelompoknya tetap sama), dan koefisien Gini cahaya per km² (supaya luas kabupaten tidak terhitung sebagai ketimpangan), di antara kabupaten yang dipilih pada tiap tahun.
 - **Moran's I dan LISA:** 4–8 tetangga terdekat tiap kabupaten (berdasarkan titik tengah di peta), distandardisasi per baris. Nilai p global dari 999 permutasi; klaster lokal dari 9.999 permutasi bersyarat, ditampilkan pada p < 0,05, p < 0,01, atau false discovery rate 5% (Benjamini–Hochberg), yang memperhitungkan bahwa ada satu uji per kabupaten.
 - **LISA bivariat (hanya mode VIIRS):** perubahan deteksi panas industri di suatu kabupaten (log dari 1 + deteksi per tahun, periode akhir dikurangi periode awal; sumber statis NASA FIRMS VIIRS) dibandingkan dengan rata-rata pertumbuhan cahaya tetangganya. Hanya kabupaten yang punya panas industri di periode awal atau akhir yang diuji; sisanya ditandai tidak diuji. "Panas naik, tetangga tidak ikut terang" menandai industri yang pertumbuhannya belum terlihat di cahaya kabupaten sekitarnya.
 - **Batasan:** cahaya adalah proksi, bukan PDRB. Smelter, pembakaran gas, dan kebakaran tampak sangat terang; pertanian tidak. Hasilnya deskriptif dan tidak menjelaskan sebab. Tulisan singkatnya ada di [Ke mana cahaya malam Indonesia menyebar]({{ '/articles/2026/penyebaran-cahaya-malam-indonesia/' | relative_url }}).
@@ -291,5 +298,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=30" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=31" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=3" defer></script>

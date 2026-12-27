@@ -2,7 +2,7 @@
 # # Night-light convergence in Indonesia, 514 districts, 2012–2025
 # Python version of the web app at https://syuhadabahri.github.io/web-app/konvergensi/
 #
-# It reproduces every number in the app: beta and sigma convergence, the Gini of total light,
+# It reproduces every number in the app: beta and sigma convergence, the Gini of light density,
 # global Moran's I and local LISA clusters. Change the settings in the next cell and run all cells
 # (Runtime → Run all). Only numpy, pandas and matplotlib are needed.
 #
@@ -130,12 +130,12 @@ bal = [i for i in ids if (light.loc[i, years] > 0).all()]
 print(f"sigma sample: {len(bal)} of {len(ids)} districts")
 by_year = pd.DataFrame({
     "sigma": [np.std(np.log(light.loc[bal, yr] / area[bal]), ddof=1) for yr in years],
-    "gini": [gini(light.loc[ids, yr]) for yr in years],
+    "gini": [gini(light.loc[ids, yr] / area[ids]) for yr in years],  # light per km²
 }, index=years)
 print(by_year.round(3))
 
 fig, axes = plt.subplots(1, 2, figsize=(11, 3.6))
-for ax, col, title in zip(axes, ["gini", "sigma"], ["Gini of total light", "Sigma: SD of log light density"]):
+for ax, col, title in zip(axes, ["gini", "sigma"], ["Gini of light density (per km²)", "Sigma: SD of log light density"]):
     ax.plot(by_year.index, by_year[col], marker="o", color="#f4a259")
     ax.axvspan(START, END, color="#5fd4d0", alpha=.08)
     ax.set_title(title)
