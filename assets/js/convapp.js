@@ -62,6 +62,7 @@
   }
 
   // ---------- statistics for a set of districts ----------
+  const HEAT0 = 2012; // first year of FIRMS VIIRS heat detections; earlier start years compare heat from here
   function stats(idx, st) {
     const S = D[st.data], ys = D.years, yi = y => ys.indexOf(y);
     const per = (row, y, dir) => st.two ? (row[yi(y)] + row[yi(y + dir)]) / 2 : row[yi(y)];
@@ -70,7 +71,7 @@
       const a = per(S[i], st.y0, +1), b = per(S[i], st.y1, -1);
       if (!(a > 0 && b > 0)) { dropped.push(i); return; }
       const d0 = Math.log(a / D.area[i]), d1 = Math.log(b / D.area[i]);
-      const h0 = per(D.heat[i], st.y0, +1), h1 = per(D.heat[i], st.y1, -1);
+      const h0 = per(D.heat[i], Math.max(st.y0, HEAT0), +1), h1 = per(D.heat[i], st.y1, -1);
       rows.push({ i, a, b, x: d0, d1, g: (d1 - d0) / st.span, h0, h1, dh: Math.log1p(h1) - Math.log1p(h0) });
     });
     const n = rows.length, o = { idx, rows, n, dropped, st };
@@ -828,8 +829,8 @@
   function srcNote() {
     if ($('cv-data').value !== 'long') return '';
     const y0 = +$('cv-start').value;
-    return T(`Long series: until 2011 the light comes from the older DMSP satellites, converted by the dataset's authors to look like VIIRS; from 2012 it is VIIRS. Read the earliest years and the join around 2012 with care.${y0 < 2012 ? ' Industrial heat data start in 2012, so step 4 has nothing to test for this start year.' : ''}`,
-      `Seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua, yang diubah pembuat dataset agar mirip VIIRS; mulai 2012 dari VIIRS. Baca tahun-tahun paling awal dan sambungan sekitar 2012 dengan hati-hati.${y0 < 2012 ? ' Data panas industri baru ada mulai 2012, jadi tahap 4 tidak punya bahan uji untuk tahun awal ini.' : ''}`);
+    return T(`Long series: until 2011 the light comes from the older DMSP satellites, converted by the dataset's authors to look like VIIRS; from 2012 it is VIIRS. Read the earliest years and the join around 2012 with care.${y0 < 2012 ? ' Industrial heat data start in 2012, so step 4 compares heat from 2012 (not ' + y0 + ') to the end year.' : ''}`,
+      `Seri panjang: sampai 2011 cahayanya dari satelit DMSP yang lebih tua, yang diubah pembuat dataset agar mirip VIIRS; mulai 2012 dari VIIRS. Baca tahun-tahun paling awal dan sambungan sekitar 2012 dengan hati-hati.${y0 < 2012 ? ' Data panas industri baru ada mulai 2012, jadi tahap 4 membandingkan panas dari 2012 (bukan ' + y0 + ') sampai tahun akhir.' : ''}`);
   }
   function run() {
     if (+$('cv-end').value - +$('cv-start').value < ($('cv-avg').checked ? 3 : 1)) {
