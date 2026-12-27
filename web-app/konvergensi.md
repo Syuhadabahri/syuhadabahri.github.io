@@ -16,6 +16,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
     <button type="button" class="cv-chip" data-hl="street"><span class="l-en">Street map + night lights</span><span class="l-id">Peta biasa + cahaya malam</span></button>
     <button type="button" class="cv-chip" data-hl="sat"><span class="l-en">Satellite photo + night lights</span><span class="l-id">Citra satelit + cahaya malam</span></button>
     <label class="cv-hl-opt"><input type="checkbox" id="cv-hl-lines" checked> <span class="l-en">District borders</span><span class="l-id">Batas kabupaten</span></label>
+    <button type="button" class="cv-chip cv-present-btn" id="cv-present" title="Full screen; arrow keys or a clicker move through the steps"><span class="l-en">▶ Presentation mode</span><span class="l-id">▶ Mode presentasi</span></button>
     <label class="cv-hl-opt" hidden><span class="l-en">Light strength</span><span class="l-id">Kekuatan cahaya</span> <input type="range" id="cv-hl-op" min="0.2" max="1" step="0.05" value="0.9"></label>
   </div>
   <div class="cv-hero-box cv-heromap is-dark" id="cv-heromap" data-base="{{ '/assets/tiles/ntl/' | relative_url }}" data-lines="{{ '/assets/data/kabupaten-batas.geojson' | relative_url }}">
@@ -25,7 +26,7 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
   <figcaption><span class="l-en">Yearly night lights at full resolution (about 460 m): 2013 left of the line, 2025 right of it. Drag the orange handle to compare, zoom in to see towns and industrial parks, and click a district to analyse it below. Yearly value = median of the 12 monthly images, so cloudy months do not dim it.</span><span class="l-id">Cahaya malam tahunan dalam resolusi penuh (sekitar 460 m): 2013 di kiri garis, 2025 di kanannya. Geser tombol oranye untuk membandingkan, perbesar peta untuk melihat kota dan kawasan industri, dan klik kabupaten untuk menganalisisnya di bawah. Nilai tahunan = nilai tengah dari 12 citra bulanan, jadi bulan berawan tidak membuatnya redup.</span></figcaption>
 </figure>
 <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=1" defer></script>
+<script src="{{ '/assets/js/convhero.js' | relative_url }}?v=3" defer></script>
 
 <div id="conv-app" class="cv" data-src="{{ '/assets/data/conv-data.json' | relative_url }}?v=7">
 
@@ -267,4 +268,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=15" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=16" defer></script>
+<script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=1" defer></script>
