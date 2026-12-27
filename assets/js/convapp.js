@@ -192,7 +192,7 @@
           [T('Industrial heat', 'Panas industri'), q.h0 + q.h1 > 0 ? `${fmt(q.h0, 0)} → ${fmt(q.h1, 0)}` : T('none', 'tidak ada'), q.h0 + q.h1 > 0 ? (ob && !ob.none ? lisaLabels(LB)[ob.q] : T('detections a year', 'deteksi per tahun')) : T('no smelters or flares detected', 'tidak terdeteksi smelter atau flare'), 'dheat']
         ];
         $('cv-scope').textContent = `${D.names[dist]}, ${D.prov[dist]} · ${r.st.two ? `${r.st.y0}–${r.st.y0 + 1} → ${r.st.y1 - 1}–${r.st.y1}` : `${r.st.y0} → ${r.st.y1}`}`;
-        $('cv-kpis').innerHTML = ct.map(c => kpiCard(c)).join('');
+        $('cv-kpis').innerHTML = ct.filter(c => !(noInd() && c[3] === 'dheat')).map(c => kpiCard(c)).join('');
         return;
       }
     }
@@ -601,7 +601,7 @@
       [T('Versus the convergence line', 'Dibanding garis konvergensi'), pts(A.dl), pts(B.dl), '0'],
       [T('Growth cluster', 'Klaster pertumbuhan'), cl(A), cl(B), '–'],
       [T('Industrial heat', 'Panas industri'), A.q.h0 + A.q.h1 > 0 ? `${fmt(A.q.h0, 0)} → ${fmt(A.q.h1, 0)}` : '–', B.q.h0 + B.q.h1 > 0 ? `${fmt(B.q.h0, 0)} → ${fmt(B.q.h1, 0)}` : '–', '–']
-    ];
+    ].filter(r => !(noInd() && r[0] === T('Industrial heat', 'Panas industri')));
     const fa = A.q.g >= B.q.g, gap = Math.abs(A.q.g - B.q.g);
     box.innerHTML = `<table class="cv-table cv-cmp-table"><tr><th></th><th>${D.names[dist]}</th><th><i class="cv-cmpdot"></i>${D.names[cmp]}</th><th>Indonesia</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="cv-dim">${r[3]}</td></tr>`).join('')}</table>` +
       `<p class="cv-note">${T(`${fa ? D.names[dist] : D.names[cmp]} grew faster, by ${fmt(gap * 100, 1)} log points a year.`, `${fa ? D.names[dist] : D.names[cmp]} tumbuh lebih cepat, selisih ${fmt(gap * 100, 1)} poin log per tahun.`)} ${T('The comparison district is outlined in pink on the maps and the chart.', 'Kabupaten pembanding diberi garis merah muda di peta dan grafik.')}</p>`;
