@@ -214,7 +214,7 @@
       while (tk.length > 5) tk = tk.filter((t, j) => j % 2 === 0);
       tk.forEach(t => { const val = Math.log10(t); s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(t, t < 1 ? 1 : 0)}</text>`; });
     } else for (let k = 0; k <= 3; k++) { const val = y0 + (y1 - y0) * k / 3; s += `<line x1="${l}" x2="${W - r}" y1="${Y(val)}" y2="${Y(val)}" class="cv-grid"/><text x="${l - 6}" y="${Y(val) + 4}" text-anchor="end" class="cv-ax">${fmt(val, 2)}</text>`; }
-    ys.forEach((y, i) => { if (y % 2 === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" class="cv-ax">${y}</text>`; });
+    const ystep = ys.length > 16 ? 4 : 2; ys.forEach((y, i) => { if (y % ystep === 0) s += `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" class="cv-ax">${y}</text>`; });
     series.forEach(se => {
       const pts = se.vals.map((x, i) => isFinite(x) ? `${X(i).toFixed(1)},${Y(x).toFixed(1)}` : null).filter(Boolean).join(' ');
       s += `<polyline fill="none" stroke="${se.color}" stroke-width="${se.w || 2.2}" ${se.dash ? 'stroke-dasharray="5 4"' : ''} opacity="${se.op || 1}" points="${pts}"/>`;
@@ -344,7 +344,7 @@
     s += `<line x1="${l}" x2="${W - r}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7d93a2" stroke-dasharray="3 4"/>`;
     s += `<polygon points="${R.map((o, k) => `${X(k)},${Y(o.hi)}`).join(' ')} ${R.map((o, k) => `${X(k)},${Y(o.lo)}`).reverse().join(' ')}" fill="rgba(244,162,89,.18)"/>`;
     s += `<polyline fill="none" stroke="#f4a259" stroke-width="2.2" points="${R.map((o, k) => `${X(k)},${Y(o.beta)}`).join(' ')}"/>`;
-    R.forEach((o, k) => { s += `<circle cx="${X(k)}" cy="${Y(o.beta)}" r="3.2" fill="#f4a259"><title>${o.a}–${o.b}: beta ${fmt(o.beta, 4)} (95% ${fmt(o.lo, 4)} … ${fmt(o.hi, 4)})</title></circle>`; if (k % (R.length > 8 ? 2 : 1) === 0) s += `<text x="${X(k)}" y="${H - 12}" text-anchor="middle" class="cv-ax">’${String(o.a).slice(2)}–${String(o.b).slice(2)}</text>`; });
+    R.forEach((o, k) => { s += `<circle cx="${X(k)}" cy="${Y(o.beta)}" r="3.2" fill="#f4a259"><title>${o.a}–${o.b}: beta ${fmt(o.beta, 4)} (95% ${fmt(o.lo, 4)} … ${fmt(o.hi, 4)})</title></circle>`; if (k % Math.max(1, Math.ceil(R.length / 8)) === 0) s += `<text x="${X(k)}" y="${H - 12}" text-anchor="middle" class="cv-ax">’${String(o.a).slice(2)}–${String(o.b).slice(2)}</text>`; });
     el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="rolling beta">${s}</svg><div class="cv-legend"><span><i style="background:#f4a259"></i>beta</span><span><i style="background:rgba(244,162,89,.35)"></i>${T('95% interval', 'interval 95%')}</span></div>`;
     $('cv-roll-cap').textContent = rollText();
   }
