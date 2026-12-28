@@ -38,7 +38,9 @@ const left = d => { const n = new Date(); return Math.round((d - new Date(n.getF
 const dueTxt = x => { const d = due(x); if (!d) return x.deadline && !/^(Belum|Tidak)/.test(x.deadline) ? x.deadline : ''; const n = left(d); return (/pertengahan/i.test(x.deadline) ? 'pertengahan ' : d.getDate() + ' ') + BL[d.getMonth()] + (n < 0 ? ', sudah lewat' : n === 0 ? ', hari ini' : n < 15 ? `, ${n} hari lagi` : ''); };
 const when = t => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} ${BL[d.getMonth()]} ${String(d.getHours()).padStart(2, '0')}.${String(d.getMinutes()).padStart(2, '0')}`; };
 const upds = x => (Array.isArray(x.updates) ? x.updates : []).filter(u => u && (u.text || u.title)).sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
-const pending = () => ({ tasks: D.human.filter(x => state(x)[0] !== 'dead' && pendTask(x)), items: D.items.filter(pendItem), ltsteps: D.ltsteps.filter(pendTask), kuliah: D.kuliah.filter(pendTask), spesial: D.spesial.filter(pendTask) });
+/* perintah untuk Luna yang belum ikut paket mana pun */
+const cmdBaru = p => (p.status || 'menunggu') === 'menunggu' && !p.queuedAt;
+const pending = () => ({ tasks: D.human.filter(x => state(x)[0] !== 'dead' && pendTask(x)), items: D.items.filter(pendItem), ltsteps: D.ltsteps.filter(pendTask), kuliah: D.kuliah.filter(pendTask), spesial: D.spesial.filter(pendTask), perintah: D.perintah.filter(cmdBaru) });
 const pendN = () => Object.values(pending()).reduce((s, a) => s + a.length, 0);
 const REQ = { tasks: 'human', items: 'items', ltsteps: 'ltsteps', kuliah: 'kuliah', spesial: 'spesial' }, REQK = { tasks: 'short', items: 'short', ltsteps: 'long', kuliah: 'study', spesial: 'special' };
 const waiting = () => lastReq && lastReq.status === 'menunggu';
@@ -186,7 +188,7 @@ function draw() {
   for (let y = WH + 14, n = 0; y < t - oy + 60; y += 24, n++) for (let x = (n % 2) * 21; x < WW + 40; x += 42) g.drawImage(n % 3 ? pineA : pineB, x - 25, y - 73);
   const up = calm ? 0 : Math.round(Math.sin(T * 4) * 2);
   const note = (a, y) => { if (!a.walk) g.drawImage(bang, Math.round(a.x) - 6, Math.round(a.y) - y + up); };
-  if (ready && !who && !pan) { if (fresh() || jawab().length || lunaN()) note(A.luna, 72); if (baraN()) note(A.coach, 68); if (today().some(m => m.kind === 'quran' && !did(m))) g.drawImage(bang, 96, 128 + up); }
+  if (ready && !who && !pan) { if (fresh() || jawab().length || lunaN()) note(A.luna, 72); if (baraN()) note(A.coach, 68); if (quranTagih()) g.drawImage(bang, 96, 128 + up); }
   KEYS.forEach(k => { const a = A[DESK[k].who]; if (busy(k) && a.seated) g.drawImage(bubble[calm ? 3 : Math.floor(T * 3) % 4], Math.round(a.x) + 8, Math.round(a.y) - 60); });
   smoke.forEach(s => { g.globalAlpha = Math.min(1, (6 - s.a) / 2); g.fillStyle = s.c; const q = Math.floor(s.a * 3) % 2; g.fillRect(Math.round(s.x), Math.round(s.y), q ? 2 : 3, q ? 3 : 2); }); g.globalAlpha = 1;
   if (!calm) for (let i = 0; i < 4; i++) { const x = Math.round(150 + i * 105 + Math.sin(T * .5 + i * 2) * 42), y = Math.round(180 + i * 38 % 130 + Math.sin(T * 1.1 + i) * 22), o = Math.floor(T * 9 + i) % 2; g.fillStyle = INK; g.fillRect(x, y, 1, 3); g.fillStyle = ['#ffb02e', '#ffffff', '#ff8fb0', '#8fd8ff'][i]; g.fillRect(x - (o ? 2 : 3), y, o ? 2 : 3, 2); g.fillRect(x + 1, y, o ? 2 : 3, 2); }
@@ -217,7 +219,9 @@ function topTasks() {
 const seen = () => { try { return localStorage.getItem('kantor-req') || ''; } catch (e) { return ''; } };
 const fresh = () => lastReq && lastReq.status === 'diproses' && seen() !== lastReq.id;
 const reqTasks = r => Object.entries(REQ).flatMap(([f, c]) => (r[f] || []).map(id => ({ k: REQK[f], c, x: D[c].find(y => y.id === id) }))).filter(o => o.x);
-const quranLeft = () => { const m = today().find(m => m.kind === 'quran' && !did(m)); return m ? ` Jangan lupa baca Al-Qur'an ${batasTxt(m)}.` : ''; };
+/* Al-Qur'an baru ditagih setelah Magrib */
+const quranTagih = () => today().find(m => m.kind === 'quran' && !did(m) && !(m.batas && new Date() < magrib(m)));
+const quranLeft = () => { const m = quranTagih(); return m ? ` Jangan lupa baca Al-Qur'an ${batasTxt(m)}.` : ''; };
 function report() {
   if (!ready) return say('luna', 'Sebentar, aku masih mengambil berkasnya.', [{ t: 'Oke', main: 1, f: bye }]);
   if (jawab().length) { const p = jawab()[0], j = String(p.reply || ''); db.doc('perintah/' + p.id).update({ seen: true }).catch(() => {}); return say('luna', `Perintahmu sudah dikerjakan. ${j.length > 170 ? j.slice(0, 160).replace(/\s+\S*$/, '') + '…' : j}`, [{ t: 'Lihat jawabannya', main: 1, f: perintah }, { t: 'Tugas terdekat', f: report }, { t: 'Nanti', f: bye }], 'happy'); }
@@ -226,7 +230,7 @@ function report() {
     return say('luna', `${hello()}, Bahri. Paket ${when(r.createdAt)} sudah selesai diproses tim.` + (L.length ? ' Ini yang bisa kamu periksa.' : '') + quranLeft(), [...L.map(o => ({ t: o.x.title, small: DESK[o.k].s, task: 1, f: () => detail(o.k, o.c, o.x.id) })), { t: 'Lanjut ke tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }], 'happy');
   }
   const n = pendN(), dec = D.items.filter(i => NEED.includes(i.status)), L = topTasks();
-  const head = waiting() ? 'Tim sedang mengerjakan paketmu. Sambil menunggu, ini tugas yang paling dekat.' : L.length ? `${hello()}, Bahri. Ini ${L.length} tugas yang paling dekat dari semua daftar.` : `${hello()}, Bahri. ${window.NYAMBUNG() ? 'Tidak ada tugas mendesak hari ini.' : 'Akunmu belum tersambung, jadi daftar tugasnya masih kosong.'}`, qr = today().find(m => m.kind === 'quran' && !did(m)), ing = quranLeft();
+  const head = waiting() ? 'Tim sedang mengerjakan paketmu. Sambil menunggu, ini tugas yang paling dekat.' : L.length ? `${hello()}, Bahri. Ini ${L.length} tugas yang paling dekat dari semua daftar.` : `${hello()}, Bahri. ${window.NYAMBUNG() ? 'Tidak ada tugas mendesak hari ini.' : 'Akunmu belum tersambung, jadi daftar tugasnya masih kosong.'}`, qr = quranTagih(), ing = quranLeft();
   say('luna', head + ing, [...L.map(o => ({ t: o.x.title, small: dueTxt(o.x) || DESK[o.k].s, task: 1, f: () => detail(o.k, COL[o.k], o.x.id) })), dec.length && { t: `${dec.length} usulan menunggu keputusan`, f: () => openList('short') }, n && !waiting() && { t: `Proceed (${n})`, main: 1, f: proceed }, qr && { t: "Baca Al-Qur'an", f: quran }, lunaN() > (qr ? 1 : 0) && { t: `Misi harian (${lunaN()})`, f: () => missions() }, { t: 'Beri perintah', f: perintah }, { t: 'Laporan bulanan', f: () => laporan() }, { t: 'Nanti dulu', f: bye }]);
 }
 
@@ -251,7 +255,7 @@ function isya(s, b) {
   let ra = Math.atan2(Math.cos(e) * Math.sin(l), Math.cos(l)) / r / 15, eq = q / 15 - ra; eq -= 24 * Math.round(eq / 24); const dec = Math.asin(Math.sin(e) * Math.sin(l)), H = Math.acos((-Math.sin(b.sudut * r) - Math.sin(b.lat * r) * Math.sin(dec)) / (Math.cos(b.lat * r) * Math.cos(dec))) / r / 15;
   return new Date(Date.UTC(y, m - 1, d) + (12 - b.lng / 15 - eq + H) * 36e5);
 }
-const jam = d => String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'), batas = m => m.batas ? isya(day(), m.batas) : null, late = (m, s) => (m.telat || []).includes(s);
+const jam = d => String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'), batas = m => m.batas ? isya(day(), m.batas) : null, magrib = m => isya(day(), { ...m.batas, sudut: .833 }), late = (m, s) => (m.telat || []).includes(s);
 const batasTxt = m => { const t = batas(m); return t ? `sebelum Isya, ${jam(t)}` : m.jam; };
 const misiN = () => today().filter(m => !did(m)).length, ofBara = m => m.kind === 'gym' || m.kind === 'rawat', baraN = () => today().filter(m => ofBara(m) && !did(m)).length, lunaN = () => today().filter(m => !ofBara(m) && !did(m)).length, gymLeft = () => today().some(m => m.kind === 'gym' && !did(m));
 const setLog = (m, s, on, more) => db.doc('misi/' + m.id).update({ log: [...(m.log || []).filter(d => d !== s), ...(on ? [s] : [])].sort(), ...more });
@@ -675,16 +679,16 @@ function itemBody(id) {
 /* ---------- Proceed ---------- */
 function proceed() {
   if (!db) return say('luna', 'Papan belum tersambung ke akun Claude, jadi paket belum bisa dikirim. Muat ulang halaman ini.', [{ t: 'Oke', main: 1, f: bye }]);
-  const p = pending(), L = Object.entries(p).flatMap(([f, a]) => a.map(x => ({ k: REQK[f], c: REQ[f], x })));
-  if (!L.length) return say('luna', waiting() ? 'Paket terakhir masih dikerjakan tim. Belum ada perubahan baru untuk dikirim.' : 'Paketnya masih kosong. Simpan jawaban, centang tugas, atau putuskan usulan dulu, lalu kembali ke sini.', [{ t: 'Lihat tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }]);
-  say('luna', `Ada ${L.length} perubahan siap dikirim ke tim. Kirim sekarang?`, [...L.slice(0, 4).map(o => ({ t: o.x.title, small: DESK[o.k].s, task: 1, f: () => detail(o.k, o.c, o.x.id) })), { t: 'Kirim ke tim', main: 1, f: () => send(p, L.length) }, { t: 'Belum', f: bye }]);
+  const p = pending(), L = Object.entries(p).flatMap(([f, a]) => a.map(x => f === 'perintah' ? { t: x.text.length > 70 ? x.text.slice(0, 66).trimEnd() + '…' : x.text, small: 'Perintah untuk Luna', f: perintah } : { t: x.title, small: DESK[REQK[f]].s, f: () => detail(REQK[f], REQ[f], x.id) })).reverse();
+  if (!L.length) return say('luna', waiting() ? 'Paket terakhir masih dikerjakan tim. Belum ada perubahan baru untuk dikirim.' : 'Paketnya masih kosong. Simpan jawaban, centang tugas, atau beri aku perintah dulu, lalu kembali ke sini.', [{ t: 'Lihat tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }]);
+  say('luna', `Ada ${L.length} hal siap dikirim ke tim. Kirim sekarang?`, [...L.slice(0, 4).map(o => ({ ...o, task: 1 })), { t: 'Kirim ke tim', main: 1, f: () => send(p, L.length) }, { t: 'Belum', f: bye }]);
 }
 let sending = false;
 async function send(p, n) {
   if (sending) return; sending = true; sendErr = ''; say('luna', 'Paket sedang dikirim ke meja tim…');
   const now = new Date().toISOString(), rid = 'r-' + now.replace(/[^0-9]/g, '').slice(0, 14);
   try {
-    for (const [f, a] of Object.entries(p)) for (const x of a) await db.doc(REQ[f] + '/' + x.id).update({ queuedAt: now });
+    for (const [f, a] of Object.entries(p)) for (const x of a) await db.doc((REQ[f] || f) + '/' + x.id).update({ queuedAt: now });
     await db.doc('requests/' + rid).set({ createdAt: now, status: 'menunggu', count: n, ...Object.fromEntries(Object.entries(p).map(([f, a]) => [f, a.map(x => x.id)])) });
     if (preview) { bye(); setTimeout(() => finishPreview(rid, p), 14000); }
     else if (await notify(rid, n)) say('luna', 'Terkirim, dan tim sudah diberi tahu. Begitu hasilnya masuk, aku lapor.', [{ t: 'Oke', main: 1, f: bye }], 'happy');
@@ -693,7 +697,7 @@ async function send(p, n) {
   sending = false; hud();
 }
 /* hanya di preview: tim aslinya tidak dipanggil, jadi paket ditutup sendiri */
-async function finishPreview(rid, p) { try { const now = new Date().toISOString(); for (const [f, a] of Object.entries(p)) for (const x of a) await db.doc(REQ[f] + '/' + x.id).update({ processedAt: now }); await db.doc('requests/' + rid).update({ status: 'diproses', summary: 'Simulasi preview' }); } catch (e) {} }
+async function finishPreview(rid, p) { try { const now = new Date().toISOString(); for (const [f, a] of Object.entries(p)) for (const x of a) await db.doc((REQ[f] || f) + '/' + x.id).update({ processedAt: now }); await db.doc('requests/' + rid).update({ status: 'diproses', summary: 'Simulasi preview' }); } catch (e) {} }
 let cm = null;
 const notify = (rid, n) => kabari(`Proceed dari meja kerja: paket ${rid} berisi ${n} perubahan. Tolong proses paket ini dan perbarui kartunya.`);
 async function kabari(text) {
@@ -709,10 +713,10 @@ async function kabari(text) {
 /* perintah/<id> { text, at, status: 'menunggu' | 'dikerjakan' | 'selesai', terkirim, reply, links: [{t,u}], doneAt, seen }. Tim menulis status, reply, links, dan doneAt. */
 const jawab = () => D.perintah.filter(p => p.status === 'selesai' && !p.seen).sort((a, b) => String(b.doneAt || b.at).localeCompare(String(a.doneAt || a.at)));
 let pmsg = '', kirim1 = false;
-function perintah() { pmsg = ''; panel('perintah', 'Perintah untuk Luna', 'Luna meneruskan ke tim dan melapor kalau sudah selesai', 'luna', perintahBody); jawab().forEach(p => db.doc('perintah/' + p.id).update({ seen: true }).catch(() => {})); }
+function perintah() { pmsg = ''; panel('perintah', 'Perintah untuk Luna', 'Kirim ke tim lewat Proceed. Luna melapor kalau sudah selesai', 'luna', perintahBody); jawab().forEach(p => db.doc('perintah/' + p.id).update({ seen: true }).catch(() => {})); }
 async function kirimPerintah(id, text) {
   const ok = !preview && await kabari(`Perintah untuk Luna dari Bahri's World (perintah/${id}): ${text}`); await db.doc('perintah/' + id).update({ terkirim: ok });
-  pmsg = ok ? 'Terkirim. Luna melapor kalau sudah selesai.' : preview ? 'Tersimpan. Ini preview, jadi tim tidak dipanggil.' : 'Tersimpan, tapi tim belum bisa diberi tahu. Tekan Kirim lagi, atau ketik perintah luna di chat Claude.';
+  pmsg = ok ? 'Terkirim. Luna melapor kalau sudah selesai.' : preview ? 'Tersimpan. Ini preview, jadi tim tidak dipanggil.' : 'Tersimpan. Tekan Proceed supaya masuk paket untuk tim.';
 }
 function perintahBody() {
   const t = h('textarea', { id: 'cmd', rows: 4, maxLength: 1500, placeholder: 'Contoh: Susun jadwalku besok, atau cari 3 lowongan magang yang cocok' }), L = D.perintah.slice().sort((a, b) => String(b.at).localeCompare(String(a.at))); t.value = drafts.cmd || ''; t.oninput = () => { drafts.cmd = t.value; window.claude?.hot?.snapshot?.(() => ({ drafts })); };
@@ -720,7 +724,7 @@ function perintahBody() {
   const baru = jalan(async () => { const x = t.value.trim(); if (!x) { pmsg = 'Tulis perintahnya dulu.'; return; } const now = new Date().toISOString(), id = 'p-' + now.replace(/[^0-9]/g, '').slice(0, 17); await db.doc('perintah/' + id).set({ text: x, at: now, status: 'menunggu', terkirim: false }); delete drafts.cmd; window.claude?.hot?.snapshot?.(() => ({ drafts })); await kirimPerintah(id, x); });
   const ST2 = { menunggu: ['Menunggu', 'w'], dikerjakan: ['Sedang dikerjakan', 'q'], selesai: ['Selesai', 'green'] };
   return h('div', { cls: 'detail' }, h('label', { for: 'cmd' }, 'Apa yang perlu dikerjakan?'), t, h('div', { cls: 'row' }, h('button', { cls: 'btn main', type: 'button', disabled: kirim1 || !db, on: baru }, 'Kirim perintah')), h('p', { cls: 'msg', role: 'status' }, pmsg), L.length > 0 && h('h3', null, 'Perintah sebelumnya'),
-    ...L.map(p => h('div', { cls: 'cmd' }, h('p', { cls: 'pre' }, p.text), h('div', { cls: 'chips' }, chip(...(ST2[p.status] || ST2.menunggu)), chip(when(p.at))), p.reply && h('div', { cls: 'jwb' }, h('p', { cls: 'pre' }, p.reply), files(p.links)), h('div', { cls: 'row' }, p.status === 'menunggu' && !p.terkirim && !kirim1 && h('button', { cls: 'btn', type: 'button', on: jalan(() => kirimPerintah(p.id, p.text)) }, 'Kirim lagi'), p.status === 'selesai' && h('button', { cls: 'btn', type: 'button', on: () => db.doc('perintah/' + p.id).delete().catch(() => {}) }, 'Hapus')))));
+    ...L.map(p => h('div', { cls: 'cmd' }, h('p', { cls: 'pre' }, p.text), h('div', { cls: 'chips' }, chip(...(cmdBaru(p) && !p.terkirim ? ['Belum di-Proceed', 'q'] : ST2[p.status] || ST2.menunggu)), chip(when(p.at))), p.reply && h('div', { cls: 'jwb' }, h('p', { cls: 'pre' }, p.reply), files(p.links)), h('div', { cls: 'row' }, cmdBaru(p) && !p.terkirim && !kirim1 && h('button', { cls: 'btn', type: 'button', on: proceed }, 'Proceed'), p.status === 'selesai' && h('button', { cls: 'btn', type: 'button', on: () => db.doc('perintah/' + p.id).delete().catch(() => {}) }, 'Hapus')))));
 }
 /* saat status paket berubah jadi diproses, pemegang daftar bersorak lalu mengantar berkas ke Luna */
 function onRequest(r) {
@@ -791,7 +795,7 @@ const boot = d => { if (d && d.drafts) drafts = d.drafts; };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data);
 hud(); signs(); requestAnimationFrame(loop);
 
-window.MK = { perintah, panel, refresh, shut, bye, say, h, gym, perawatan, missions, uang, quran, report, NAMES, terbuka: () => !$('panel').hidden ? 'panel' : who ? 'dialog' : '' };
+window.MK = { perintah, panel, refresh, shut, bye, say, h, gym, perawatan, missions, uang, quran, report, NAMES, magrib: () => { const m = misiQ(); return m && m.batas ? magrib(m) : null; }, terbuka: () => !$('panel').hidden ? 'panel' : who ? 'dialog' : '' };
 (async () => {
   const slow = setTimeout(() => { if (!ready) $('note').textContent = 'Bahri\'s World belum termuat. Muat ulang halaman ini.'; }, 10000);
   db = await window.claude?.use?.('db');

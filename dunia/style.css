@@ -82,9 +82,10 @@ dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:4px 10px}dt{color:
 .sign:hover,.sign.on{background:var(--gold);color:var(--ink)}
 .sign u{text-decoration:none;background:#fff;color:var(--ink);padding:0 7px}
 .sm{display:none}
-#gaya{position:absolute;right:12px;top:12px;min-height:44px;padding:6px 16px;background:var(--ink);color:#fff;font-weight:700}
+/* pilihan gaya disembunyikan sementara (permintaan Bahri, 29 Des 2026) */
+#gaya{display:none;position:absolute;right:12px;top:12px;min-height:44px;padding:6px 16px;background:var(--ink);color:#fff;font-weight:700}
 #gaya:hover{background:#4a3a55}
-#perintah{position:absolute;right:92px;top:12px;min-height:44px;padding:6px 16px;background:#7a2458;color:#fff;font-weight:700;box-shadow:0 0 0 3px var(--ink)}#perintah:hover{background:#983070}
+#perintah{position:absolute;right:12px;top:12px;min-height:44px;padding:6px 16px;background:#7a2458;color:#fff;font-weight:700;box-shadow:0 0 0 3px var(--ink)}#perintah:hover{background:#983070}
 /* tikar Al-Qur'an adalah tombolnya. Di layar sempit tikar ada di luar pandangan awal, jadi simbol kitabnya juga ada di pojok kiri atas */
 .tikar{position:absolute;left:0;top:0;pointer-events:auto;padding:0}.tikar:hover{box-shadow:0 0 0 3px var(--gold)}
 #kitab{display:none;position:absolute;left:12px;top:12px;width:60px;height:52px;padding:0;place-items:center;background:#b9344d;box-shadow:inset 0 0 0 3px #f4cf77,0 0 0 3px var(--ink)}#kitab canvas{width:51px;height:42px}
