@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src https://lytquoeplsrrlmulnyhy.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Bahri&#39;s World</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="huruf.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="quran.css">
+<link rel="stylesheet" href="web.css">
+</head>
+<body>
+<main>
+  <section id="stage" aria-label="Bahri's World">
+    <canvas id="world" aria-hidden="true"></canvas>
+    <div id="signs"></div>
+    <p id="note">Memuat Bahri's World…</p>
+    <button id="gaya" type="button">Gaya</button>
+    <button id="perintah" type="button">Perintah</button>
+    <button id="kitab" type="button" aria-label="Al-Qur'an"></button>
+    <div id="dialog" role="dialog" aria-label="Percakapan" hidden>
+      <canvas id="face" width="104" height="112" aria-hidden="true"></canvas>
+      <div class="box"><h2 id="who"></h2><p id="line"></p><div id="opts"></div></div>
+    </div>
+    <div id="panel" role="dialog" aria-labelledby="ptitle" hidden>
+      <header><canvas id="phead" width="40" height="36" aria-hidden="true"></canvas><div><h2 id="ptitle"></h2><p id="psub"></p></div><button id="back" class="btn" type="button">Kembali</button><button id="close" class="x" type="button">Tutup</button></header>
+      <div id="pbody"></div>
+    </div>
+  </section>
+  <nav id="hud" aria-label="Menu utama">
+    <div class="sky"><canvas id="sky" width="96" height="34" aria-hidden="true"></canvas><time id="clock"></time></div>
+    <div class="bars">
+      <button class="bar" id="misi" type="button"><span>Misi</span><i><em id="mbar"></em></i><span id="mnum"></span></button>
+      <p id="last"></p>
+    </div>
+    <div class="slots" id="slots"></div>
+  </nav>
+</main>
+<script src="art.js"></script>
+<script src="world.js"></script>
+<script src="quran.js"></script>
+<script src="web-db.js"></script>
+<script src="app.js"></script>
+<script src="web.js"></script>
+</body>
+</html>

@@ -85,6 +85,10 @@ defaults:
       type: posts
     values:
       layout: post
+  - scope:
+      path: dunia
+    values:
+      sitemap: false
 
 exclude:
   - supabase

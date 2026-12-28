@@ -1,0 +1,7 @@
+#pintu{position:fixed;inset:0;z-index:99;display:grid;place-items:center;padding:16px;background:#1c1626;overflow:auto}
+#pintu form{width:min(400px,100%);display:grid;gap:8px;padding:22px;background:var(--paper);box-shadow:0 0 0 4px #e0a24e}
+#pintu h1{margin:0;font:400 36px/1.1 var(--pix)}#pintu p{margin:0}#pintu label{font-weight:700;margin-top:6px}
+#pintu input,.akun input{display:block;width:100%;min-height:48px;padding:8px 12px;font:inherit}
+#pintu .msg{min-height:1.5em;color:#8c1d33}#pintu .btn{text-align:center}
+#ingat{position:absolute;right:12px;top:64px;min-height:44px;padding:6px 16px;background:#7a2458;color:#fff;font-weight:700}
+#pbody .row{display:flex;flex-wrap:wrap;gap:8px}
