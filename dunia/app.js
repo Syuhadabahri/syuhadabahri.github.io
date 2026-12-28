@@ -44,6 +44,8 @@ const pending = () => ({ tasks: D.human.filter(x => state(x)[0] !== 'dead' && pe
 const pendN = () => Object.values(pending()).reduce((s, a) => s + a.length, 0);
 const REQ = { tasks: 'human', items: 'items', ltsteps: 'ltsteps', kuliah: 'kuliah', spesial: 'spesial' }, REQK = { tasks: 'short', items: 'short', ltsteps: 'long', kuliah: 'study', spesial: 'special' };
 const waiting = () => lastReq && lastReq.status === 'menunggu';
+/* di aplikasi dan web, server yang memanggil tim; kalau gagal ia menulis gagalPanggil */
+const GAGAL = 'Paketmu aman di antrean, tapi tim belum berhasil dipanggil. Ketik proceed di chat Claude supaya langsung dikerjakan, ya.', gagal = () => waiting() && lastReq.gagalPanggil;
 const busy = k => !!waiting() && Object.keys(REQK).some(f => REQK[f] === k && (lastReq[f] || []).length);
 
 /* ---------- Dunia ---------- */
@@ -230,7 +232,7 @@ function report() {
     return say('luna', `${hello()}, Bahri. Paket ${when(r.createdAt)} sudah selesai diproses tim.` + (L.length ? ' Ini yang bisa kamu periksa.' : '') + quranLeft(), [...L.map(o => ({ t: o.x.title, small: DESK[o.k].s, task: 1, f: () => detail(o.k, o.c, o.x.id) })), { t: 'Lanjut ke tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }], 'happy');
   }
   const n = pendN(), dec = D.items.filter(i => NEED.includes(i.status)), L = topTasks();
-  const head = waiting() ? 'Tim sedang mengerjakan paketmu. Sambil menunggu, ini tugas yang paling dekat.' : L.length ? `${hello()}, Bahri. Ini ${L.length} tugas yang paling dekat dari semua daftar.` : `${hello()}, Bahri. ${window.NYAMBUNG() ? 'Tidak ada tugas mendesak hari ini.' : 'Akunmu belum tersambung, jadi daftar tugasnya masih kosong.'}`, qr = quranTagih(), ing = quranLeft();
+  const head = gagal() ? GAGAL : waiting() ? 'Tim sedang mengerjakan paketmu. Sambil menunggu, ini tugas yang paling dekat.' : L.length ? `${hello()}, Bahri. Ini ${L.length} tugas yang paling dekat dari semua daftar.` : `${hello()}, Bahri. ${window.NYAMBUNG() ? 'Tidak ada tugas mendesak hari ini.' : 'Akunmu belum tersambung, jadi daftar tugasnya masih kosong.'}`, qr = quranTagih(), ing = quranLeft();
   say('luna', head + ing, [...L.map(o => ({ t: o.x.title, small: dueTxt(o.x) || DESK[o.k].s, task: 1, f: () => detail(o.k, COL[o.k], o.x.id) })), dec.length && { t: `${dec.length} usulan menunggu keputusan`, f: () => openList('short') }, n && !waiting() && { t: `Proceed (${n})`, main: 1, f: proceed }, qr && { t: "Baca Al-Qur'an", f: quran }, lunaN() > (qr ? 1 : 0) && { t: `Misi harian (${lunaN()})`, f: () => missions() }, { t: 'Beri perintah', f: perintah }, { t: 'Laporan bulanan', f: () => laporan() }, { t: 'Nanti dulu', f: bye }]);
 }
 
@@ -680,7 +682,7 @@ function itemBody(id) {
 function proceed() {
   if (!db) return say('luna', 'Papan belum tersambung ke akun Claude, jadi paket belum bisa dikirim. Muat ulang halaman ini.', [{ t: 'Oke', main: 1, f: bye }]);
   const p = pending(), L = Object.entries(p).flatMap(([f, a]) => a.map(x => f === 'perintah' ? { t: x.text.length > 70 ? x.text.slice(0, 66).trimEnd() + '…' : x.text, small: 'Perintah untuk Luna', f: perintah } : { t: x.title, small: DESK[REQK[f]].s, f: () => detail(REQK[f], REQ[f], x.id) })).reverse();
-  if (!L.length) return say('luna', waiting() ? 'Paket terakhir masih dikerjakan tim. Belum ada perubahan baru untuk dikirim.' : 'Paketnya masih kosong. Simpan jawaban, centang tugas, atau beri aku perintah dulu, lalu kembali ke sini.', [{ t: 'Lihat tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }]);
+  if (!L.length) return say('luna', gagal() ? GAGAL : waiting() ? 'Paket terakhir masih dikerjakan tim. Belum ada perubahan baru untuk dikirim.' : 'Paketnya masih kosong. Simpan jawaban, centang tugas, atau beri aku perintah dulu, lalu kembali ke sini.', [{ t: 'Lihat tugas terdekat', main: 1, f: report }, { t: 'Nanti', f: bye }]);
   say('luna', `Ada ${L.length} hal siap dikirim ke tim. Kirim sekarang?`, [...L.slice(0, 4).map(o => ({ ...o, task: 1 })), { t: 'Kirim ke tim', main: 1, f: () => send(p, L.length) }, { t: 'Belum', f: bye }]);
 }
 let sending = false;
@@ -691,6 +693,7 @@ async function send(p, n) {
     for (const [f, a] of Object.entries(p)) for (const x of a) await db.doc((REQ[f] || f) + '/' + x.id).update({ queuedAt: now });
     await db.doc('requests/' + rid).set({ createdAt: now, status: 'menunggu', count: n, ...Object.fromEntries(Object.entries(p).map(([f, a]) => [f, a.map(x => x.id)])) });
     if (preview) { bye(); setTimeout(() => finishPreview(rid, p), 14000); }
+    else if (window.HPDB) say('luna', 'Paket terkirim. Tim dipanggil otomatis begitu paketnya sampai, dan aku lapor saat hasilnya masuk.', [{ t: 'Oke', main: 1, f: bye }], 'happy');
     else if (await notify(rid, n)) say('luna', 'Terkirim, dan tim sudah diberi tahu. Begitu hasilnya masuk, aku lapor.', [{ t: 'Oke', main: 1, f: bye }], 'happy');
     else say('luna', 'Paket sudah masuk antrean, tapi tim belum bisa diberi tahu dari sini. Kirim kata proceed di chat Claude, ya.', [{ t: 'Oke', main: 1, f: bye }]);
   } catch (e) { say('luna', `Paket gagal dikirim (${e && e.message || 'tanpa keterangan'}). Coba lagi, atau ketik proceed di chat.`, [{ t: 'Coba lagi', main: 1, f: proceed }, { t: 'Nanti', f: bye }]); }
