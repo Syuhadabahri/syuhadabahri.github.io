@@ -54,7 +54,8 @@ window.HPDB = (() => {
   window.claude = { use: async n => { await TERBUKA; return n === 'db' ? HPDB.api : null; } };
   const lapis = el('div', { id: 'pintu' }), isi = (judul, ket, kolom, tombol, f, bawah) => {
     const msg = el('p', { className: 'msg' }), b = el('button', { type: 'submit', className: 'btn main', textContent: tombol }), I = kolom.map(([label, o]) => [el('label', { textContent: label, htmlFor: o.id }), el('input', { required: true, ...o })]); msg.setAttribute('role', 'status');
-    const form = el('form', { onsubmit: async e => { e.preventDefault(); if (b.disabled) return; b.disabled = true; msg.textContent = 'Sebentar…'; try { await f(...I.map(x => x[1].value)); } catch (x) { msg.textContent = x.message; if (I.length) I[I.length - 1][1].value = ""; } b.disabled = false; } }, el('h1', { textContent: judul }), el('p', { textContent: ket }), ...I.flat(), msg, b, bawah);
+    const rahasia = I.map(x => x[1]).filter(i => i.type === 'password'), cek = el('input', { type: 'checkbox', id: 'lihat', onchange: () => rahasia.forEach(i => { i.type = cek.checked ? 'text' : 'password'; }) }), lihat = rahasia.length ? el('label', { className: 'lihat', htmlFor: 'lihat' }, cek, 'Tampilkan yang diketik') : null;
+    const form = el('form', { onsubmit: async e => { e.preventDefault(); if (b.disabled) return; b.disabled = true; msg.textContent = 'Sebentar…'; try { await f(...I.map(x => x[1].value)); } catch (x) { msg.textContent = x.message; if (I.length) I[I.length - 1][1].value = ""; } b.disabled = false; } }, el('h1', { textContent: judul }), el('p', { textContent: ket }), ...I.flat(), lihat, msg, b, bawah);
     lapis.replaceChildren(form); I[0]?.[1].focus(); };
   const PIN = { type: 'password', inputMode: 'numeric', maxLength: 6, pattern: '[0-9]{6}', autocomplete: 'off' };
   function login() {

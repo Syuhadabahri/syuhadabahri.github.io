@@ -5,3 +5,4 @@
 #pintu .msg{min-height:1.5em;color:#8c1d33}#pintu .btn{text-align:center}
 #ingat{position:absolute;right:12px;top:64px;min-height:44px;padding:6px 16px;background:#7a2458;color:#fff;font-weight:700}
 #pbody .row{display:flex;flex-wrap:wrap;gap:8px}
+#pintu .lihat{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;margin:0}#pintu .lihat input{width:22px;min-height:22px;height:22px;margin:0}
