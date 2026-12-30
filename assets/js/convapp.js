@@ -620,25 +620,33 @@
     const cl = o => o.ou ? ({ HH: 'Hot spot', LL: 'Cold spot', HL: T('Fast, slow nbrs', 'Cepat, tetangga lambat'), LH: T('Slow, fast nbrs', 'Lambat, tetangga cepat'), ns: T('none', 'tidak ada') })[o.ou.q] : '–';
     const mg = median(c.rows.map(z => z.g));
     // one column per comparator; a province is one unit (its districts' light added), so district-only rows show –
-    const cols = cmps.map((cc, k) => { if (cc.t === 'p') { const P = provAgg(cc.p); return { k, cc, name: cc.p, sub: T('province total', 'total provinsi'), g: P.g, mult: P.mult, prov: '–' }; }
+    // provinces: rank and starting brightness among all provinces, clusters and heat added up over their districts
+    const PV = provList().map(p => { const P = provAgg(p), ids = D.names.map((n, i) => i).filter(i => D.prov[i] === p), ar = ids.reduce((s, i) => s + D.area[i], 0); return { p, g: P.g, x: Math.log(P.a / ar), ids }; }).filter(o => isFinite(o.g) && isFinite(o.x));
+    const pvRank = p => PV.slice().sort((x, y) => y.g - x.g).findIndex(o => o.p === p) + 1, pvPct = p => { const o = PV.find(z => z.p === p); return o ? Math.round(100 * PV.filter(z => z.x < o.x).length / Math.max(PV.length - 1, 1)) : NaN; };
+    const pvClu = p => { const ids = (PV.find(o => o.p === p) || { ids: [] }).ids, n = q => ids.filter(i => { const o = LU.by.get(i); return o && o.q === q; }).length, hh = n('HH'), ll = n('LL');
+      return hh + ll ? [hh ? `${hh} hot spot` : '', ll ? `${ll} cold spot` : ''].filter(Boolean).join(', ') : T('none', 'tidak ada'); };
+    const pvHeat = p => { const ids = (PV.find(o => o.p === p) || { ids: [] }).ids, rs = c.rows.filter(r => ids.includes(r.i)), h0 = rs.reduce((s, r) => s + r.h0, 0), h1 = rs.reduce((s, r) => s + r.h1, 0); return h0 + h1 > 0 ? `${fmt(h0, 0)} → ${fmt(h1, 0)}` : '–'; };
+    const cols = cmps.map((cc, k) => { if (cc.t === 'p') { const P = provAgg(cc.p), nd = D.prov.filter(x => x === cc.p).length;
+        return { k, cc, name: cc.p, sub: T('province total', 'total provinsi'), g: P.g, mult: P.mult, prov: T(`province · ${nd} districts`, `provinsi · ${nd} kab/kota`),
+          P: { rank: T(`${pvRank(cc.p)} / ${PV.length} provinces`, `${pvRank(cc.p)} / ${PV.length} provinsi`), pctl: T(`percentile ${pvPct(cc.p)} of provinces`, `persentil ${pvPct(cc.p)} antar provinsi`), line: '–', clu: pvClu(cc.p), heat: pvHeat(cc.p) } }; }
       const B = dm(cc.i); return B ? { k, cc, name: D.names[cc.i], sub: '', g: B.q.g, mult: B.mult, B, prov: D.prov[cc.i] } : { k, cc, name: D.names[cc.i], sub: T('not in selection', 'di luar pilihan'), g: NaN, mult: NaN, prov: D.prov[cc.i] }; });
-    const dOnly = (f) => cols.map(o => o.B ? f(o.B) : '–');
+    const dOnly = (f, pk) => cols.map(o => o.B ? f(o.B) : o.P && pk ? o.P[pk] : '–');
     const heat = q => q.h0 + q.h1 > 0 ? `${fmt(q.h0, 0)} → ${fmt(q.h1, 0)}` : '–';
     const rows = [
       [T('Province', 'Provinsi'), D.prov[dist], cols.map(o => o.prov), '–'],
       [T('Light growth', 'Pertumbuhan cahaya'), `×${fmt(A.mult, A.mult < 1 ? 2 : 1)}`, cols.map(o => isFinite(o.mult) ? `×${fmt(o.mult, o.mult < 1 ? 2 : 1)}` : '–'), `×${fmt(c.totB / c.totA, 2)} ${T('(total)', '(total)')}`],
       [T('Per year', 'Per tahun'), gp(A.q.g), cols.map(o => gp(o.g)), `${gp(mg)} ${T('(median)', '(median)')}`],
-      [T('Growth rank', 'Peringkat pertumbuhan'), `${A.rank} / ${c.n}`, dOnly(B => `${B.rank} / ${c.n}`), '–'],
-      [T('Starting brightness', 'Terang awal'), T(`percentile ${A.pctl}`, `persentil ${A.pctl}`), dOnly(B => T(`percentile ${B.pctl}`, `persentil ${B.pctl}`)), T('percentile 50', 'persentil 50')],
-      [T('Versus the convergence line', 'Dibanding garis konvergensi'), pts(A.dl), dOnly(B => pts(B.dl)), '0'],
-      [T('Growth cluster', 'Klaster pertumbuhan'), cl(A), dOnly(cl), '–'],
-      ...(noInd() ? [] : [[T('Industrial heat', 'Panas industri'), heat(A.q), dOnly(B => heat(B.q)), '–']])
+      [T('Growth rank', 'Peringkat pertumbuhan'), `${A.rank} / ${c.n}`, dOnly(B => `${B.rank} / ${c.n}`, 'rank'), '–'],
+      [T('Starting brightness', 'Terang awal'), T(`percentile ${A.pctl}`, `persentil ${A.pctl}`), dOnly(B => T(`percentile ${B.pctl}`, `persentil ${B.pctl}`), 'pctl'), T('percentile 50', 'persentil 50')],
+      [T('Versus the convergence line', 'Dibanding garis konvergensi'), pts(A.dl), dOnly(B => pts(B.dl), 'line'), '0'],
+      [T('Growth cluster', 'Klaster pertumbuhan'), cl(A), dOnly(cl, 'clu'), '–'],
+      ...(noInd() ? [] : [[T('Industrial heat', 'Panas industri'), heat(A.q), dOnly(B => heat(B.q), 'heat'), '–']])
     ];
-    const head = `<tr><th></th><th><i class="cv-cmpdot" style="border-color:#fff"></i>${D.names[dist]}</th>${cols.map(o => `<th><i class="cv-cmpdot" style="border-color:${cmpCol(o.k)}"></i>${o.name}${o.sub ? ` <small>(${o.sub})</small>` : ''} <button type="button" class="cv-cx" data-cx="${o.k}" title="${T('Remove', 'Hapus')}" aria-label="${T('Remove', 'Hapus')} ${o.name}">×</button></th>`).join('')}<th>Indonesia</th></tr>`;
+    const head = `<tr><th></th><th><i class="cv-cmpdot" style="border-color:#fff"></i>${D.names[dist]}</th>${cols.map(o => `<th><i class="cv-cmpdot" style="border-color:${cmpCol(o.k)}"></i>${o.name} <button type="button" class="cv-cx" data-cx="${o.k}" title="${T('Remove', 'Hapus')}" aria-label="${T('Remove', 'Hapus')} ${o.name}">×</button>${o.sub ? `<small class="cv-cmp-sub">${o.sub}</small>` : ''}</th>`).join('')}<th>Indonesia</th></tr>`;
     const all = [{ name: D.names[dist], g: A.q.g }, ...cols.filter(o => isFinite(o.g))].sort((x, y) => y.g - x.g);
     const order = all.map((o, r) => `${r + 1}. ${o.name} (${pct(Math.exp(o.g) - 1, 1)})`).join(' · ');
     box.innerHTML = `<div class="cv-scrollx"><table class="cv-table cv-cmp-table">${head}${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td>${r[2].map(v => `<td>${v}</td>`).join('')}<td class="cv-dim">${r[3]}</td></tr>`).join('')}</table></div>` +
-      `<p class="cv-note">${T(`Yearly growth, fastest first: ${order}.`, `Pertumbuhan per tahun, dari yang tercepat: ${order}.`)} ${cmps.some(z => z.t === 'p') ? T('A province is counted as one unit: all its districts\u2019 light added together. ', 'Provinsi dihitung sebagai satu kesatuan: cahaya semua kabupatennya dijumlahkan. ') : ''}${T(`Each comparison has its own colour on the maps and charts; the chosen district is white. Up to ${CMP_MAX} comparisons.`, `Setiap pembanding punya warna sendiri di peta dan grafik; kabupaten pilihan berwarna putih. Maksimal ${CMP_MAX} pembanding.`)}</p>`;
+      `<p class="cv-note">${T(`Yearly growth, fastest first: ${order}.`, `Pertumbuhan per tahun, dari yang tercepat: ${order}.`)} ${cmps.some(z => z.t === 'p') ? T('A province is counted as one unit: all its districts\u2019 light added together; its rank and starting brightness are among the provinces, its clusters and heat are counted over its districts, and the convergence line applies to districts only. ', 'Provinsi dihitung sebagai satu kesatuan: cahaya semua kabupatennya dijumlahkan; peringkat dan terang awalnya dibanding provinsi lain, klaster dan panas industrinya dihitung dari kabupaten di dalamnya, dan garis konvergensi hanya berlaku untuk kabupaten. ') : ''}${T(`Each comparison has its own colour on the maps and charts; the chosen district is white. Up to ${CMP_MAX} comparisons.`, `Setiap pembanding punya warna sendiri di peta dan grafik; kabupaten pilihan berwarna putih. Maksimal ${CMP_MAX} pembanding.`)}</p>`;
     const el = document.createElement('div'); el.className = 'cv-chart cv-cmpchart';
     const h = document.createElement('h4'); h.textContent = T(`Total light, ${c.st.y0} = 100 (log scale)`, `Total cahaya, ${c.st.y0} = 100 (skala log)`);
     box.appendChild(h); box.appendChild(el); lineChart(el, cmpSeries(), 'index', true);
