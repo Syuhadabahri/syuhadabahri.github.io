@@ -114,4 +114,4 @@ piksel (sekitar 1,3 km per piksel di khatulistiwa) dalam proyeksi peta web, deng
 semua bulan. Gambar-gambar itu ditampilkan di atas garis pantai dengan Leaflet. **Peta kabupaten** adalah satu halaman HTML
 mandiri: batas kabupaten disederhanakan menjadi SVG, dan data bulanannya disimpan di dalam halaman itu sendiri.
 
-{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama)." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell)." %}
+{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Tidak perlu Google Drive: notebook mengunduh sendiri datanya dari situs ini dan dari repositori publik (sumber dan lisensi di sel pertama)." note_en="No Google Drive needed: the notebook downloads its data from this site and from public repositories (sources and licences in the first cell)." %}

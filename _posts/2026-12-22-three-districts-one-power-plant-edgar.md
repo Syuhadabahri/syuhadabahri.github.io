@@ -57,7 +57,7 @@ KIK sits in Kaliwungu, at Kendal's eastern edge, right against the Semarang City
 |---|---|---|---|
 | N₂O (to 2025) | +69% | +11% | +20% |
 | SO₂ (to 2022) | −5% | 0% | +5% |
-| Black carbon (to 2022) | −10% | +1% | +11% |
+| Black carbon (to 2022) | −48% | −38% | −15% |
 
 **The data does not support that idea.** Semarang City shows no jump after the park opened; it rises gradually, as before
 2016. The only jump is in Batang, and that is the power plant.
@@ -78,11 +78,16 @@ I cannot confirm this yet, but three explanations fit the data:
 
 ## One oddity: a common jump in 2022
 
-**SO₂ and black carbon rose together in all three districts in 2022:** SO₂ +12% (Batang), +18% (Kendal), +28% (Semarang
-City); black carbon +6%, +9% and +14%. A simultaneous rise in three districts with different economies looks more like a
+**SO₂ and NOₓ rose together in all three districts in 2022:** SO₂ +12% (Batang), +18% (Kendal), +28% (Semarang
+City); NOₓ +6%, +9% and +14%. Black carbon barely moved (+0.4%, +1%, +3%). A simultaneous rise in three districts with different economies looks more like a
 method change in the last year of v8.1 than real activity. Stranger still, Batang's SO₂ rose only 12% in the year a
 2,000 MW coal plant came online. My guess is that the v8.1 air-pollutant series does not yet include the plant, while the
 2026 greenhouse-gas series does.
+
+*Correction, 30 December 2026:* the first version of this note reported black carbon as −10%, +1% and +11% (table) and
++6%, +9% and +14% in 2022. Those numbers were NOₓ: the downloaded file labelled black carbon held the NOₓ series.
+Recomputed from the district EDGAR panels in the public Indonesia514 repository, black carbon fell 48% (Batang), 38%
+(Kendal) and 15% (Semarang City), and rose only 0–3% in 2022. The conclusions do not change.
 
 ## For my research
 
@@ -105,4 +110,4 @@ Python. Monthly emission densities summed by year, turned into an index with 201
 2012–2016 mean. Sector variation is the share of variation in log emissions left after removing district and year
 effects. The Batang plant's operation dates come from Bhimasena Power Indonesia and PLN reporting (August 2022).
 
-{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 10 minutes." %}
+{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Tidak perlu Google Drive: notebook mengunduh sendiri datanya dari situs ini dan dari repositori publik (sumber dan lisensi di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="No Google Drive needed: the notebook downloads its data from this site and from public repositories (sources and licences in the first cell). The whole notebook takes about 10 minutes." %}

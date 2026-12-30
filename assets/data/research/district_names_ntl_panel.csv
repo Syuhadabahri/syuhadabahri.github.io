@@ -1,0 +1,515 @@
+districtID,province,regency
+1101,Aceh,Simeulue
+1102,Aceh,Aceh Singkil
+1103,Aceh,Aceh Selatan
+1104,Aceh,Aceh Tenggara
+1105,Aceh,Aceh Timur
+1106,Aceh,Aceh Tengah
+1107,Aceh,Aceh Barat
+1108,Aceh,Aceh Besar
+1109,Aceh,Pidie
+1110,Aceh,Bireuen
+1111,Aceh,Aceh Utara
+1112,Aceh,Aceh Barat Daya
+1113,Aceh,Gayo Lues
+1114,Aceh,Aceh Tamiang
+1115,Aceh,Nagan Raya
+1116,Aceh,Aceh Jaya
+1117,Aceh,Bener Meriah
+1118,Aceh,Pidie Jaya
+1171,Aceh,Kota Banda Aceh
+1172,Aceh,Kota Sabang
+1173,Aceh,Kota Langsa
+1174,Aceh,Kota Lhokseumawe
+1175,Aceh,Kota Subulussalam
+1201,Sumatera Utara,Nias
+1202,Sumatera Utara,Mandailing Natal
+1203,Sumatera Utara,Tapanuli Selatan
+1204,Sumatera Utara,Tapanuli Tengah
+1205,Sumatera Utara,Tapanuli Utara
+1206,Sumatera Utara,Toba
+1207,Sumatera Utara,Labuhanbatu
+1208,Sumatera Utara,Asahan
+1209,Sumatera Utara,Simalungun
+1210,Sumatera Utara,Dairi
+1211,Sumatera Utara,Karo
+1212,Sumatera Utara,Deli Serdang
+1213,Sumatera Utara,Langkat
+1214,Sumatera Utara,Nias Selatan
+1215,Sumatera Utara,Humbang Hasundutan
+1216,Sumatera Utara,Pakpak Bharat
+1217,Sumatera Utara,Samosir
+1218,Sumatera Utara,Serdang Bedagai
+1219,Sumatera Utara,Batu Bara
+1220,Sumatera Utara,Padang Lawas Utara
+1221,Sumatera Utara,Padang Lawas
+1222,Sumatera Utara,Labuhanbatu Selatan
+1223,Sumatera Utara,Labuhanbatu Utara
+1224,Sumatera Utara,Nias Utara
+1225,Sumatera Utara,Nias Barat
+1271,Sumatera Utara,Kota Sibolga
+1272,Sumatera Utara,Kota Tanjung Balai
+1273,Sumatera Utara,Kota Pematangsiantar
+1274,Sumatera Utara,Kota Tebing Tinggi
+1275,Sumatera Utara,Kota Medan
+1276,Sumatera Utara,Kota Binjai
+1277,Sumatera Utara,Kota Padangsidempuan
+1278,Sumatera Utara,Kota Gunungsitoli
+1301,Sumatera Barat,Kepulauan Mentawai
+1302,Sumatera Barat,Pesisir Selatan
+1303,Sumatera Barat,Solok
+1304,Sumatera Barat,Sijunjung
+1305,Sumatera Barat,Tanah Datar
+1306,Sumatera Barat,Padang Pariaman
+1307,Sumatera Barat,Agam
+1308,Sumatera Barat,Lima Puluh Kota
+1309,Sumatera Barat,Pasaman
+1310,Sumatera Barat,Solok Selatan
+1311,Sumatera Barat,Dharmasraya
+1312,Sumatera Barat,Pasaman Barat
+1371,Sumatera Barat,Kota Padang
+1372,Sumatera Barat,Kota Solok
+1373,Sumatera Barat,Kota Sawahlunto
+1374,Sumatera Barat,Kota Padang Panjang
+1375,Sumatera Barat,Kota Bukittinggi
+1376,Sumatera Barat,Kota Payakumbuh
+1377,Sumatera Barat,Kota Pariaman
+1401,Riau,Kuantan Singingi
+1402,Riau,Indragiri Hulu
+1403,Riau,Indragiri Hilir
+1404,Riau,Pelalawan
+1405,Riau,Siak
+1406,Riau,Kampar
+1407,Riau,Rokan Hulu
+1408,Riau,Bengkalis
+1409,Riau,Rokan Hilir
+1410,Riau,Kepulauan Meranti
+1471,Riau,Kota Pekanbaru
+1473,Riau,Kota Dumai
+1501,Jambi,Kerinci
+1502,Jambi,Merangin
+1503,Jambi,Sarolangun
+1504,Jambi,Batang Hari
+1505,Jambi,Muaro Jambi
+1506,Jambi,Tanjung Jabung Timur
+1507,Jambi,Tanjung Jabung Barat
+1508,Jambi,Tebo
+1509,Jambi,Bungo
+1571,Jambi,Kota Jambi
+1572,Jambi,Kota Sungai Penuh
+1601,Sumatera Selatan,Ogan Komering Ulu
+1602,Sumatera Selatan,Ogan Komering Ilir
+1603,Sumatera Selatan,Muara Enim
+1604,Sumatera Selatan,Lahat
+1605,Sumatera Selatan,Musi Rawas
+1606,Sumatera Selatan,Musi Banyuasin
+1607,Sumatera Selatan,Banyuasin
+1608,Sumatera Selatan,Ogan Komering Ulu Selatan
+1609,Sumatera Selatan,Ogan Komering Ulu Timur
+1610,Sumatera Selatan,Ogan Ilir
+1611,Sumatera Selatan,Empat Lawang
+1612,Sumatera Selatan,Penukal Abab Lematang Ilir
+1613,Sumatera Selatan,Musi Rawas Utara
+1671,Sumatera Selatan,Kota Palembang
+1672,Sumatera Selatan,Kota Prabumulih
+1673,Sumatera Selatan,Kota Pagar Alam
+1674,Sumatera Selatan,Kota Lubuklinggau
+1701,Bengkulu,Bengkulu Selatan
+1702,Bengkulu,Rejang Lebong
+1703,Bengkulu,Bengkulu Utara
+1704,Bengkulu,Kaur
+1705,Bengkulu,Seluma
+1706,Bengkulu,Mukomuko
+1707,Bengkulu,Lebong
+1708,Bengkulu,Kepahiang
+1709,Bengkulu,Bengkulu Tengah
+1771,Bengkulu,Kota Bengkulu
+1801,Lampung,Lampung Barat
+1802,Lampung,Tanggamus
+1803,Lampung,Lampung Selatan
+1804,Lampung,Lampung Timur
+1805,Lampung,Lampung Tengah
+1806,Lampung,Lampung Utara
+1807,Lampung,Way Kanan
+1808,Lampung,Tulang Bawang
+1809,Lampung,Pesawaran
+1810,Lampung,Pringsewu
+1811,Lampung,Mesuji
+1812,Lampung,Tulang Bawang Barat
+1813,Lampung,Pesisir Barat
+1871,Lampung,Kota Bandar Lampung
+1872,Lampung,Kota Metro
+1901,Kepulauan Bangka Belitung,Bangka
+1902,Kepulauan Bangka Belitung,Belitung
+1903,Kepulauan Bangka Belitung,Bangka Barat
+1904,Kepulauan Bangka Belitung,Bangka Tengah
+1905,Kepulauan Bangka Belitung,Bangka Selatan
+1906,Kepulauan Bangka Belitung,Belitung Timur
+1971,Kepulauan Bangka Belitung,Kota Pangkal Pinang
+2101,Kepulauan Riau,Karimun
+2102,Kepulauan Riau,Bintan
+2103,Kepulauan Riau,Natuna
+2104,Kepulauan Riau,Lingga
+2105,Kepulauan Riau,Kepulauan Anambas
+2171,Kepulauan Riau,Kota Batam
+2172,Kepulauan Riau,Kota Tanjung Pinang
+3101,DKI Jakarta,Administrasi Kepulauan Seribu
+3171,DKI Jakarta,Kota Administrasi Jakarta Selatan
+3172,DKI Jakarta,Kota Administrasi Jakarta Timur
+3173,DKI Jakarta,Kota Administrasi Jakarta Pusat
+3174,DKI Jakarta,Kota Administrasi Jakarta Barat
+3175,DKI Jakarta,Kota Administrasi Jakarta Utara
+3201,Jawa Barat,Bogor
+3202,Jawa Barat,Sukabumi
+3203,Jawa Barat,Cianjur
+3204,Jawa Barat,Bandung
+3205,Jawa Barat,Garut
+3206,Jawa Barat,Tasikmalaya
+3207,Jawa Barat,Ciamis
+3208,Jawa Barat,Kuningan
+3209,Jawa Barat,Cirebon
+3210,Jawa Barat,Majalengka
+3211,Jawa Barat,Sumedang
+3212,Jawa Barat,Indramayu
+3213,Jawa Barat,Subang
+3214,Jawa Barat,Purwakarta
+3215,Jawa Barat,Karawang
+3216,Jawa Barat,Bekasi
+3217,Jawa Barat,Bandung Barat
+3218,Jawa Barat,Pangandaran
+3271,Jawa Barat,Kota Bogor
+3272,Jawa Barat,Kota Sukabumi
+3273,Jawa Barat,Kota Bandung
+3274,Jawa Barat,Kota Cirebon
+3275,Jawa Barat,Kota Bekasi
+3276,Jawa Barat,Kota Depok
+3277,Jawa Barat,Kota Cimahi
+3278,Jawa Barat,Kota Tasikmalaya
+3279,Jawa Barat,Kota Banjar
+3301,Jawa Tengah,Cilacap
+3302,Jawa Tengah,Banyumas
+3303,Jawa Tengah,Purbalingga
+3304,Jawa Tengah,Banjarnegara
+3305,Jawa Tengah,Kebumen
+3306,Jawa Tengah,Purworejo
+3307,Jawa Tengah,Wonosobo
+3308,Jawa Tengah,Magelang
+3309,Jawa Tengah,Boyolali
+3310,Jawa Tengah,Klaten
+3311,Jawa Tengah,Sukoharjo
+3312,Jawa Tengah,Wonogiri
+3313,Jawa Tengah,Karanganyar
+3314,Jawa Tengah,Sragen
+3315,Jawa Tengah,Grobogan
+3316,Jawa Tengah,Blora
+3317,Jawa Tengah,Rembang
+3318,Jawa Tengah,Pati
+3319,Jawa Tengah,Kudus
+3320,Jawa Tengah,Jepara
+3321,Jawa Tengah,Demak
+3322,Jawa Tengah,Semarang
+3323,Jawa Tengah,Temanggung
+3324,Jawa Tengah,Kendal
+3325,Jawa Tengah,Batang
+3326,Jawa Tengah,Pekalongan
+3327,Jawa Tengah,Pemalang
+3328,Jawa Tengah,Tegal
+3329,Jawa Tengah,Brebes
+3371,Jawa Tengah,Kota Magelang
+3372,Jawa Tengah,Kota Surakarta
+3373,Jawa Tengah,Kota Salatiga
+3374,Jawa Tengah,Kota Semarang
+3375,Jawa Tengah,Kota Pekalongan
+3376,Jawa Tengah,Kota Tegal
+3401,Daerah Istimewa Yogyakarta,Kulon Progo
+3402,Daerah Istimewa Yogyakarta,Bantul
+3403,Daerah Istimewa Yogyakarta,Gunung Kidul
+3404,Daerah Istimewa Yogyakarta,Sleman
+3471,Daerah Istimewa Yogyakarta,Kota Yogyakarta
+3501,Jawa Timur,Pacitan
+3502,Jawa Timur,Ponorogo
+3503,Jawa Timur,Trenggalek
+3504,Jawa Timur,Tulungagung
+3505,Jawa Timur,Blitar
+3506,Jawa Timur,Kediri
+3507,Jawa Timur,Malang
+3508,Jawa Timur,Lumajang
+3509,Jawa Timur,Jember
+3510,Jawa Timur,Banyuwangi
+3511,Jawa Timur,Bondowoso
+3512,Jawa Timur,Situbondo
+3513,Jawa Timur,Probolinggo
+3514,Jawa Timur,Pasuruan
+3515,Jawa Timur,Sidoarjo
+3516,Jawa Timur,Mojokerto
+3517,Jawa Timur,Jombang
+3518,Jawa Timur,Nganjuk
+3519,Jawa Timur,Madiun
+3520,Jawa Timur,Magetan
+3521,Jawa Timur,Ngawi
+3522,Jawa Timur,Bojonegoro
+3523,Jawa Timur,Tuban
+3524,Jawa Timur,Lamongan
+3525,Jawa Timur,Gresik
+3526,Jawa Timur,Bangkalan
+3527,Jawa Timur,Sampang
+3528,Jawa Timur,Pamekasan
+3529,Jawa Timur,Sumenep
+3571,Jawa Timur,Kota Kediri
+3572,Jawa Timur,Kota Blitar
+3573,Jawa Timur,Kota Malang
+3574,Jawa Timur,Kota Probolinggo
+3575,Jawa Timur,Kota Pasuruan
+3576,Jawa Timur,Kota Mojokerto
+3577,Jawa Timur,Kota Madiun
+3578,Jawa Timur,Kota Surabaya
+3579,Jawa Timur,Kota Batu
+3601,Banten,Pandeglang
+3602,Banten,Lebak
+3603,Banten,Tangerang
+3604,Banten,Serang
+3671,Banten,Kota Tangerang
+3672,Banten,Kota Cilegon
+3673,Banten,Kota Serang
+3674,Banten,Kota Tangerang Selatan
+5101,Bali,Jembrana
+5102,Bali,Tabanan
+5103,Bali,Badung
+5104,Bali,Gianyar
+5105,Bali,Klungkung
+5106,Bali,Bangli
+5107,Bali,Karangasem
+5108,Bali,Buleleng
+5171,Bali,Kota Denpasar
+5201,Nusa Tenggara Barat,Lombok Barat
+5202,Nusa Tenggara Barat,Lombok Tengah
+5203,Nusa Tenggara Barat,Lombok Timur
+5204,Nusa Tenggara Barat,Sumbawa
+5205,Nusa Tenggara Barat,Dompu
+5206,Nusa Tenggara Barat,Bima
+5207,Nusa Tenggara Barat,Sumbawa Barat
+5208,Nusa Tenggara Barat,Lombok Utara
+5271,Nusa Tenggara Barat,Kota Mataram
+5272,Nusa Tenggara Barat,Kota Bima
+5301,Nusa Tenggara Timur,Sumba Barat
+5302,Nusa Tenggara Timur,Sumba Timur
+5303,Nusa Tenggara Timur,Kupang
+5304,Nusa Tenggara Timur,Timor Tengah Selatan
+5305,Nusa Tenggara Timur,Timor Tengah Utara
+5306,Nusa Tenggara Timur,Belu
+5307,Nusa Tenggara Timur,Alor
+5308,Nusa Tenggara Timur,Lembata
+5309,Nusa Tenggara Timur,Flores Timur
+5310,Nusa Tenggara Timur,Sikka
+5311,Nusa Tenggara Timur,Ende
+5312,Nusa Tenggara Timur,Ngada
+5313,Nusa Tenggara Timur,Manggarai
+5314,Nusa Tenggara Timur,Rote Ndao
+5315,Nusa Tenggara Timur,Manggarai Barat
+5316,Nusa Tenggara Timur,Sumba Tengah
+5317,Nusa Tenggara Timur,Sumba Barat Daya
+5318,Nusa Tenggara Timur,Nagekeo
+5319,Nusa Tenggara Timur,Manggarai Timur
+5320,Nusa Tenggara Timur,Sabu Raijua
+5321,Nusa Tenggara Timur,Malaka
+5371,Nusa Tenggara Timur,Kota Kupang
+6101,Kalimantan Barat,Sambas
+6102,Kalimantan Barat,Bengkayang
+6103,Kalimantan Barat,Landak
+6104,Kalimantan Barat,Mempawah
+6105,Kalimantan Barat,Sanggau
+6106,Kalimantan Barat,Ketapang
+6107,Kalimantan Barat,Sintang
+6108,Kalimantan Barat,Kapuas Hulu
+6109,Kalimantan Barat,Sekadau
+6110,Kalimantan Barat,Melawi
+6111,Kalimantan Barat,Kayong Utara
+6112,Kalimantan Barat,Kubu Raya
+6171,Kalimantan Barat,Kota Pontianak
+6172,Kalimantan Barat,Kota Singkawang
+6201,Kalimantan Tengah,Kotawaringin Barat
+6202,Kalimantan Tengah,Kotawaringin Timur
+6203,Kalimantan Tengah,Kapuas
+6204,Kalimantan Tengah,Barito Selatan
+6205,Kalimantan Tengah,Barito Utara
+6206,Kalimantan Tengah,Sukamara
+6207,Kalimantan Tengah,Lamandau
+6208,Kalimantan Tengah,Seruyan
+6209,Kalimantan Tengah,Katingan
+6210,Kalimantan Tengah,Pulang Pisau
+6211,Kalimantan Tengah,Gunung Mas
+6212,Kalimantan Tengah,Barito Timur
+6213,Kalimantan Tengah,Murung Raya
+6271,Kalimantan Tengah,Kota Palangkaraya
+6301,Kalimantan Selatan,Tanah Laut
+6302,Kalimantan Selatan,Kotabaru
+6303,Kalimantan Selatan,Banjar
+6304,Kalimantan Selatan,Barito Kuala
+6305,Kalimantan Selatan,Tapin
+6306,Kalimantan Selatan,Hulu Sungai Selatan
+6307,Kalimantan Selatan,Hulu Sungai Tengah
+6308,Kalimantan Selatan,Hulu Sungai Utara
+6309,Kalimantan Selatan,Tabalong
+6310,Kalimantan Selatan,Tanah Bumbu
+6311,Kalimantan Selatan,Balangan
+6371,Kalimantan Selatan,Kota Banjarmasin
+6372,Kalimantan Selatan,Kota Banjarbaru
+6401,Kalimantan Timur,Paser
+6402,Kalimantan Timur,Kutai Barat
+6403,Kalimantan Timur,Kutai Kartanegara
+6404,Kalimantan Timur,Kutai Timur
+6405,Kalimantan Timur,Berau
+6409,Kalimantan Timur,Penajam Paser Utara
+6411,Kalimantan Timur,Mahakam Ulu
+6471,Kalimantan Timur,Kota Balikpapan
+6472,Kalimantan Timur,Kota Samarinda
+6474,Kalimantan Timur,Kota Bontang
+6501,Kalimantan Utara,Malinau
+6502,Kalimantan Utara,Bulungan
+6503,Kalimantan Utara,Tana Tidung
+6504,Kalimantan Utara,Nunukan
+6571,Kalimantan Utara,Kota Tarakan
+7101,Sulawesi Utara,Bolaang Mongondow
+7102,Sulawesi Utara,Minahasa
+7103,Sulawesi Utara,Kepulauan Sangihe
+7104,Sulawesi Utara,Kepulauan Talaud
+7105,Sulawesi Utara,Minahasa Selatan
+7106,Sulawesi Utara,Minahasa Utara
+7107,Sulawesi Utara,Bolaang Mongondow Utara
+7108,Sulawesi Utara,Kepulauan Siau Tagulandang Biaro
+7109,Sulawesi Utara,Minahasa Tenggara
+7110,Sulawesi Utara,Bolaang Mongondow Selatan
+7111,Sulawesi Utara,Bolaang Mongondow Timur
+7171,Sulawesi Utara,Kota Manado
+7172,Sulawesi Utara,Kota Bitung
+7173,Sulawesi Utara,Kota Tomohon
+7174,Sulawesi Utara,Kota Kotamobagu
+7201,Sulawesi Tengah,Banggai Kepulauan
+7202,Sulawesi Tengah,Banggai
+7203,Sulawesi Tengah,Morowali
+7204,Sulawesi Tengah,Poso
+7205,Sulawesi Tengah,Donggala
+7206,Sulawesi Tengah,Tolitoli
+7207,Sulawesi Tengah,Buol
+7208,Sulawesi Tengah,Parigi Moutong
+7209,Sulawesi Tengah,Tojo Una-Una
+7210,Sulawesi Tengah,Sigi
+7211,Sulawesi Tengah,Banggai Laut
+7212,Sulawesi Tengah,Morowali Utara
+7271,Sulawesi Tengah,Kota Palu
+7301,Sulawesi Selatan,Kepulauan Selayar
+7302,Sulawesi Selatan,Bulukumba
+7303,Sulawesi Selatan,Bantaeng
+7304,Sulawesi Selatan,Jeneponto
+7305,Sulawesi Selatan,Takalar
+7306,Sulawesi Selatan,Gowa
+7307,Sulawesi Selatan,Sinjai
+7308,Sulawesi Selatan,Maros
+7309,Sulawesi Selatan,Pangkajene dan Kepulauan
+7310,Sulawesi Selatan,Barru
+7311,Sulawesi Selatan,Bone
+7312,Sulawesi Selatan,Soppeng
+7313,Sulawesi Selatan,Wajo
+7314,Sulawesi Selatan,Sidenreng Rappang
+7315,Sulawesi Selatan,Pinrang
+7316,Sulawesi Selatan,Enrekang
+7317,Sulawesi Selatan,Luwu
+7318,Sulawesi Selatan,Tana Toraja
+7322,Sulawesi Selatan,Luwu Utara
+7325,Sulawesi Selatan,Luwu Timur
+7326,Sulawesi Selatan,Toraja Utara
+7371,Sulawesi Selatan,Kota Makassar
+7372,Sulawesi Selatan,Kota Parepare
+7373,Sulawesi Selatan,Kota Palopo
+7401,Sulawesi Tenggara,Buton
+7402,Sulawesi Tenggara,Muna
+7403,Sulawesi Tenggara,Konawe
+7404,Sulawesi Tenggara,Kolaka
+7405,Sulawesi Tenggara,Konawe Selatan
+7406,Sulawesi Tenggara,Bombana
+7407,Sulawesi Tenggara,Wakatobi
+7408,Sulawesi Tenggara,Kolaka Utara
+7409,Sulawesi Tenggara,Buton Utara
+7410,Sulawesi Tenggara,Konawe Utara
+7411,Sulawesi Tenggara,Kolaka Timur
+7412,Sulawesi Tenggara,Konawe Kepulauan
+7413,Sulawesi Tenggara,Muna Barat
+7414,Sulawesi Tenggara,Buton Tengah
+7415,Sulawesi Tenggara,Buton Selatan
+7471,Sulawesi Tenggara,Kota Kendari
+7472,Sulawesi Tenggara,Kota Baubau
+7501,Gorontalo,Boalemo
+7502,Gorontalo,Gorontalo
+7503,Gorontalo,Pohuwato
+7504,Gorontalo,Bone Bolango
+7505,Gorontalo,Gorontalo Utara
+7571,Gorontalo,Kota Gorontalo
+7601,Sulawesi Barat,Majene
+7602,Sulawesi Barat,Polewali Mandar
+7603,Sulawesi Barat,Mamasa
+7604,Sulawesi Barat,Mamuju
+7605,Sulawesi Barat,Pasangkayu
+7606,Sulawesi Barat,Mamuju Tengah
+8101,Maluku,Kepulauan Tanimbar
+8102,Maluku,Maluku Tenggara
+8103,Maluku,Maluku Tengah
+8104,Maluku,Buru
+8105,Maluku,Kepulauan Aru
+8106,Maluku,Seram Bagian Barat
+8107,Maluku,Seram Bagian Timur
+8108,Maluku,Maluku Barat Daya
+8109,Maluku,Buru Selatan
+8171,Maluku,Kota Ambon
+8172,Maluku,Kota Tual
+8201,Maluku Utara,Halmahera Barat
+8202,Maluku Utara,Halmahera Tengah
+8203,Maluku Utara,Kepulauan Sula
+8204,Maluku Utara,Halmahera Selatan
+8205,Maluku Utara,Halmahera Utara
+8206,Maluku Utara,Halmahera Timur
+8207,Maluku Utara,Pulau Morotai
+8208,Maluku Utara,Pulau Taliabu
+8271,Maluku Utara,Kota Ternate
+8272,Maluku Utara,Kota Tidore Kepulauan
+9101,Papua Barat,Fakfak
+9102,Papua Barat,Kaimana
+9103,Papua Barat,Teluk Wondama
+9104,Papua Barat,Teluk Bintuni
+9105,Papua Barat,Manokwari
+9111,Papua Barat,Manokwari Selatan
+9112,Papua Barat,Pegunungan Arfak
+9201,Papua Barat Daya,Raja Ampat
+9202,Papua Barat Daya,Sorong
+9203,Papua Barat Daya,Sorong Selatan
+9204,Papua Barat Daya,Maybrat
+9205,Papua Barat Daya,Tambrauw
+9271,Papua Barat Daya,Kota Sorong
+9403,Papua,Jayapura
+9408,Papua,Kepulauan Yapen
+9409,Papua,Biak Numfor
+9419,Papua,Sarmi
+9420,Papua,Keerom
+9426,Papua,Waropen
+9427,Papua,Supiori
+9428,Papua,Mamberamo Raya
+9471,Papua,Kota Jayapura
+9501,Papua Selatan,Merauke
+9502,Papua Selatan,Boven Digoel
+9503,Papua Selatan,Mappi
+9504,Papua Selatan,Asmat
+9601,Papua Tengah,Mimika
+9602,Papua Tengah,Dogiyai
+9603,Papua Tengah,Deiyai
+9604,Papua Tengah,Nabire
+9605,Papua Tengah,Paniai
+9606,Papua Tengah,Intan Jaya
+9607,Papua Tengah,Puncak
+9608,Papua Tengah,Puncak Jaya
+9701,Papua Pegunungan,Nduga
+9702,Papua Pegunungan,Jayawijaya
+9703,Papua Pegunungan,Lanny Jaya
+9704,Papua Pegunungan,Tolikara
+9705,Papua Pegunungan,Mamberamo Tengah
+9706,Papua Pegunungan,Yalimo
+9707,Papua Pegunungan,Yahukimo
+9708,Papua Pegunungan,Pegunungan Bintang

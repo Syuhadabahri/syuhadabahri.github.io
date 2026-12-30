@@ -113,4 +113,4 @@ There are two maps in this note. The **pixel map** (at the top) turns each month
 are shown over a coastline layer with Leaflet. The **district map** is a single standalone HTML page: district boundaries are
 simplified into SVG, and the monthly data is stored inside the page itself.
 
-{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama)." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell)." %}
+{% include research-code.html nb="penyebaran_cahaya_malam_colab.ipynb" code="ntl_spread.py" note_id="Tidak perlu Google Drive: notebook mengunduh sendiri datanya dari situs ini dan dari repositori publik (sumber dan lisensi di sel pertama)." note_en="No Google Drive needed: the notebook downloads its data from this site and from public repositories (sources and licences in the first cell)." %}

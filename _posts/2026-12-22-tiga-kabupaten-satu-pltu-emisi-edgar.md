@@ -57,7 +57,7 @@ jadi saya menduga emisi pabrik KIK bisa terbagi ke Kota Semarang.
 |---|---|---|---|
 | N₂O (sampai 2025) | +69% | +11% | +20% |
 | SO₂ (sampai 2022) | −5% | 0% | +5% |
-| Karbon hitam (sampai 2022) | −10% | +1% | +11% |
+| Karbon hitam (sampai 2022) | −48% | −38% | −15% |
 
 **Dugaan itu tidak didukung data.** Kota Semarang tidak melonjak setelah KIK dibuka; kenaikannya bertahap, sama seperti
 sebelum 2016. Satu-satunya lonjakan ada di Batang, dan itu PLTU.
@@ -78,11 +78,16 @@ Saya belum bisa memastikannya, tapi ada tiga penjelasan yang konsisten dengan da
 
 ## Satu keanehan: lonjakan serentak 2022
 
-**SO₂ dan karbon hitam naik bersamaan di ketiga kabupaten pada 2022:** SO₂ +12% (Batang), +18% (Kendal), +28% (Kota
-Semarang); karbon hitam +6%, +9%, dan +14%. Kenaikan serentak di tiga kabupaten dengan ekonomi berbeda lebih mirip
+**SO₂ dan NOₓ naik bersamaan di ketiga kabupaten pada 2022:** SO₂ +12% (Batang), +18% (Kendal), +28% (Kota
+Semarang); NOₓ +6%, +9%, dan +14%. Karbon hitam hampir tidak bergerak (+0,4%, +1%, +3%). Kenaikan serentak di tiga kabupaten dengan ekonomi berbeda lebih mirip
 perubahan metode di tahun terakhir data v8.1 daripada aktivitas nyata. Anehnya lagi, SO₂ Batang hanya naik 12% pada tahun
 PLTU batu bara 2.000 MW mulai beroperasi. Dugaan saya, seri polutan udara v8.1 belum memasukkan PLTU itu, sementara seri
 gas rumah kaca 2026 sudah.
+
+*Koreksi 30 Desember 2026:* versi pertama catatan ini menulis karbon hitam −10%, +1%, dan +11% (tabel) serta +6%, +9%, dan
++14% pada 2022. Angka itu sebenarnya NOₓ: file unduhan berlabel karbon hitam ternyata berisi seri NOₓ. Dihitung ulang dari
+panel EDGAR per kabupaten di repositori publik Indonesia514, karbon hitam turun 48% (Batang), 38% (Kendal), dan 15% (Kota
+Semarang), dan hanya naik 0–3% pada 2022. Kesimpulannya tidak berubah.
 
 ## Untuk riset saya
 
@@ -104,4 +109,4 @@ Python. Kepadatan emisi bulanan dijumlahkan per tahun, lalu dijadikan indeks 201
 2012–2016. Variasi per sektor diukur dari sisa variasi log emisi setelah efek kabupaten dan efek tahun dibuang. Tanggal
 operasi PLTU Batang dari Bhimasena Power Indonesia dan pemberitaan PLN (Agustus 2022).
 
-{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Data dibaca dari Google Drive saya; kalau ingin menjalankannya dengan akun lain, salin dulu file datanya ke Drive Anda (nama file tercantum di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="The data are read from my Google Drive; to run it from another account, first copy the data files to your Drive (file names are listed in the first cell). The whole notebook takes about 10 minutes." %}
+{% include research-code.html nb="edgar_tiga_kabupaten_colab.ipynb" code="edgar_kendal.py" n="16" note_id="Tidak perlu Google Drive: notebook mengunduh sendiri datanya dari situs ini dan dari repositori publik (sumber dan lisensi di sel pertama). Seluruh notebook butuh sekitar 10 menit." note_en="No Google Drive needed: the notebook downloads its data from this site and from public repositories (sources and licences in the first cell). The whole notebook takes about 10 minutes." %}
