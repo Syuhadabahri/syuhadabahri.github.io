@@ -892,3 +892,19 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-cmp-sub { display: block; font-size: .72rem; color: var(--muted); }
 .cv-cmp-table td:first-child, .cv-cmp-table th:first-child { position: sticky; left: 0; background: #0b1a28; z-index: 1; min-width: 132px; white-space: normal; }
 .cv-cmp-table td:not(:first-child) { min-width: 92px; }
+
+#conv-app.cv { max-width: none; }
+.cv-ccards { display: none; }
+@media (max-width: 760px) {
+  .cv-cmp-wide { display: none; }
+  .cv-ccards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; }
+  .cv-ccard { border: 1px solid var(--line); border-top: 3px solid var(--cc); border-radius: 10px; padding: 8px 10px; background: rgba(7,19,31,.35); font-size: .8rem; }
+  .cv-ccard b { display: block; font-size: .88rem; }
+  .cv-ccard dl { margin: 6px 0 0; display: grid; grid-template-columns: 1fr; gap: 0; }
+  .cv-ccard dt { color: var(--muted); font-size: .72rem; margin-top: 4px; }
+  .cv-ccard dd { margin: 0; }
+}
+@media (max-width: 340px) { .cv-ccards { grid-template-columns: 1fr; } }
+@media (min-width: 900px) { #conv-app .cv-kpis { grid-template-columns: repeat(3, 1fr); } }
+#conv-app .cv-focus .cv-q { flex: 1 1 240px; display: flex; align-items: center; gap: 8px; }
+#conv-app .cv-lead { max-width: none; }
