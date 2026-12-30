@@ -21,7 +21,7 @@ cahaya. Dan tahun yang kering dan jarang berawan tampak lebih terang di seluruh 
   [github.com/Syuhadabahri/Data](https://github.com/Syuhadabahri/Data).
 - **Cahaya malam:** MVNL bulanan (Cheng et al., [doi:10.25442/hku.31321315](https://doi.org/10.25442/hku.31321315)),
   dijumlahkan per kabupaten. Sensornya sama-sama VIIRS: titik api dari kanal inframerah, cahaya dari kanal cahaya tampak.
-- **Penggabungan:** 96,5% titik jatuh di dalam salah satu dari 514 kabupaten; sisanya di laut atau tepat di garis pantai.
+- **Penggabungan:** 99,6% titik jatuh di dalam salah satu dari 514 kabupaten; sisanya di laut atau tepat di garis pantai.
 - **Anomali cahaya:** log cahaya bulan itu dikurangi rata-rata kabupaten itu untuk tahun yang sama dan untuk bulan
   kalender yang sama. Angka 0% berarti "seperti biasanya untuk kabupaten itu, bulan itu, tahun itu". Bulan berawan
   (di bawah 50% median 13 bulan) dibuang dulu.
@@ -29,12 +29,12 @@ cahaya. Dan tahun yang kering dan jarang berawan tampak lebih terang di seluruh 
 ## Asap memadamkan cahaya, tapi hanya kalau apinya sangat banyak
 
 **Saat kebakaran sangat besar, cahaya kabupaten turun.** Kalau dalam sebulan ada lebih dari 1.000 titik api vegetasi per
-1.000 km², cahaya rata-rata 13,4% di bawah biasanya (95%: −21,5% sampai −3,9%; 20 kabupaten-bulan). Di 300–1.000 titik,
-turunnya 5,5%. Contoh September 2015: Kapuas −40%, Pulang Pisau −20%, Ogan Komering Ilir −14%. Penjelasan yang paling
+1.000 km², cahaya rata-rata 14,6% di bawah biasanya (95%: −23,5% sampai −6,6%; 22 kabupaten-bulan). Di 300–1.000 titik,
+turunnya 3,9%, tapi rentangnya masih mencakup nol. Contoh September 2015: Kapuas −40%, Pulang Pisau −20%, Ogan Komering Ilir −14%. Penjelasan yang paling
 masuk akal adalah asap tebal yang menghalangi cahaya kota dari pandangan satelit.
 
 **Api yang sedikit justru sedikit menambah cahaya,** sekitar +2% pada 3–30 titik per 1.000 km². Di rentang itu, kabupaten-bulan
-yang porsi titik apinya terdeteksi malam hari di atas median sedikit lebih terang (+2,3% vs +1,5%). Ini mengindikasikan nyala api ikut
+yang porsi titik apinya terdeteksi malam hari di atas median sedikit lebih terang (+2,2% vs +1,6%). Ini mengindikasikan nyala api ikut
 tertangkap sebagai cahaya, tapi efeknya kecil.
 
 **Angka ini baru jujur setelah bulan berawan dibuang.** Versi pertama saya, yang masih memuat bulan berawan,
@@ -42,9 +42,9 @@ menghasilkan angka yang jauh lebih besar:
 
 | Titik api per 1.000 km² per bulan | Dengan bulan berawan | Tanpa bulan berawan |
 |---|---|---|
-| 3–10 | +6,3% | +1,7% |
-| 300–1.000 | −11,2% | −5,5% |
-| di atas 1.000 | −28,1% | −13,4% |
+| 3–10 | +6,9% | +1,7% |
+| 300–1.000 | −8,6% | −3,9% |
+| di atas 1.000 | −29,3% | −14,6% |
 
 Sebabnya: bulan kebakaran adalah bulan kering, dan bulan kering jarang berawan. Sebagian dari "api menambah cahaya" dan
 "asap memadamkan cahaya" ternyata adalah langit yang lebih cerah atau lebih mendung. Bentuk polanya tetap, tapi besarnya
@@ -57,22 +57,22 @@ Kabupaten-kabupaten berikut tidak punya titik panas industri di 2013–14, lalu 
 
 | Kabupaten | Titik panas industri per tahun, 2013–14 → 2024–25 | Kelipatan cahaya malam |
 |---|---|---|
-| Konawe | 0 → 1.056 | 15,9× |
+| Konawe | 0 → 1.047 | 15,9× |
 | Morowali | 0 → 963 | 48,8× |
 | Morowali Utara | 0 → 347 | 23,3× |
-| Halmahera Selatan | 0 → 316 | 37,3× |
-| Halmahera Tengah | 0 → 57 | 104,5× |
+| Halmahera Selatan | 0 → 768 | 37,3× |
+| Halmahera Tengah | 0 → 935 | 104,5× |
 | Bojonegoro | 0 → 214 | 3,1× |
-| Tabalong | 0 → 520 | 2,0× |
+| Balangan | 0 → 505 | 3,5× |
 | Paser | 0 → 418 | 1,8× |
 
 Lima kabupaten teratas adalah lokasi kawasan pengolahan nikel yang sudah muncul di
 [catatan sebelumnya]({{ '/articles/2026/penyebaran-cahaya-malam-indonesia/' | relative_url }}). Bojonegoro adalah ladang
-minyak Banyu Urip. Di 71 kabupaten yang punya panas industri, perubahan jumlah titik panas dan perubahan cahaya
-berkorelasi 0,54.
+minyak Banyu Urip. Di 73 kabupaten yang punya panas industri, perubahan jumlah titik panas dan perubahan cahaya
+berkorelasi 0,60.
 
-**Tidak semua panas menyala.** Tabalong dan Paser mendapat ratusan titik panas industri baru, tapi cahayanya hanya
-naik 1,8–2,0×, di bawah rata-rata nasional. Sumber panasnya belum saya identifikasi. Sebaliknya, Luwu Timur punya titik
+**Tidak semua panas menyala.** Paser mendapat 418 titik panas industri baru per tahun, tapi cahayanya hanya naik 1,8×, di
+bawah rata-rata nasional; Balangan mendapat 505 dan cahayanya naik 3,5×, hanya sedikit di atasnya. Sumber panasnya belum saya identifikasi. Sebaliknya, Luwu Timur punya titik
 panas industri terbanyak di seluruh periode (20.563), tapi panasnya sudah ada sejak 2012, jadi tidak menambah pertumbuhan.
 
 ## Tahun kering tampak lebih terang
@@ -83,12 +83,12 @@ pertumbuhan cahaya 0,8 poin lebih rendah.
 
 | Tahun | Bulan berawan | Titik api vegetasi | Pertumbuhan cahaya (bulan berawan dibersihkan) |
 |---|---|---|---|
-| 2015 (El Niño) | 9,3% | 797 ribu | +16,0% |
-| 2016 | 18,7% | 98 ribu | −2,4% |
-| 2019 (kering) | 5,5% | 383 ribu | +9,1% |
-| 2020 | 13,5% | 71 ribu | −0,6% |
-| 2022 (basah) | 28,7% | 42 ribu | −4,3% |
-| 2023 (El Niño) | 16,4% | 210 ribu | +24,5% |
+| 2015 (El Niño) | 9,3% | 812 ribu | +16,0% |
+| 2016 | 18,7% | 102 ribu | −2,4% |
+| 2019 (kering) | 5,5% | 395 ribu | +9,1% |
+| 2020 | 13,5% | 75 ribu | −0,6% |
+| 2022 (basah) | 28,7% | 45 ribu | −4,3% |
+| 2023 (El Niño) | 16,4% | 217 ribu | +24,5% |
 
 **Lompatan 2023 kemungkinan besar sebagian besar adalah cuaca.** Di 2023, 82% kabupaten naik lebih dari 10%. Pola yang
 merata seperti ini lebih cocok dengan langit yang lebih cerah daripada ledakan ekonomi serentak. Membuang bulan berawan
@@ -109,6 +109,11 @@ Penyebabnya belum saya ketahui.
 - **Perbandingan antar tahun harus memperhitungkan cuaca.** Synthetic control membandingkan kabupaten pada tahun yang
   sama, jadi cuaca yang sama-sama dialami ikut terhapus sebagian. Itu hanya berlaku kalau kabupaten pembandingnya punya
   iklim yang mirip; untuk Kendal, pembanding di pantai utara Jawa lebih aman daripada di Kalimantan.
+
+*Koreksi 30 Desember 2026:* versi pertama menempelkan titik ke file batas kabupaten yang lebih kasar (96,5% titik masuk ke
+kabupaten). Angka di atas sekarang berasal dari kode yang diterbitkan dan batas Indonesia514 (99,6% titik masuk).
+Perubahan utama: titik panas industri Halmahera Tengah 57 → 935 dan Halmahera Selatan 316 → 768 per tahun, Balangan
+menggantikan Tabalong di tabel, dan efek kebakaran sangat besar −14,6%, bukan −13,4%. Kesimpulannya tidak berubah.
 
 ## Batasan
 
