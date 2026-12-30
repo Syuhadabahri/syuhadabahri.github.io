@@ -100,10 +100,10 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 
 <p class="cv-nowline"><span class="l-en">Now analysing:</span><span class="l-id">Sedang dianalisis:</span> <b id="cv-now"></b> <button type="button" class="cv-link cv-back" id="cv-back" hidden></button></p>
 <div class="cv-cmp" id="cv-cmpwrap" hidden>
-  <label><span class="l-en">Compare with a district or province</span><span class="l-id">Bandingkan dengan kabupaten atau provinsi</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Batang, Morowali, Jawa Tengah…"></label>
+  <label><span class="l-en">Compare with up to 5 districts or provinces</span><span class="l-id">Bandingkan dengan sampai 5 kabupaten atau provinsi</span> <input id="cv-cq" list="cv-dlist" autocomplete="off" placeholder="Batang, Morowali, Jawa Tengah…"></label>
   <datalist id="cv-dlist"></datalist>
-  <button type="button" class="cv-btn ghost" id="cv-cgo"><span class="l-en">Compare</span><span class="l-id">Bandingkan</span></button>
-  <button type="button" class="cv-link" id="cv-cclear" hidden><span class="l-en">× remove comparison</span><span class="l-id">× hapus pembanding</span></button>
+  <button type="button" class="cv-btn ghost" id="cv-cgo"><span class="l-en">+ Add</span><span class="l-id">+ Tambah</span></button>
+  <button type="button" class="cv-link" id="cv-cclear" hidden><span class="l-en">× remove all comparisons</span><span class="l-id">× hapus semua pembanding</span></button>
   <span class="cv-qmsg" id="cv-cmsg" role="status"></span>
 </div>
 <div id="cv-cmpbox"></div>
@@ -298,5 +298,5 @@ intro_id: "Apakah kabupaten yang redup mengejar kabupaten yang terang? Pilih pro
 <pre class="cv-pre"><code id="cv-codetext">{{ cvcode | escape }}</code></pre>
 </section>
 
-<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=31" defer></script>
+<script src="{{ '/assets/js/convapp.js' | relative_url }}?v=32" defer></script>
 <script src="{{ '/assets/js/convpresent.js' | relative_url }}?v=3" defer></script>

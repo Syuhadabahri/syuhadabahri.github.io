@@ -860,12 +860,12 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-q-i { font: inherit; font-size: .78rem; padding: 2px 7px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; }
 .cv-q-i:hover { border-color: var(--qc); }
 .cv-q-i.is-on { border-color: #fff; background: rgba(255,255,255,.12); }
-.cv-q-i.is-cmp { border-color: #e879f9; }
+.cv-q-i.is-cmp { border-color: var(--cc); }
 .cv-q-me { font-size: .78rem; color: #fff; }
 #cv-strip svg { width: 100%; height: auto; display: block; }
 #cv-strip rect { cursor: pointer; }
 .cv-table td small { display: block; color: var(--muted); font-size: .74rem; }
-.cv-table tr.cmp td { background: rgba(232,121,249,.12); }
+.cv-table tr.cmp td { background: color-mix(in srgb, var(--cc) 14%, transparent); }
 .cv-wbar { display: inline-block; width: 46px; height: 6px; margin-right: 6px; background: rgba(143,196,214,.1); border-radius: 3px; vertical-align: middle; overflow: hidden; }
 .cv-wbar i { display: block; height: 100%; }
 #cv-top td:nth-child(n+2), #cv-bot td:nth-child(n+2) { white-space: nowrap; }
@@ -883,3 +883,7 @@ body.cv-present .cv-kpi b { font-size: 2.1rem; }
 .cv-adv { flex-basis: 100%; }
 .cv-adv summary { cursor: pointer; color: var(--muted); font-size: .85rem; }
 .cv-adv-in { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-top: 8px; }
+
+.cv-cx { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; padding: 0 2px; vertical-align: 0; }
+.cv-cx:hover { color: #fb7185; }
+.cv-cmp-table th { white-space: nowrap; }
