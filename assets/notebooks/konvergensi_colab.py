@@ -3,7 +3,7 @@
 # Python version of the web app at https://syuhadabahri.github.io/web-app/konvergensi/
 #
 # It reproduces every number in the app: beta and sigma convergence, the Gini of light density,
-# global Moran's I and local LISA clusters. Change the settings in the next cell and run all cells
+# global Moran's I and local LISA clusters, the four kinds of district, and the comparison of up to five regions. Change the settings in the next cell and run all cells
 # (Runtime → Run all). Only numpy, pandas and matplotlib are needed.
 #
 # Data: monthly VIIRS-like night-time lights (Cheng et al., doi:10.25442/hku.31321315), summed within
@@ -20,13 +20,14 @@
 # %%
 # ---------------- Settings (same choices as the web app) ----------------
 DATA = "all"             # "all" or "dry" (VIIRS 2012–2025), or "long" (VIIRS + DMSP 1992–2025)
-START, END = 2013, 2025  # first and last year (2013 by default: see the note on early 2012 above; with "long" e.g. 1992, 2025)
+START, END = 2013, 2025  # first and last year (2013 by default: see the note on early 2012 above)
+                         # with "long": 1992, 2025 = whole series; 1992, 2011 = DMSP only (the app's period chips)
 AVERAGE_TWO = True       # average START with START+1, and END-1 with END
 ISLANDS = ["Sumatera", "Jawa", "Bali-Nusa Tenggara", "Kalimantan", "Sulawesi", "Maluku", "Papua"]
 DROP_NICKEL = False      # leave out Morowali, Morowali Utara, Konawe, Halmahera Selatan, Halmahera Tengah
 K = 5                    # nearest neighbours for Moran's I and LISA
 LISA_VAR = "growth"      # "growth" or "level" (final light density)
-PERM_GLOBAL, PERM_LOCAL, ALPHA = 999, 499, 0.05
+PERM_GLOBAL, PERM_LOCAL, ALPHA = 999, 9999, 0.05   # same as the app
 SEED = 20261216
 
 DATA_URL = "https://syuhadabahri.github.io/assets/data/conv-data.json"
@@ -216,6 +217,58 @@ ranked = sel[sel["start"] > sel["start"].quantile(.25)].sort_values("multiple", 
 cols_show = ["name", "prov", "island", "multiple"]
 print("Fastest:\n", ranked[cols_show].head(8).round(2).to_string(index=False))
 print("\nSlowest:\n", ranked[cols_show].tail(8).iloc[::-1].round(2).to_string(index=False))
+
+# %% [markdown]
+# ## 6. Four kinds of district (step "Who" in the app)
+# Split at the medians of starting light density (x) and growth (g).
+
+# %%
+mx, mg = sel["x"].median(), sel["g"].median()
+sel["kind"] = np.select(
+    [(sel["x"] < mx) & (sel["g"] > mg), (sel["x"] >= mx) & (sel["g"] > mg), (sel["x"] < mx) & (sel["g"] <= mg)],
+    ["Catching up", "Pulling ahead", "Left behind"], "Slowing down")
+for kind in ["Catching up", "Pulling ahead", "Left behind", "Slowing down"]:
+    m = sel[sel["kind"] == kind]
+    m = m.sort_values("g", ascending=kind in ("Left behind", "Slowing down"))
+    print(f"{kind:14s} {len(m):4d} districts ({100 * len(m) / n:.0f}%)  e.g. " + ", ".join(m["name"].head(5)))
+
+# %% [markdown]
+# ## 7. Compare one district with up to five others (districts or provinces)
+# Same as the comparison step: total light, START = 100, and growth per year in %.
+# A province is the sum of all its districts. Indonesia here is the national total; the app's
+# Indonesia column shows the same multiple, with the median district's growth per year beside it.
+
+# %%
+FOCUS = "Kendal"
+COMPARE = ["Batang", "Semarang", "Jawa Tengah", "Morowali", "Papua Barat Daya"]   # up to 5; district or province names
+
+def series_of(name):
+    if name in light.index:
+        return light.loc[name], name
+    if name in set(meta["prov"]):
+        return light[meta["prov"].values == name].sum(), name + " (province)"
+    raise ValueError(f"not found: {name}")
+
+def growth(s):
+    a, b = period_value(s, START, +1), period_value(s, END, -1)
+    return np.exp(np.log(b / a) / span) - 1, b / a
+
+focus_prov = meta.set_index("name").loc[FOCUS, "prov"]
+regions = [(light.sum(), "Indonesia")]
+if focus_prov not in COMPARE:
+    regions.append((light[meta["prov"].values == focus_prov].sum(), focus_prov + " (province)"))
+regions += [series_of(FOCUS)] + [series_of(c) for c in COMPARE[:5]]
+
+fig, ax = plt.subplots(figsize=(9, 4.5))
+rows = []
+for s, label in regions:
+    part = s.loc[START:END]
+    ax.plot(part.index, 100 * part / part.iloc[0], lw=2.6 if label == FOCUS else 1.6, label=label)
+    g, mult = growth(s)
+    rows.append({"region": label, "growth_per_year_%": round(100 * g, 1), "multiple": round(mult, 2)})
+ax.set_yscale("log"); ax.set_ylabel(f"total light, {START} = 100 (log scale)"); ax.legend(frameon=False, fontsize=8)
+plt.show()
+print(pd.DataFrame(rows).drop_duplicates("region").sort_values("growth_per_year_%", ascending=False).to_string(index=False))
 
 # %%
 # Save the district-level results (growth, LISA cluster) for your own analysis
